@@ -1,0 +1,121 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListPanicBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+    },
+    {
+      "Sid": "ReadAnyPanicData",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/*"
+    },
+    {
+      "Sid": "WriteOutputsNeverRaw",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:AbortMultipartUpload"
+      ],
+      "Resource": [
+        "arn:aws:s3:::panic-dev-data-278634873542/features/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/models/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/monitoring/*"
+      ]
+    },
+    {
+      "Sid": "FeatureStoreOfflineStore",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:PutObjectAcl"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/feature-store/*"
+    },
+    {
+      "Sid": "FeatureStoreBucketAcl",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketAcl"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+    },
+    {
+      "Sid": "SageMakerJobLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogStreams"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/sagemaker/*"
+    },
+    {
+      "Sid": "SageMakerMetrics",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricData"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringLike": {
+          "cloudwatch:namespace": "/aws/sagemaker/*"
+        }
+      }
+    },
+    {
+      "Sid": "PullContainerImages",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:GetAuthorizationToken",
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:GetDownloadUrlForLayer",
+        "ecr:BatchGetImage"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RunPipelineSteps",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:CreateTrainingJob",
+        "sagemaker:DescribeTrainingJob",
+        "sagemaker:StopTrainingJob",
+        "sagemaker:CreateProcessingJob",
+        "sagemaker:DescribeProcessingJob",
+        "sagemaker:StopProcessingJob",
+        "sagemaker:CreateModel",
+        "sagemaker:DescribeModel",
+        "sagemaker:CreateModelPackageGroup",
+        "sagemaker:DescribeModelPackageGroup",
+        "sagemaker:CreateModelPackage",
+        "sagemaker:DescribeModelPackage",
+        "sagemaker:UpdateModelPackage",
+        "sagemaker:AddTags",
+        "sagemaker:ListTags"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:*"
+    },
+    {
+      "Sid": "PassOnlyThisRoleToSageMaker",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "sagemaker.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

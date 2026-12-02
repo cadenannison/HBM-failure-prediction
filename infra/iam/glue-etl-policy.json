@@ -1,0 +1,69 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListPanicBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+    },
+    {
+      "Sid": "ReadLandingAndJobCode",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::panic-dev-data-278634873542/landing/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/code/*"
+      ]
+    },
+    {
+      "Sid": "WriteValidatedAndQuarantine",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:AbortMultipartUpload"
+      ],
+      "Resource": [
+        "arn:aws:s3:::panic-dev-data-278634873542/features/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/quarantine/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/glue-temp/*"
+      ]
+    },
+    {
+      "Sid": "IngestIntoPanicFeatureGroups",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:PutRecord"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:feature-group/panic-*"
+    },
+    {
+      "Sid": "DataQualityMetrics",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricData"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": "PANIC/DataQuality"
+        }
+      }
+    },
+    {
+      "Sid": "GlueJobLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws-glue/*"
+    }
+  ]
+}
