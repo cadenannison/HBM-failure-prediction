@@ -69,7 +69,8 @@
       },
       "ResultSelector": {
         "hours_scored.$": "$.Payload.hours_scored",
-        "alerts.$": "$.Payload.alerts"
+        "alerts.$": "$.Payload.alerts",
+        "actions_suppressed.$": "$.Payload.actions_suppressed"
       },
       "ResultPath": "$.scored",
       "TimeoutSeconds": 600,
@@ -101,7 +102,10 @@
         "worst_psi.$": "$.Payload.worst_psi",
         "hours_graded.$": "$.Payload.hours_graded",
         "precision.$": "$.Payload.precision",
-        "recall.$": "$.Payload.recall"
+        "recall.$": "$.Payload.recall",
+        "failure_onsets.$": "$.Payload.onsets",
+        "warned_share.$": "$.Payload.warned_share",
+        "shadow.$": "$.Payload.shadow"
       },
       "ResultPath": "$.monitored",
       "TimeoutSeconds": 300,

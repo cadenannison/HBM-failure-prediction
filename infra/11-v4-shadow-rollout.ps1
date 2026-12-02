@@ -4,7 +4,16 @@
   failures were in training) and the paper's scores need a thinned test set. v4 trains on an episode-safe split with
   monotone, regularized trees and precision-floor thresholds; the registry gate is now lift >= 10.
   Order keeps the live system safe: v4 is trained and served in shadow (scored, graded, never acted on) before it
-  is promoted. Run between hourly runs (after :10, before :55). Not yet run. Run from the repo root.
+  is promoted. Run from the repo root.
+  Run Dec 2, 2026 (done through step 4):
+    1. Pipeline execution aqesvw1ywugx, 9 minutes. Row, col and bank registered as version 4 with lift 167 / 126 / 78
+       (gate: 10), test precision 0.26 / 0.14 / 0.33, recall 0.64 / 0.70 / 0.39, thresholds 0.96 / 0.95 / 0.98.
+       Server blocked by the gate. Reviewed, then approved for shadow.
+    2. panic-row-shadow, panic-col-shadow, panic-bank-shadow InService.
+    3. Replay pool v2 (held-out stretches as component histories) uploaded; score and monitor policies at v2; tick,
+       scorer and monitor code swapped at 20:13 UTC; scorer keeps v3 live with dedup on and v4 in shadow.
+    4. Hourly workflow output now carries suppressed repeats, early warning and the shadow block; dashboard updated.
+       First hourly run on the new code: 21:05 UTC.
 #>
 $env:AWS_PROFILE = "panic"
 $env:AWS_DEFAULT_REGION = "us-east-1"
@@ -46,12 +55,13 @@ aws lambda update-function-code --function-name panic-monitor --zip-file fileb:/
 aws lambda update-function-code --function-name panic-score-hour --zip-file fileb://build/score_hour.zip --query LastModified --output text
 aws lambda wait function-updated --function-name panic-score-hour
 aws lambda update-function-configuration --function-name panic-score-hour --environment "Variables={BUCKET=$B,STATE_MACHINE_ARN=arn:aws:states:us-east-1:278634873542:stateMachine:panic-actions,TABLE=panic-audit,MODEL_VERSION=3,ROW_THRESHOLD=0.95,COL_THRESHOLD=0.97,BANK_THRESHOLD=0.97,DEDUP_HOURS=24,SHADOW_VERSION=$V,SHADOW_ROW_THRESHOLD=$($T.row),SHADOW_COL_THRESHOLD=$($T.col),SHADOW_BANK_THRESHOLD=$($T.bank)}" --query LastUpdateStatus --output text
+aws stepfunctions validate-state-machine-definition --definition file://statemachine/panic-hourly.asl.json --type STANDARD --query result --output text
+aws stepfunctions update-state-machine --state-machine-arn arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly --definition file://statemachine/panic-hourly.asl.json --query updateDate --output text
 aws cloudwatch put-dashboard --dashboard-name PANIC --dashboard-body file://infra/monitoring/dashboard.json
 
-# ---- 4. One hourly run by hand to check everything end to end ----
-$Exec = aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly --query executionArn --output text
-do { Start-Sleep 20; $s = aws stepfunctions describe-execution --execution-arn $Exec --query status --output text; "$(Get-Date -Format T)  $s" } while ($s -eq "RUNNING")
-aws stepfunctions describe-execution --execution-arn $Exec --query output --output text
+# ---- 4. Check the next hourly run (one started by hand finds nothing new if every ended hour is already there) ----
+$Last = aws stepfunctions list-executions --state-machine-arn arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly --max-results 1 --no-paginate --query "executions[0].executionArn" --output text
+aws stepfunctions describe-execution --execution-arn $Last --query "[status,output]" --output text
 
 # ---- 5. Later (after the shadow has run a while): promote v4 ----
 # Compare: CloudWatch > Dashboards > PANIC ("Live vs shadow model"), or the monitor output's "shadow" block.
