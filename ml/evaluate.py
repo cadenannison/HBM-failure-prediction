@@ -1,7 +1,8 @@
 """PANIC evaluation step: read a trained model's held-out scores and publish them.
 
 Runs as a SageMaker Processing job inside the pipeline. Reads model.tar.gz from the
-training step, writes evaluation.json for the quality gate and the Model Registry.
+training step, writes evaluation.json for the quality gate (lift = average precision / failure
+rate on held-out failure episodes) and the Model Registry.
 """
 import argparse
 import json
@@ -32,6 +33,8 @@ def main():
         "level": a.level,
         "f1": test["f1"], "precision": test["precision"], "recall": test["recall"],
         "average_precision": test["average_precision"],
+        "lift": test["lift"], "meets_precision_floor": int(test["meets_precision_floor"]),
+        "precision_floor": meta["precision_floor"], "recipe": meta["recipe"],
         "alert_threshold": meta["alert_threshold"], "paper_f1": meta["metrics"]["paper_f1"],
         "test_positives": test["positives"], "true_alerts": test["true_alerts"], "false_alerts": test["false_alerts"],
         # standard layout: shown on the model version page in the Model Registry
@@ -43,7 +46,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "evaluation.json"), "w") as f:
         json.dump(report, f, indent=2)
-    print(json.dumps({k: report[k] for k in ("level", "f1", "precision", "recall", "alert_threshold")}))
+    print(json.dumps({k: report[k] for k in ("level", "lift", "precision", "recall", "alert_threshold")}))
 
 
 if __name__ == "__main__":

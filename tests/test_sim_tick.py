@@ -22,6 +22,10 @@ def setup(monkeypatch, pool, **env):
     return s3, load("lambdas/sim_tick/app.py", "sim_tick_app")
 
 
+def rows(s3, key):
+    return list(csv.DictReader(io.StringIO(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read().decode())))
+
+
 def test_fills_only_missing_hours_and_redoes_half_written_ones(aws, monkeypatch, pool):
     s3, tick = setup(monkeypatch, pool)
     for level in ("row", "col", "bank"):  # hour 00 fully landed
@@ -48,6 +52,19 @@ def test_a_rerun_writes_identical_files(aws, monkeypatch, pool):
     assert hashlib.md5(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()).hexdigest() == before
 
 
+def test_each_part_walks_one_row_further_every_hour(aws, monkeypatch, pool):
+    s3, tick = setup(monkeypatch, pool, BAD_SHARE="0")
+    tick.handler({"now": "2026-12-02T03:05:00Z"}, None)
+    level_pool = tick.pool("row")
+    members, length = tick.fleet(level_pool, "row"), len(level_pool["values"])
+    for hour in ("01", "02"):
+        reported = {r["entity_id"]: r for r in rows(s3, f"landing/telemetry/level=row/dt=2026-12-02/hour={hour}/telemetry.csv")}
+        step = int(tick.datetime(2026, 12, 2, int(hour), tzinfo=tick.timezone.utc).timestamp()) // 3600
+        for i, (entity_id, _, _) in enumerate(members):
+            expected = level_pool["values"][(i * length // len(members) + step) % length]
+            assert [reported[entity_id][f] for f in level_pool["features"]] == expected
+
+
 def test_the_contract_quarantines_exactly_the_injected_faults(aws, monkeypatch, pool, tmp_path):
     s3, tick = setup(monkeypatch, pool)
     made = tick.handler({"now": "2026-12-02T06:05:00Z"}, None)
@@ -59,15 +76,12 @@ def test_the_contract_quarantines_exactly_the_injected_faults(aws, monkeypatch, 
 
 
 def test_drift_drill_scales_temperature(aws, monkeypatch, pool):
-    s3, tick = setup(monkeypatch, pool)
-    tick.handler({"now": "2026-12-02T01:05:00Z"}, None)  # normal hours, up to hour 00
+    s3, tick = setup(monkeypatch, pool, BAD_SHARE="0")
+    tick.handler({"now": "2026-12-02T02:05:00Z"}, None)
+    key = "landing/telemetry/level=row/dt=2026-12-02/hour=00/telemetry.csv"
+    normal = {r["entity_id"]: float(r["temp"]) for r in rows(s3, key)}
+    s3.delete_object(Bucket=BUCKET, Key=key)
     monkeypatch.setenv("TEMP_SHIFT", "1.5")
-    hot = load("lambdas/sim_tick/app.py", "sim_tick_hot")
-    hot.handler({"now": "2026-12-02T02:05:00Z"}, None)  # hour 01 runs hot
-
-    def median_temp(hour):
-        body = s3.get_object(Bucket=BUCKET, Key=f"landing/telemetry/level=row/dt=2026-12-02/hour={hour}/telemetry.csv")["Body"]
-        rows = csv.DictReader(io.StringIO(body.read().decode()))
-        temps = sorted(float(r["temp"]) for r in rows if r["temp"] not in ("", "NaN"))
-        return temps[len(temps) // 2]
-    assert median_temp("00") * 1.4 < median_temp("01")
+    load("lambdas/sim_tick/app.py", "sim_tick_hot").handler({"now": "2026-12-02T02:05:00Z"}, None)
+    hot = {r["entity_id"]: float(r["temp"]) for r in rows(s3, key)}
+    assert all(abs(hot[e] - normal[e] * 1.5) < 1e-5 for e in normal)

@@ -1,48 +1,48 @@
-"""PANIC fleet simulator: hourly HBM telemetry for a synthetic data center.
+"""PANIC fleet simulator: hourly HBM telemetry for a synthetic data center, run locally.
 
-Each hour it emits one feature snapshot per active HBM row, column and bank.
-  - Addresses (data center, server, stack, channel, bank, row/column) are real ones from the Calchas raw log.
-  - Feature values are drawn from the HELD-OUT test rows of the Calchas tables, which the models never trained on.
-  - The true outcome (did it fail in the next hour?) goes to a separate truth file that scoring never reads;
-    monitoring uses it later to measure live precision and recall.
-  - A small share of rows is deliberately corrupted so the data contract has something to catch.
+Two jobs:
+  --export-pool DIR   Build the replay pool the panic-sim-tick Lambda reads from s3://<bucket>/simulation/pool/:
+                        <level>/addresses.csv  real HBM addresses from the Calchas raw log
+                        <level>/sequence.csv   the stretches of the Calchas table the v4 models never trained on
+                                               (episode-safe split, seed 0, same as ml/train.py), in file order,
+                                               with the true label as the last column
+  --start/--hours     Write simulated hours to a local folder laid out like the S3 bucket, using the Lambda's own
+                      make_hour (lambdas/sim_tick/app.py), so local and cloud fleets are identical:
+                        <out>/landing/telemetry/level=<lv>/dt=<YYYY-MM-DD>/hour=<HH>/telemetry.csv
+                        <out>/simulation/truth/level=<lv>/dt=<YYYY-MM-DD>/hour=<HH>/truth.csv
 
-Writes files laid out like the S3 bucket:
-  <out>/landing/telemetry/level=<lv>/dt=<YYYY-MM-DD>/hour=<HH>/telemetry.csv
-  <out>/simulation/truth/level=<lv>/dt=<YYYY-MM-DD>/hour=<HH>/truth.csv
+Why a sequence: rows in the Calchas tables are ordered by component and hour, so walking the held-out stretches one
+row per hour replays real component histories, error build-up before a failure included.
 
-    python sim/fleet_simulator.py --start 2026-12-01T00:00:00Z --hours 6 --out build/sim
-
---export-pool writes the replay pool instead (real addresses plus held-out healthy and failing feature rows, per
-level), which the panic-sim-tick Lambda reads from s3://<bucket>/simulation/pool/ to run the same fleet in the cloud:
     python sim/fleet_simulator.py --export-pool build/pool
+    python sim/fleet_simulator.py --start 2026-12-01T00:00:00Z --hours 6 --out build/sim
 """
 import argparse
 import csv
+import importlib.util
 import os
+import tempfile
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "sources", "03-dataset", "calchas-data")
 FILES = {"row": "data_for_row-level_prediction.csv", "col": "data_for_col-level_prediction.csv",
          "bank": "data_for_bank-level_prediction.csv"}
-
-
-def dup_safe_split(X, holdout, seed):
-    """Same split as ml/train.py (copied so this script needs only pandas and numpy).
-    Only the held-out rows the models never trained on are replayed."""
-    groups = pd.util.hash_pandas_object(X, index=False).values
-    unique = np.unique(groups)
-    rng = np.random.RandomState(seed)
-    picked = rng.choice(unique, size=int(round(len(unique) * holdout)), replace=False)
-    held = np.isin(groups, picked)
-    return ~held, held
-
-DATA = os.path.join(HERE, "..", "sources", "03-dataset", "calchas-data")
 BANK_KEY = ["Datacenter", "Server", "Name", "Stack", "SID", "PcId", "BankGroup", "BankArray"]
 LEVELS = ["row", "col", "bank"]
+
+
+def episode_safe_split(n, holdout, seed, blocks=50):
+    """Same split as ml/train.py (copied so this script needs only pandas and numpy; a test checks they agree)."""
+    chunks = np.array_split(np.arange(n), blocks)
+    rng = np.random.RandomState(seed)
+    held = np.zeros(n, dtype=bool)
+    for i in rng.choice(blocks, size=int(round(blocks * holdout)), replace=False):
+        held[chunks[i]] = True
+    return ~held, held
 
 
 def fname(col):
@@ -77,107 +77,77 @@ def fmt(v):
     return int(v) if float(v).is_integer() else round(float(v), 6)
 
 
-def load_level(level, events):
-    """Feature names, held-out healthy rows, held-out failing rows and real addresses for one level."""
-    table = pd.read_csv(os.path.join(DATA, "processed_data", FILES[level]))
-    source_cols = list(table.columns[:-1])
-    features = [fname(c) for c in source_cols]
-    X = table[source_cols].astype(float)
-    y = table[table.columns[-1]].astype(int).values
-    _, held = dup_safe_split(X, 0.3, 0)
-    return features, X[held & (y == 0)].values, X[held & (y == 1)].values, addresses(events, level)
-
-
 def export_pool(out):
-    """Write <out>/<level>/addresses.csv, healthy.csv and failing.csv for the cloud tick."""
+    """Write <out>/<level>/addresses.csv and sequence.csv for the cloud tick."""
     events = pd.read_csv(os.path.join(DATA, "raw_data", "dataset(opensource).csv"))
     for level in LEVELS:
-        features, healthy, failing, pool = load_level(level, events)
+        table = pd.read_csv(os.path.join(DATA, "processed_data", FILES[level]))
+        source_cols = list(table.columns[:-1])
+        _, held = episode_safe_split(len(table), 0.3, 0)
+        sequence = table[held]
+        real = addresses(events, level)
         folder = os.path.join(out, level)
         os.makedirs(folder, exist_ok=True)
-        for name, header, rows in (("addresses.csv", ["entity_id", "server_id", "datacenter"], pool),
-                                   ("healthy.csv", features, ([fmt(v) for v in r] for r in healthy)),
-                                   ("failing.csv", features, ([fmt(v) for v in r] for r in failing))):
-            with open(os.path.join(folder, name), "w", newline="") as f:
-                w = csv.writer(f)
-                w.writerow(header)
-                w.writerows(rows)
-        print(f"{level:4s}: {len(pool)} addresses, {len(healthy)} healthy and {len(failing)} failing held-out rows")
+        with open(os.path.join(folder, "addresses.csv"), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["entity_id", "server_id", "datacenter"])
+            w.writerows(real)
+        with open(os.path.join(folder, "sequence.csv"), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow([fname(c) for c in source_cols] + ["failed_next_hour"])
+            for values, label in zip(sequence[source_cols].values, sequence[table.columns[-1]].astype(int).values):
+                w.writerow([fmt(v) for v in values] + [int(label)])
+        n_fail = int(sequence[table.columns[-1]].sum())
+        print(f"{level:4s}: {len(real)} addresses; held-out sequence of {len(sequence)} hours with {n_fail} "
+              f"failing hours (1 per {(len(sequence) - n_fail) / max(n_fail, 1):.0f} healthy)")
     print(f"Wrote the replay pool to {out}")
 
 
-def corrupt(row, features, rng):
-    """Break one value the way real telemetry breaks."""
-    kind = rng.randint(4)
-    if kind == 0:
-        row["entity_id"] = ""
-    elif kind == 1:
-        row[features[3]] = -1 * abs(float(row[features[3]]) + 1)  # negative error count
-    elif kind == 2:
-        row["temp"] = "NaN"
-    else:
-        row["event_time"] = "yesterday"
-    return row
+def tick_module():
+    """The cloud tick's code, imported from lambdas/sim_tick/app.py."""
+    path = os.path.join(HERE, "..", "lambdas", "sim_tick", "app.py")
+    spec = importlib.util.spec_from_file_location("sim_tick_app", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--start", default="2026-12-01T00:00:00Z")
     p.add_argument("--hours", type=int, default=6)
-    p.add_argument("--rows-per-hour", type=int, default=150, help="snapshots per level per hour")
-    p.add_argument("--failures-per-hour", type=float, default=1.0, help="average real failures per level per hour")
+    p.add_argument("--rows-per-hour", type=int, default=150, help="addresses reporting per level (75 banks exist)")
     p.add_argument("--bad-share", type=float, default=0.01, help="share of rows corrupted for the data contract")
-    p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--seed", default="panic-fleet")
     p.add_argument("--out", default=os.path.join("build", "sim"))
     p.add_argument("--export-pool", metavar="DIR", help="write the replay pool for the cloud tick and stop")
     a = p.parse_args()
     if a.export_pool:
         return export_pool(a.export_pool)
 
-    rng = np.random.RandomState(a.seed)
-    events = pd.read_csv(os.path.join(DATA, "raw_data", "dataset(opensource).csv"))
+    os.environ.update(ROWS_PER_HOUR=str(a.rows_per_hour), BAD_SHARE=str(a.bad_share), SEED=str(a.seed))
+    tick = tick_module()
     start = datetime.strptime(a.start, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-
+    with tempfile.TemporaryDirectory() as tmp:
+        export_pool(tmp)
+        pools = {}
+        for lv in LEVELS:
+            pools[lv] = tick.load_pool(lambda path: open(os.path.join(tmp, path), encoding="utf-8").read(), lv)
     for level in LEVELS:
-        features, healthy, failing, pool = load_level(level, events)
         total = {"rows": 0, "failures": 0, "corrupted": 0}
-        per_hour = min(a.rows_per_hour, len(pool))  # only 75 real banks exist
-
         for h in range(a.hours):
-            t = start + timedelta(hours=h)
-            stamp = t.strftime("%Y-%m-%dT%H:%M:%SZ")
-            part = f"level={level}/dt={t:%Y-%m-%d}/hour={t:%H}"
-            n_fail = min(rng.poisson(a.failures_per_hour), per_hour)
-            picks = rng.choice(len(pool), size=per_hour, replace=False)
-            values = np.vstack([failing[rng.randint(len(failing), size=n_fail)],
-                                healthy[rng.randint(len(healthy), size=per_hour - n_fail)]])
-            labels = [1] * n_fail + [0] * (per_hour - n_fail)
-            order = rng.permutation(per_hour)
-
-            tel_rows, truth_rows = [], []
-            for i in order:
-                eid, server, dc = pool[picks[i]]
-                row = {"entity_id": eid, "event_time": stamp, "server_id": server, "datacenter": dc}
-                row.update({f: fmt(v) for f, v in zip(features, values[i])})
-                if rng.rand() < a.bad_share:
-                    row = corrupt(row, features, rng)
-                    total["corrupted"] += 1
-                tel_rows.append(row)
-                truth_rows.append({"entity_id": eid, "event_time": stamp, "failed_next_hour": labels[i]})
-
-            for sub, rows, cols in (("landing/telemetry", tel_rows, ["entity_id", "event_time", "server_id", "datacenter"] + features),
-                                    ("simulation/truth", truth_rows, ["entity_id", "event_time", "failed_next_hour"])):
-                folder = os.path.join(a.out, *sub.split("/"), *part.split("/"))
+            telemetry, truth, stats = tick.make_hour(pools[level], level, start + timedelta(hours=h))
+            for sub, name, rows, cols in (("landing/telemetry", "telemetry.csv", telemetry,
+                                           tick.ID_COLUMNS + pools[level]["features"]),
+                                          ("simulation/truth", "truth.csv", truth, tick.TRUTH_COLUMNS)):
+                folder = os.path.join(a.out, *sub.split("/"), *stats["part"].strip("/").split("/"))
                 os.makedirs(folder, exist_ok=True)
-                name = "telemetry.csv" if sub.startswith("landing") else "truth.csv"
-                with open(os.path.join(folder, name), "w", newline="") as f:
-                    w = csv.DictWriter(f, fieldnames=cols)
-                    w.writeheader()
-                    w.writerows(rows)
-            total["rows"] += per_hour
-            total["failures"] += n_fail
-        print(f"{level:4s}: {a.hours} hours, {total['rows']} snapshots, {total['failures']} real failures, "
-              f"{total['corrupted']} corrupted on purpose ({len(pool)} real addresses)")
+                with open(os.path.join(folder, name), "wb") as f:
+                    f.write(tick.to_csv(rows, cols))
+            for k in total:
+                total[k] += stats[k]
+        print(f"{level:4s}: {a.hours} hours, {total['rows']} snapshots, {total['failures']} failing, "
+              f"{total['corrupted']} corrupted on purpose")
     print(f"Wrote {a.out}/landing/telemetry and {a.out}/simulation/truth, starting {a.start}")
 
 

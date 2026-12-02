@@ -1,6 +1,8 @@
 """Build the PANIC SageMaker Pipeline definition (no SageMaker SDK needed).
 
-For each level: Train -> Evaluate -> Check (F1 >= MinF1) -> Register (pending approval).
+For each level: Train -> Evaluate -> Check (lift >= MinLift) -> Register (pending approval).
+Lift = average precision / failure rate on held-out failure episodes: how much better than chance the
+model ranks real failures. Threshold-free, so it stays stable with few failure episodes.
 Writes build/pipeline.json for:  aws sagemaker create-pipeline --pipeline-definition file://build/pipeline.json
 
     python ml/make_pipeline.py                 # all four levels train at once
@@ -76,7 +78,8 @@ def steps_for(level, after, processing_instance):
         "Name": f"Register{L}", "Type": "RegisterModel",
         "Arguments": {
             "ModelPackageGroupName": f"panic-{level}",
-            "ModelPackageDescription": f"PANIC {level}-level HBM failure predictor (XGBoost on Calchas features)",
+            "ModelPackageDescription": f"PANIC {level}-level HBM failure predictor (XGBoost recipe v4: "
+                                       "episode-safe split, monotone error counts, precision-floor threshold)",
             "ModelApprovalStatus": "PendingManualApproval",
             "InferenceSpecification": {
                 "Containers": [{"Image": IMAGE, "ModelDataUrl": model_uri}],
@@ -94,8 +97,8 @@ def steps_for(level, after, processing_instance):
         "Arguments": {
             "Conditions": [{"Type": "GreaterThanOrEqualTo",
                             "LeftValue": {"Std:JsonGet": {"PropertyFile": {"Get": f"Steps.Evaluate{L}.PropertyFiles.Evaluation{L}"},
-                                                          "Path": "f1"}},
-                            "RightValue": {"Get": "Parameters.MinF1"}}],
+                                                          "Path": "lift"}},
+                            "RightValue": {"Get": "Parameters.MinLift"}}],
             "IfSteps": [register],
             "ElseSteps": [],
         },
@@ -115,7 +118,7 @@ def main():
         if a.one_at_a_time:
             after = f"Train{level.capitalize()}"
     definition = {"Version": "2020-12-01", "Metadata": {},
-                  "Parameters": [{"Name": "MinF1", "Type": "Float", "DefaultValue": 0.4}],
+                  "Parameters": [{"Name": "MinLift", "Type": "Float", "DefaultValue": 10.0}],
                   "Steps": steps}
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w") as f:

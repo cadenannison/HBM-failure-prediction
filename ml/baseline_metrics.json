@@ -1,8 +1,9 @@
 {
-  "note": "Test-split F1 of the models registered as version 3 (duplicate-safe split, seed 0, xgboost 1.7). CI (Linux, like SageMaker) fails if retraining drops below these by more than the tolerance; other platforms check only the registry gate. Update only when a better model is registered.",
+  "note": "Held-out metrics of recipe v4 (ml/train.py, seed 0, episode-safe split, real healthy-to-failing ratio, xgboost 1.7). CI on Linux (like SageMaker) fails if retraining drops average precision by more than the tolerance or breaks the precision promise; every platform checks the registry gate (lift >= 10). Update when a better model is registered.",
+  "recipe": "v4",
   "tolerance": 0.02,
-  "registry_gate_f1": 0.4,
-  "row": {"test_f1": 0.8276},
-  "col": {"test_f1": 0.5055},
-  "bank": {"test_f1": 0.5864}
+  "registry_gate_lift": 10,
+  "row": {"average_precision": 0.2619, "precision": 0.2609, "recall": 0.6429, "lift": 176.59},
+  "col": {"average_precision": 0.2563, "precision": 0.1390, "recall": 0.7027, "lift": 130.79},
+  "bank": {"average_precision": 0.2560, "precision": 0.3291, "recall": 0.3939, "lift": 73.23}
 }

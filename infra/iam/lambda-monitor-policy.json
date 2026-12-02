@@ -20,13 +20,14 @@
       "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
     },
     {
-      "Sid": "ReadScoresFeaturesTruthReference",
+      "Sid": "ReadScoresShadowFeaturesTruthReference",
       "Effect": "Allow",
       "Action": [
         "s3:GetObject"
       ],
       "Resource": [
         "arn:aws:s3:::panic-dev-data-278634873542/scores/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/shadow/scores/*",
         "arn:aws:s3:::panic-dev-data-278634873542/features/*",
         "arn:aws:s3:::panic-dev-data-278634873542/simulation/truth/*",
         "arn:aws:s3:::panic-dev-data-278634873542/simulation/pool/*"
