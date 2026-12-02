@@ -10,6 +10,9 @@ test split (s3://<bucket>/simulation/pool/, written by `fleet_simulator.py --exp
 1% of rows corrupted so the data contract has something to catch. Standard library only. Each hour and level is
 seeded by its timestamp, so a rerun writes identical files.
 
+Drift drill: set the TEMP_SHIFT environment variable (for example 1.05) and every temperature reading is scaled by it;
+the drift alarm should fire after three drifted hours. Remove it to go back to normal.
+
 Event (optional): {"now": "2026-12-02T06:05:00Z"} to run as if at that time.
 """
 import csv
@@ -29,6 +32,7 @@ FAILURES_PER_HOUR = float(os.environ.get("FAILURES_PER_HOUR", "1.0"))
 BAD_SHARE = float(os.environ.get("BAD_SHARE", "0.01"))
 MAX_CATCHUP = int(os.environ.get("MAX_CATCHUP", "6"))
 SEED = os.environ.get("SEED", "panic-fleet")
+TEMP_SHIFT = float(os.environ.get("TEMP_SHIFT", "1.0"))  # drift drill: e.g. 1.05 = a data hall running 5% hotter
 
 LEVELS = ["row", "col", "bank"]
 ID_COLUMNS = ["entity_id", "event_time", "server_id", "datacenter"]
@@ -113,6 +117,8 @@ def make_hour(level, hour):
         entity_id, server_id, datacenter = addresses[idx]
         row = {"entity_id": entity_id, "event_time": stamp, "server_id": server_id, "datacenter": datacenter}
         row.update(zip(features, rng.choice(failing if label else healthy)))
+        if TEMP_SHIFT != 1.0:
+            row["temp"] = str(round(float(row["temp"]) * TEMP_SHIFT, 6))
         if rng.random() < BAD_SHARE:
             corrupt(row, features, rng)
             corrupted += 1

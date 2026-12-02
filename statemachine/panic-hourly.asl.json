@@ -1,5 +1,5 @@
 {
-  "Comment": "PANIC hourly tick (EventBridge Scheduler, minute 5 of every hour): the simulated fleet reports the hours that just ended, the data contract checks and loads them, the models score them and the action workflow handles alerts.",
+  "Comment": "PANIC hourly tick (EventBridge Scheduler, minute 5 of every hour): the simulated fleet reports the hours that just ended, the data contract checks and loads them, the models score them (alerts go to the action workflow), and the monitor measures drift and live quality.",
   "StartAt": "SimulateFleet",
   "States": {
     "SimulateFleet": {
@@ -73,6 +73,38 @@
       },
       "ResultPath": "$.scored",
       "TimeoutSeconds": 600,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Monitor"
+    },
+    "Monitor": {
+      "Type": "Task",
+      "Comment": "Feature drift (PSI) for new hours; live precision and recall for hours whose truth is now known",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:278634873542:function:panic-monitor",
+        "Payload": {}
+      },
+      "ResultSelector": {
+        "drift_checked.$": "$.Payload.drift_checked",
+        "worst_psi.$": "$.Payload.worst_psi",
+        "hours_graded.$": "$.Payload.hours_graded",
+        "precision.$": "$.Payload.precision",
+        "recall.$": "$.Payload.recall"
+      },
+      "ResultPath": "$.monitored",
+      "TimeoutSeconds": 300,
       "Retry": [
         {
           "ErrorEquals": [

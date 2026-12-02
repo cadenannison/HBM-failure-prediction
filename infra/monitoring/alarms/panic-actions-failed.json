@@ -1,0 +1,32 @@
+{
+  "AlarmName": "panic-actions-failed",
+  "ActionsEnabled": true,
+  "AlarmActions": [
+    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+  ],
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ],
+  "AlarmDescription": "An action workflow (retire row, offline column, bank approval) failed, so an alert may not have been acted on. Open Step Functions > panic-actions.",
+  "Namespace": "AWS/States",
+  "MetricName": "ExecutionsFailed",
+  "Dimensions": [
+    {
+      "Name": "StateMachineArn",
+      "Value": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-actions"
+    }
+  ],
+  "Statistic": "Sum",
+  "Period": 3600,
+  "EvaluationPeriods": 1,
+  "Threshold": 1,
+  "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+  "TreatMissingData": "notBreaching"
+}

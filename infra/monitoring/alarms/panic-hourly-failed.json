@@ -1,0 +1,32 @@
+{
+  "AlarmName": "panic-hourly-failed",
+  "ActionsEnabled": true,
+  "AlarmActions": [
+    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+  ],
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ],
+  "AlarmDescription": "An hourly PANIC run failed (simulate, data contract, scoring or monitor). Open Step Functions > panic-hourly and look at the red step.",
+  "Namespace": "AWS/States",
+  "MetricName": "ExecutionsFailed",
+  "Dimensions": [
+    {
+      "Name": "StateMachineArn",
+      "Value": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly"
+    }
+  ],
+  "Statistic": "Sum",
+  "Period": 3600,
+  "EvaluationPeriods": 1,
+  "Threshold": 1,
+  "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+  "TreatMissingData": "notBreaching"
+}

@@ -1,0 +1,57 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/lambda/panic-*"
+    },
+    {
+      "Sid": "ListBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+    },
+    {
+      "Sid": "ReadScoresFeaturesTruthReference",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::panic-dev-data-278634873542/scores/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/features/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/simulation/truth/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/simulation/pool/*"
+      ]
+    },
+    {
+      "Sid": "WriteMonitoringResults",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/monitoring/*"
+    },
+    {
+      "Sid": "MonitoringMetrics",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricData"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": "PANIC/Monitoring"
+        }
+      }
+    }
+  ]
+}

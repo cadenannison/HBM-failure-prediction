@@ -1,0 +1,138 @@
+{
+  "AlarmName": "panic-live-recall",
+  "ActionsEnabled": true,
+  "AlarmActions": [
+    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+  ],
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ],
+  "AlarmDescription": "Over the last day the models caught fewer than half of the parts that really failed (live recall under 0.5, all levels). Check the PANIC dashboard; retrain if it holds.",
+  "Metrics": [
+    {
+      "Id": "recall",
+      "Expression": "(tr + tc + tb) / (tr + tc + tb + fr + fc + fb)",
+      "Label": "Live recall, all levels",
+      "ReturnData": true
+    },
+    {
+      "Id": "tr",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "TruePositives",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "row"
+            }
+          ]
+        },
+        "Period": 86400,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "tc",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "TruePositives",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "col"
+            }
+          ]
+        },
+        "Period": 86400,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "tb",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "TruePositives",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "bank"
+            }
+          ]
+        },
+        "Period": 86400,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "fr",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "FalseNegatives",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "row"
+            }
+          ]
+        },
+        "Period": 86400,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "fc",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "FalseNegatives",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "col"
+            }
+          ]
+        },
+        "Period": 86400,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "fb",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "FalseNegatives",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "bank"
+            }
+          ]
+        },
+        "Period": 86400,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    }
+  ],
+  "EvaluationPeriods": 1,
+  "Threshold": 0.5,
+  "ComparisonOperator": "LessThanThreshold",
+  "TreatMissingData": "notBreaching"
+}

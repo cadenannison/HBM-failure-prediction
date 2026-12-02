@@ -1,0 +1,85 @@
+{
+  "AlarmName": "panic-drift",
+  "ActionsEnabled": true,
+  "AlarmActions": [
+    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+  ],
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ],
+  "AlarmDescription": "Telemetry inputs moved away from what the models were tested on (feature PSI over 0.25 for three hours in a row). See monitoring/drift/ for which feature and level.",
+  "Metrics": [
+    {
+      "Id": "worst",
+      "Expression": "MAX([dr, dc, db])",
+      "Label": "Worst feature PSI",
+      "ReturnData": true
+    },
+    {
+      "Id": "dr",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "DriftPSI",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "row"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Maximum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "dc",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "DriftPSI",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "col"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Maximum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "db",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Monitoring",
+          "MetricName": "DriftPSI",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "bank"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Maximum"
+      },
+      "ReturnData": false
+    }
+  ],
+  "EvaluationPeriods": 3,
+  "DatapointsToAlarm": 3,
+  "Threshold": 0.25,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "TreatMissingData": "missing"
+}
