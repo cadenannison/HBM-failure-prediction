@@ -1,0 +1,8 @@
+{
+  "note": "Test-split F1 of the models registered as version 3 (duplicate-safe split, seed 0, xgboost 1.7). CI (Linux, like SageMaker) fails if retraining drops below these by more than the tolerance; other platforms check only the registry gate. Update only when a better model is registered.",
+  "tolerance": 0.02,
+  "registry_gate_f1": 0.4,
+  "row": {"test_f1": 0.8276},
+  "col": {"test_f1": 0.5055},
+  "bank": {"test_f1": 0.5864}
+}

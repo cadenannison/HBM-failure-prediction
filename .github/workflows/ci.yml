@@ -1,0 +1,39 @@
+# PANIC continuous integration: every push to main and every pull request runs the full test suite.
+# No AWS credentials are used: AWS is faked with moto, so CI can never change the live system.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # same as the Lambda runtime
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Lint (real errors only, project code)
+        run: ruff check --select E9,F63,F7,F82,F401,F811,F841 app glue lambdas ml sim tests
+
+      - name: Tests (simulator, data contract, tick, monitor, API, IAM and workflows, model quality gate)
+        run: python -m pytest -q --durations=5
