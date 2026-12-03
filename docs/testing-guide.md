@@ -38,6 +38,19 @@ python ml/evaluation_study.py --seeds 2 --out build/evaluation_study.json
 
 Open `build/sim/quarantine/.../rejected.csv` to see what the contract caught and why.
 
+## Is it running?
+
+Between work sessions the system is paused so it costs nothing: the hourly schedule is off and the model endpoints are
+deleted, but all data, models and the audit log stay. Levels 2 to 4 need it running.
+
+- Check: Step Functions, `panic-hourly`. Is the newest execution less than an hour old? Or run
+  `aws scheduler get-schedule --name panic-hourly --query State --output text` and look for `ENABLED`.
+- Start it (about 5 minutes, ends with one test run): `powershell -ExecutionPolicy Bypass -File infra\rebuild.ps1`
+- Pause it when the team is done: `powershell -ExecutionPolicy Bypass -File infra\teardown.ps1`
+- Both assume an AWS CLI profile called `panic`. If yours has another name, add `-AwsProfile <name>`.
+
+Say so in the team chat before you pause it, in case someone is mid-drill.
+
 ## Level 2: look at the live system (AWS console, read-only)
 
 Proves: the system runs by itself every hour, end to end. Sign in to account `278634873542` with your own user
@@ -105,11 +118,13 @@ aws lambda update-function-configuration --function-name panic-sim-tick --enviro
 
 Admin access means AWS will let you change or delete anything, and the system is live and shared.
 
-- Delete or rename anything in AWS, or change endpoints, model approvals, schedules or IAM. Ask RJ first.
+- Delete or rename anything in AWS, or change endpoints, model approvals, schedules or IAM by hand. Ask RJ first.
+  Pausing and starting with the two scripts in "Is it running?" is fine.
 - Put passwords, keys or MFA codes in chat, issues, screenshots or the repo.
 - Leave a drill running after you are done.
 
 ## If something looks wrong
 
-Paste the error and what you ran into the team chat. The runbooks in `infra/01-...ps1` to `infra/11-...ps1` record how
+No runs for hours, or endpoint errors? It is probably paused: see "Is it running?". Otherwise, paste the error and
+what you ran into the team chat. The runbooks in `infra/01-...ps1` to `infra/11-...ps1` record how
 every piece was built, in order.
