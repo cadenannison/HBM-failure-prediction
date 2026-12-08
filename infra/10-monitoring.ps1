@@ -4,7 +4,8 @@
     drift         PSI of temp, peak_power, aver_power per level-hour vs the held-out test rows (10 quantile bins)
     live quality  scores joined with the hidden truth once it is knowable (hour H is graded at H+2): TP, FP, FN, TN
   Results: s3://panic-dev-data-278634873542/monitoring/ and CloudWatch namespace PANIC/Monitoring.
-  Six alarms email panic-alerts: hourly run failed, hourly run missed, action workflow failed, data quality (>5% rows
+  Eight alarms email panic-alerts (P1 to P4, tier first in each description): alert storm (over 10% of parts alerting,
+  the rollback trigger), hourly run failed, hourly run missed, hourly run slow (>15 min), action workflow failed, data quality (>5% rows
   quarantined), live recall (<0.5 over a day), drift (PSI >0.25 three hours running). Dashboard: CloudWatch > PANIC.
   Not yet run. Run from the repo root.
 #>

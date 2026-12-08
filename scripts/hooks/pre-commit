@@ -1,0 +1,20 @@
+#!/bin/sh
+# PANIC pre-commit: agents never commit; people get a scope and secrets check.
+. "$(git rev-parse --show-toplevel)/scripts/hooks/_py.sh"
+panic_agent_refuse "commit"
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  echo "PANIC: no direct commits to main (team working agreement). Make a branch: git switch -c <lane>/<task>" >&2
+  echo "If this really must go on main, a person can run git commit --no-verify." >&2
+  exit 1
+fi
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|(^|/)credentials$|^sources/03-dataset/|^\.agent-allow/' | grep -v '\.env\.example$')
+if [ -n "$bad" ]; then
+  echo "PANIC: these staged files must not be committed (secrets, dataset or agent opt-in files):" >&2
+  echo "$bad" >&2
+  exit 1
+fi
+py=$(panic_py) || { echo "PANIC: no Python found for the scope check; skipping it." >&2; exit 0; }
+"$py" "$(git rev-parse --show-toplevel)/scripts/agents/coord.py" scope --staged || \
+  echo "PANIC: warning only. Files outside your claim are staged; say why in the pull request." >&2
+exit 0

@@ -1,0 +1,7 @@
+# PANIC project settings for Codex. Codex loads this file, .codex/hooks.json and .codex/rules/
+# only after you trust the project, and asks you to trust each hook in /hooks.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+[shell_environment_policy]
+set = { PANIC_AGENT = "codex", PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1" }

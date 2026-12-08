@@ -14,7 +14,7 @@
       "Value": "cs401r"
     }
   ],
-  "AlarmDescription": "An hourly PANIC run failed (simulate, data contract, scoring or monitor). Open Step Functions > panic-hourly and look at the red step.",
+  "AlarmDescription": "P2. An hourly PANIC run failed (simulate, data contract, scoring or monitor). Open Step Functions > panic-hourly and look at the red step. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-hourly-failed",
   "Namespace": "AWS/States",
   "MetricName": "ExecutionsFailed",
   "Dimensions": [

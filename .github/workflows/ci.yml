@@ -22,6 +22,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so the secret scan sees every commit
+
+      - name: Secret scan (fails on any committed credential)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/setup-python@v5
         with:
@@ -33,7 +40,14 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
 
       - name: Lint (real errors only, project code)
-        run: ruff check --select E9,F63,F7,F82,F401,F811,F841 app glue lambdas ml sim tests
+        run: ruff check --select E9,F63,F7,F82,F401,F811,F841 app glue lambdas ml sim reliability tests
+
+      - name: Security lint (high severity only)
+        # B324 skips one known finding: score_hour hashes entity ids with SHA-1 to name executions, not for security.
+        # Remove the skip once that line passes usedforsecurity=False.
+        run: |
+          python -m pip install bandit
+          bandit -q -r app glue lambdas ml sim reliability -lll --skip B324
 
       - name: Tests (simulator, data contract, tick, monitor, API, IAM and workflows, model quality gate)
         run: python -m pytest -q --durations=5

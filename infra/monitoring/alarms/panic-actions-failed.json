@@ -14,7 +14,7 @@
       "Value": "cs401r"
     }
   ],
-  "AlarmDescription": "An action workflow (retire row, offline column, bank approval) failed, so an alert may not have been acted on. Open Step Functions > panic-actions.",
+  "AlarmDescription": "P2. An action workflow (retire row, offline column, bank approval) failed, so an alert may not have been acted on. Open Step Functions > panic-actions. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-actions-failed",
   "Namespace": "AWS/States",
   "MetricName": "ExecutionsFailed",
   "Dimensions": [
