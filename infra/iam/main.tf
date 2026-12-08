@@ -63,6 +63,23 @@ resource "aws_iam_role" "teammate" {
   }
 }
 
+# Match AWS's SignInLocalDevelopmentAccess policy (v3) inline so fully
+# configured roles retain room within the 10 managed-policy attachment quota.
+# https://docs.aws.amazon.com/aws-managed-policy/latest/reference/SignInLocalDevelopmentAccess.html
+resource "aws_iam_role_policy" "local_development_access" {
+  for_each = local.role_names
+  name     = "SignInLocalDevelopmentAccess"
+  role     = aws_iam_role.teammate[each.key].name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["signin:AuthorizeOAuth2Access", "signin:CreateOAuth2Token"]
+      Resource = "arn:aws:signin:*:*:oauth2/public-client/*"
+    }]
+  })
+}
+
 resource "aws_iam_policy" "project" {
   for_each    = local.policy_documents
   name        = "panic-${replace(replace(each.key, "_", "-"), "/", "-")}"

@@ -1,10 +1,19 @@
 # Project IAM access plan
 
-Decision (updated November 23, 2026): host the project in your AWS account and create a separate IAM user there for each teammate. Each person signs in with their own password and MFA, then switches into their assigned project role. This replaces the earlier cross-account plan because teammates do not have existing IAM identities. Users belong to the account; teammates do not use its root identity. Use an IAM administrator for routine provisioning. The hosting account receives project charges; reimbursement remains a team decision. AWS Organizations and IAM Identity Center are not required.
+## Current access: all four users are administrators
 
-This is the setup specification, not a deployed configuration. A read-only STS identity check succeeded on November 21, 2026: the configured identity is `arn:aws:iam::278634873542:user/tesplin`. The configured Region is `us-east-1`. Administrative privileges and the account plan have not been verified. Resource ARNs and execution-role policies must be filled in before deployment. No IAM users, roles, or policies were created during this planning step.
+The team access decision on December 1, 2026 grants `AdministratorAccess` to `panic-rj`, `panic-caden`, `panic-joe`, and the existing `tesplin` user through the Terraform-managed `panic-administrators` IAM group. Teammates keep their existing MFA requirement for direct access; this stack does not change `tesplin` credentials or MFA policies. All four can administer IAM and resources across the account, including deleting data and changing permissions. Administrators can also change the MFA guard itself.
 
-The development permission baseline is implemented as a reviewable [Terraform IAM stack](../../../infra/iam/README.md). It creates three IAM users, their scoped self-service policies, three MFA-protected project roles and their development policies, and three platform-owned execution-role boundaries. It outputs usernames, the account sign-in URL, Switch Role links, and boundary ARNs. Passwords and keys are not generated or stored in Terraform. It has not been applied. The previously checked account identity/Region still need verification at deployment time.
+The scoped project bundles and optional roles described below remain configured, but do not limit users' direct administrator permissions. Statements below about denied actions, ownership restrictions, and platform-only administration describe those scoped bundles only. Switching to an optional project role uses that role's narrower permissions. For administrator work, use the IAM user directly. Service execution-role boundaries still apply to those service roles.
+
+Apply a fresh plan from `infra/iam` with `terraform plan "-out=admin-access.tfplan"` and `terraform apply admin-access.tfplan`. Check `terraform output administrator_users` after apply. The group includes all configured `teammate_user_names` plus `existing_admin_user_names` (default: `tesplin`); additional existing users are not created by this stack. The group membership is managed exclusively here. Do not apply an older saved plan to deploy this change.
+
+
+Decision (updated December 1, 2026): each teammate signs in to their own IAM username in account `278634873542` using password and MFA and receives their assigned project permissions directly. The same managed project policies remain attached to the corresponding optional role, so scopes stay synchronized. Role switching is no longer required for console or local CLI work. Teammates never use the account root identity; platform provisions access and the hosting account receives charges.
+
+The IAM stack is deployed in account `278634873542`, Region `us-east-1`. The platform administrator identity is `arn:aws:iam::278634873542:user/tesplin`. Workload identifiers, Studio/API assignments, and execution-role delegation must still be populated when the platform creates those resources.
+
+The [Terraform IAM stack](../../../infra/iam/README.md) manages the three users, credential self-service and CLI sign-in permissions, shared project policies attached directly to usernames and optional roles, MFA-protected role trust, and execution-role boundaries. Passwords, access keys, and MFA seeds are not generated or stored in Terraform.
 
 ## People and roles
 
@@ -41,7 +50,7 @@ The [development service bundles](../../../infra/iam/README.md#when-studio-mlflo
 
 ## Local-user sign-in and MFA
 
-The flow is: individual IAM user in account `278634873542` -> password change and MFA enrollment -> MFA-authenticated `sts:AssumeRole` -> assigned project role -> project resources. Users are created under IAM path `/panic-team/`; the console username is just `panic-rj`, `panic-caden`, or `panic-joe`. Human project roles and execution-role permissions retain the agreed development scopes.
+The flow is: individual IAM user -> password change and MFA enrollment -> sign in with MFA -> project resources. For local tools, run `aws login --profile panic --region us-east-1` and authenticate as that username. Usernames are `panic-rj`, `panic-caden`, and `panic-joe`; their IAM path is `/panic-team/`. Optional roles retain the same agreed development scopes.
 
 ### Information and setup
 
@@ -51,38 +60,32 @@ No external account IDs, IAM user ARNs, passwords, or MFA codes are needed from 
 2. Configure `teammate_user_names` or keep the defaults. Review Terraform's plan: it creates the three users, self-service policies, role trust, development policies, and execution-role boundaries. It creates no console passwords/access keys or MFA devices. If users already exist, inspect/import them instead of duplicating them.
 3. After apply, use IAM > Users > each user > Security credentials > Enable console access. Generate a unique temporary password and require a change at next sign-in. Deliver the account sign-in URL, username, and temporary password privately. Do not put credentials in Git, Terraform variables/state, or project documentation. The user already has permission to change their own password; no additional administrator policy is needed on the user.
 4. Each teammate signs in, replaces their temporary password, opens My security credentials, and registers MFA. Use an authenticator device name such as `panic-rj-phone`, `panic-caden-phone`, or `panic-joe-phone`; permissions cover only that user's own name or `<username>-*` device namespace. The teammate keeps their seed/QR code and MFA codes private.
-5. Sign out and sign back in with MFA, then open the assigned Switch Role link. The project's full scoped permissions activate only in that role. Without MFA, the user can perform credential onboarding but cannot assume a project role.
+5. Sign out and sign back in with MFA. The assigned project scope is now active directly on the username. No Switch Role step is required. Without MFA, only self-scoped credential onboarding remains available.
 6. Test their assigned-role access, a representative project task, and denial of another teammate's role or credential management. Lost MFA is recovered by the administrator after identifying the teammate. Deactivation of enrolled MFA and access-key management require an MFA-authenticated user session.
 
 Account sign-in URL: <https://278634873542.signin.aws.amazon.com/console/>
 
-Planned Switch Role links (usable after apply and enrollment):
+Optional legacy Switch Role links (not required for normal use):
 
 - RJ: <https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-lead-ml&displayName=PANIC-ML>
 - Caden: <https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-mlops&displayName=PANIC-MLOps>
 - Joe: <https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-app&displayName=PANIC-App>
 
-The user policy permits their own first-login password change and MFA enrollment before MFA, with no direct project-service grants. This avoids the first-login lockout caused by attaching AWS's strict generic deny-without-MFA example unchanged. Role trust and the user policy both require MFA for `AssumeRole`. No account-wide password policy is changed by Terraform.
+Self-service password/MFA enrollment remains available before MFA. A user inline deny blocks project requests when MFA is false or absent, including requests signed with raw long-lived keys. CLI OAuth authorization requires MFA, while the following token exchange/refresh is allowed for the AWS public-client ARNs. Optional role assumption still requires MFA. No account-wide password policy is changed.
 
 ### CLI and Terraform
 
-After MFA enrollment, a teammate who needs CLI/Terraform can return to their IAM user session (exit the project role) and create/manage their own access key while authenticated with MFA. Configure credentials privately in a local `panic-user` source profile. Terraform never creates keys, and keys alone do not allow assuming the project role without MFA.
+Use AWS CLI v2.32.0 or later:
 
-Example local AWS config for Joe with an authenticator named `panic-joe-phone`:
-
-```ini
-[profile panic-app]
-role_arn = arn:aws:iam::278634873542:role/panic-app
-source_profile = panic-user
-mfa_serial = arn:aws:iam::278634873542:mfa/panic-joe-phone
-role_session_name = joe
-duration_seconds = 3600
-region = us-east-1
+```powershell
+aws login --profile panic --region us-east-1
+aws sts get-caller-identity --profile panic
+$env:AWS_PROFILE = 'panic'
 ```
 
-The CLI prompts for a TOTP MFA code when obtaining fresh role credentials. Verify with `aws sts get-caller-identity --profile panic-app`. For Terraform, set `AWS_PROFILE=panic-app` and use `allowed_account_ids = ["278634873542"]` in the workload provider; configure the backend's account restriction separately where supported. If using a security-key-only setup, verify its supported CLI flow before relying on this TOTP example. CI will use a separate GitHub OIDC role, not a teammate's access key or MFA device.
+Sign in as the assigned IAM username with password and MFA. Expect the hosting account and `arn:aws:iam::278634873542:user/panic-team/<username>` in the identity response. No role switch or access key is required. To use another browser or device, add `--remote` to the login command and follow its instructions. Existing static credentials in the same profile can override login credentials; use a clean login profile when migrating.
 
-User identities, passwords, role trust, and boundaries are controlled by platform administration. Each teammate retains self-service credential management and their agreed execution-role inline policy access. If old cross-account trust had been deployed, reviewing/applying the revised trust and revoking any old active role sessions are part of migration; the earlier planning work did not deploy it.
+Component Terraform uses `AWS_PROFILE=panic` and `allowed_account_ids = ["278634873542"]`; configure backend restrictions separately. CI uses separate deployment roles, not a teammate's credentials. Optional MFA-protected role profiles remain supported for compatibility.
 
 ## Permission changes and offboarding
 
@@ -90,7 +93,7 @@ Teammates can deploy and manage resources allowed by their project role, includi
 
 For new direct human access or a wider execution-role boundary, they submit an issue or pull request containing the task, exact denied API action, resource ARN, caller identity, and requested duration. Platform applies that change through Terraform. If the missing permission belongs to an assigned execution role and is already allowed by its boundary, the owner can update the inline policy themselves through their component Terraform. Credential self-service does not let them expand their human role's permissions.
 
-To offboard, disable the teammate's local console login and access keys, remove project role access, and revoke active role sessions. Remove additional project/resource-policy grants if any exist. Clean up administrator-managed credentials and enrolled MFA before deleting the local IAM user. Terraform does not force-delete their credentials. These users are managed in the hosting account; no personal AWS account changes are involved.
+To offboard, disable the local console login/access keys, remove direct project policy attachments and optional role access, and revoke active user and role sessions. Clean up administrator-managed credentials and enrolled MFA before deleting the user. Terraform does not force-delete credentials.
 
 ## Resource boundaries
 
@@ -126,7 +129,7 @@ Grant `iam:PassRole` only for the exact execution-role ARNs a person's component
 1. Confirm the hosting account, administrator privileges, account plan, and Region. The earlier STS check established only the caller's identity. Confirm ownership of charges and reimbursement before inviting the team. Keep all project workloads in the hosting account; any resources a teammate runs directly in a personal account have their own billing implications.
 2. Inventory actual bucket/prefix, feature group, model package group, endpoint, API, function, workflow, table, topic, and log-group identifiers. Create the foundation and necessary service roles through platform Terraform.
 3. Review the three Terraform-managed IAM users, credential self-service policies, project-role policies, and MFA-protected local-user trust policies. Validate action/resource compatibility using AWS IAM Access Analyzer policy validation. No external account IDs/ARNs are needed.
-4. After the reviewed apply, enable console passwords privately, require a password reset, and have teammates enroll MFA. Test their Switch Role links and any needed CLI profiles. Organizations membership is unnecessary.
+4. After apply, enable console passwords privately, require a password reset, and have teammates enroll MFA. Verify direct console access and `aws login --profile panic --region us-east-1` using their usernames.
 5. Verify each IAM user can assume only its assigned role; verify password-only access, another user's credentials, and another teammate's role are inaccessible. Verify the effective account ID before project actions.
 6. Run one representative authorized task per role: RJ reads training data and writes an evaluation, Caden runs a small pipeline and deploys a test model, and Joe invokes the endpoint through an app function and writes an audit event.
 7. Verify human-role/trust/boundary changes, editing another owner's execution roles, unrelated resource access, unapproved `PassRole`, and shared raw-data deletion are denied. Verify each owner can manage their own execution-role inline policies and that the boundary limits resulting workload permissions. Fix individual missing permissions based on the failed API call rather than adding a broad full-access policy.

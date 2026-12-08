@@ -10,6 +10,10 @@ teammate_user_names = {
   app     = "panic-joe"
 }
 
+# All teammate users above also receive AdministratorAccess. Include existing
+# team users here without taking ownership of their credentials or user resource.
+existing_admin_user_names = ["tesplin"]
+
 # Add only after platform Terraform creates APIs, service roles, and attaches
 # their approved permission boundaries. The stack verifies actual role state.
 api_gateway_api_ids = []

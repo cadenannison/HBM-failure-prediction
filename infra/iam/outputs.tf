@@ -1,10 +1,15 @@
+output "administrator_users" {
+  description = "IAM usernames receiving AdministratorAccess through the team administrator group."
+  value       = aws_iam_group_membership.administrators.users
+}
+
 output "role_arns" {
   description = "Project roles in the hosting account."
   value       = local.role_arns
 }
 
 output "switch_role_urls" {
-  description = "Each teammate signs in to their IAM user in the hosting account with MFA before using this link."
+  description = "Optional role links; teammates already receive project access directly on their MFA-authenticated usernames."
   value       = { for key, name in local.role_names : key => "https://signin.aws.amazon.com/switchrole?account=${var.host_account_id}&roleName=${name}&displayName=${name}" }
 }
 
@@ -24,7 +29,7 @@ output "console_sign_in_url" {
 }
 
 output "user_policy_documents" {
-  description = "Reviewable credential self-service and MFA-protected assigned-role access; no direct project-service grants."
+  description = "Credential self-service, CLI sign-in, and MFA guard for direct project access and optional role assumption."
   value       = local.user_policy_documents
 }
 

@@ -19,7 +19,7 @@ variable "region" {
 }
 
 variable "teammate_user_names" {
-  description = "IAM users created in the hosting account: lead_ml (RJ), mlops (Caden), app (Joe). Users receive self-service credentials and MFA-protected access to their assigned project role."
+  description = "IAM users created in the hosting account: lead_ml (RJ), mlops (Caden), app (Joe). All receive AdministratorAccess through the team group, plus self-service credentials and CLI sign-in with the existing MFA guard."
   type        = map(string)
   default = {
     lead_ml = "panic-rj"
@@ -46,6 +46,16 @@ variable "teammate_user_names" {
       for other in values(var.teammate_user_names) : name == other || !startswith(other, "${name}-")
     ]]))
     error_message = "Usernames must not overlap MFA name prefixes (for example panic-rj and panic-rj-other)."
+  }
+}
+
+variable "existing_admin_user_names" {
+  description = "Existing host-account IAM users added to the administrator group alongside all teammate users. This stack does not create or change their credentials."
+  type        = set(string)
+  default     = ["tesplin"]
+  validation {
+    condition     = alltrue([for name in var.existing_admin_user_names : can(regex("^[A-Za-z0-9+=,.@_-]{1,64}$", name))])
+    error_message = "Use exact existing IAM usernames without paths or wildcards."
   }
 }
 

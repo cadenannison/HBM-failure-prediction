@@ -1,6 +1,17 @@
 # PANIC team AWS onboarding
 
+## Current access: all four users are administrators
+
+The team access decision on December 1, 2026 grants `AdministratorAccess` to `panic-rj`, `panic-caden`, `panic-joe`, and the existing `tesplin` user through the Terraform-managed `panic-administrators` IAM group. Teammates keep their existing MFA requirement for direct access; this stack does not change `tesplin` credentials or MFA policies. All four can administer IAM and resources across the account, including deleting data and changing permissions. Administrators can also change the MFA guard itself.
+
+The scoped project bundles and optional roles described below remain configured, but do not limit users' direct administrator permissions. Statements below about denied actions, ownership restrictions, and platform-only administration describe those scoped bundles only. Switching to an optional project role uses that role's narrower permissions. For administrator work, use the IAM user directly. Service execution-role boundaries still apply to those service roles.
+
+Apply a fresh plan from `infra/iam` with `terraform plan "-out=admin-access.tfplan"` and `terraform apply admin-access.tfplan`. Check `terraform output administrator_users` after apply. The group includes all configured `teammate_user_names` plus `existing_admin_user_names` (default: `tesplin`); additional existing users are not created by this stack. The group membership is managed exclusively here. Do not apply an older saved plan to deploy this change.
+
+
 Complete these steps after the platform owner confirms your IAM user is ready and privately sends you a temporary password. You do not need to create a personal AWS account or enter payment information.
+
+Your username receives your assigned project permissions directly after signing in with MFA. No Switch Role step or access key is required. If you already changed your password and enrolled MFA, start at step 6.
 
 ## 1. Sign in
 
@@ -57,33 +68,96 @@ These names match the permissions configured for your user. Keep your MFA app en
 3. Sign in with your username and new password.
 4. When prompted, enter the current code from your authenticator app.
 
-Signing back in is required so your session includes MFA authentication before switching roles.
+Signing back in is required so your session includes MFA authentication. Your assigned project permissions are now available directly under your username. Use account **`278634873542`** and Region **US East (N. Virginia), `us-east-1`** for project services.
 
-## 6. Switch into your project role
+## 6. Install the AWS CLI
 
-While signed in with MFA, open your assigned link and select **Switch Role**.
+Install [AWS CLI version 2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). Version **2.32.0 or later** is required for browser-based login.
 
-| Person | Role | Switch Role link |
-|---|---|---|
-| RJ | `panic-lead-ml` | [PANIC Lead and ML](https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-lead-ml&displayName=PANIC-ML) |
-| Caden | `panic-mlops` | [PANIC MLOps](https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-mlops&displayName=PANIC-MLOps) |
-| Joe | `panic-app` | [PANIC App](https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-app&displayName=PANIC-App) |
+Open a local terminal and check:
 
-Confirm that the account menu now shows your project role and that you are working in account **`278634873542`**. Use Region **US East (N. Virginia), `us-east-1`** for project services.
+```powershell
+aws --version
+```
 
-Your IAM user handles sign-in and your own credentials. Your assigned role provides the project permissions. For future sessions, sign in with MFA and switch into your role before starting project work. If the role session expires, switch into it again; if necessary, sign in again with MFA.
+The output should start with `aws-cli/2.` and show version 2.32.0 or later.
+
+## 7. Log in from your local terminal
+
+Run:
+
+```powershell
+aws login --profile panic --region us-east-1
+```
+
+Complete authentication in the browser using your assigned IAM username, password, and MFA. Select account `278634873542` if asked. You do not need to switch roles.
+
+Return to your terminal when login completes. The profile name `panic` is a local label for your credentials; it is the same label each teammate can use on their own computer.
+
+If you need to choose another browser or use a different device, run:
+
+```powershell
+aws login --profile panic --region us-east-1 --remote
+```
+
+Open the newly generated URL and follow the terminal's authorization-code instructions.
+
+## 8. Verify your identity
+
+Run:
+
+```powershell
+aws sts get-caller-identity --profile panic
+```
+
+The account must be **`278634873542`**. Your ARN should match your username:
+
+| Person | Expected ARN |
+|---|---|
+| RJ | `arn:aws:iam::278634873542:user/panic-team/panic-rj` |
+| Caden | `arn:aws:iam::278634873542:user/panic-team/panic-caden` |
+| Joe | `arn:aws:iam::278634873542:user/panic-team/panic-joe` |
+
+## 9. Run project commands locally
+
+Add `--profile panic` to AWS commands:
+
+```text
+aws <service> <command> --profile panic
+```
+
+For Terraform or other tools that read `AWS_PROFILE`, set it in your current PowerShell terminal:
+
+```powershell
+$env:AWS_PROFILE = 'panic'
+```
+
+When your login session expires, authenticate again:
+
+```powershell
+aws login --profile panic --region us-east-1
+```
+
+To sign out of the local CLI profile:
+
+```powershell
+aws logout --profile panic
+```
 
 ## If something does not work
 
 - **User not found or temporary password rejected:** Confirm with the platform owner that your user and console password are ready.
 - **MFA codes rejected:** Enable automatic date/time on your phone and retry with two fresh consecutive codes.
-- **Access denied when switching roles:** Sign out completely, sign back in with MFA, and use your own role link. Contact the platform owner if it still fails.
-- **Access denied in a project service:** Confirm your project role is active. Send the platform owner the task you were attempting and the error message, including the action and resource if shown.
+- **`aws login` is not recognized:** Check `aws --version`; install or update AWS CLI v2.32.0 or later and reopen your terminal.
+- **Browser login reports an invalid request:** Cancel the attempt and generate a fresh link with the `--remote` command above. Confirm the account and username, complete MFA, and contact the platform owner if it still fails.
+- **CLI uses an unexpected identity:** Run `aws configure list --profile panic` to check the credential source. Older static credentials in that profile can override login credentials; contact the platform owner to help migrate the profile. Do not share credential files or secret values.
+- **Access denied in a project service:** Confirm MFA was used and run the identity check in step 8. Send the platform owner the task, caller ARN, and error message, including the action and resource if shown.
 - **Lost phone/MFA device or forgotten password:** Contact the platform owner for recovery.
 
-Keep passwords, MFA codes, QR codes, and setup keys private. Do not post them in team chat, issues, screenshots, or the repository. You do not need to create access keys for these console setup steps; CLI/Terraform setup can be handled separately when needed.
+Keep passwords, MFA codes, QR codes, setup keys, and CLI authorization codes private. Do not post them in team chat, issues, screenshots, or the repository. Console and CLI project access use your username with MFA; no access keys or role switching are required.
 
 ## AWS references
 
 - [MFA enrollment instructions](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_enable_virtual.html)
-- [Switching to an IAM role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-console.html)
+- [AWS CLI installation](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+- [AWS CLI browser-based login](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html)

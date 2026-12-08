@@ -1,5 +1,11 @@
 # Mocked plan tests: no credentials, AWS reads, or AWS writes.
-mock_provider "aws" {}
+mock_provider "aws" {
+  mock_resource "aws_iam_policy" {
+    defaults = {
+      arn = "arn:aws:iam::278634873542:policy/mock-project-policy"
+    }
+  }
+}
 
 variables {
   data_bucket_name = "panic-test-data"
@@ -7,6 +13,19 @@ variables {
 
 run "default_role_boundaries" {
   command = plan
+
+  assert {
+    condition = length(aws_iam_role_policy.local_development_access) == 3 && alltrue([
+      for owner, policy in aws_iam_role_policy.local_development_access :
+      policy.role == aws_iam_role.teammate[owner].name &&
+      jsondecode(policy.policy).Statement == [{
+        Effect   = "Allow"
+        Action   = ["signin:AuthorizeOAuth2Access", "signin:CreateOAuth2Token"]
+        Resource = "arn:aws:signin:*:*:oauth2/public-client/*"
+      }]
+    ])
+    error_message = "Every teammate role must receive the SignInLocalDevelopmentAccess permissions for browser-based CLI login."
+  }
 
   assert {
     condition = alltrue([for key, policy in output.trust_policies :
@@ -229,7 +248,8 @@ run "reject_wildcard_username" {
 }
 
 run "local_user_onboarding_is_self_scoped" {
-  command = plan
+  # Mocked apply resolves managed-policy ARNs for attachment comparisons.
+  command = apply
   assert {
     condition = alltrue([for owner, document in output.user_policy_documents :
       contains(jsondecode(document).Statement[1].Action, "iam:ChangePassword") &&
@@ -238,11 +258,36 @@ run "local_user_onboarding_is_self_scoped" {
       jsondecode(document).Statement[4].Resource == [output.role_arns[owner]] &&
       jsondecode(document).Statement[4].Condition.Bool["aws:MultiFactorAuthPresent"] == "true" &&
       jsondecode(document).Statement[3].Condition.Bool["aws:MultiFactorAuthPresent"] == "true" &&
-      alltrue(flatten([for statement in jsondecode(document).Statement : [for action in statement.Action :
-        startswith(action, "iam:") || action == "sts:AssumeRole"
+      alltrue(flatten([for statement in jsondecode(document).Statement : [for action in try(statement.Action, []) :
+        startswith(action, "iam:") || action == "sts:AssumeRole" || contains(["signin:AuthorizeOAuth2Access", "signin:CreateOAuth2Token"], action)
       ]]))
     ])
-    error_message = "Users need first-login password/MFA setup for themselves, assigned-role-only MFA access, and no direct project-service grants."
+    error_message = "Users need self-scoped onboarding, assigned-role-only MFA assumption, and CLI sign-in permissions."
+  }
+  assert {
+    condition = alltrue([for owner, document in output.user_policy_documents :
+      jsondecode(document).Statement[5].Action == ["signin:AuthorizeOAuth2Access"] &&
+      jsondecode(document).Statement[5].Resource == ["arn:aws:signin:*:*:oauth2/public-client/*"] &&
+      jsondecode(document).Statement[5].Condition.Bool["aws:MultiFactorAuthPresent"] == "true" &&
+      jsondecode(document).Statement[6].Action == ["signin:CreateOAuth2Token"] &&
+      jsondecode(document).Statement[6].Resource == ["arn:aws:signin:*:*:oauth2/public-client/*"] &&
+      jsondecode(document).Statement[7].Effect == "Deny" &&
+      jsondecode(document).Statement[7].Resource == ["*"] &&
+      jsondecode(document).Statement[7].Condition.BoolIfExists["aws:MultiFactorAuthPresent"] == "false" &&
+      toset(jsondecode(document).Statement[7].NotAction) == toset(concat(
+        flatten([for statement in slice(jsondecode(document).Statement, 0, 3) : statement.Action]),
+        ["sts:GetSessionToken", "signin:Authenticate", "signin:AuthorizeOAuth2Access", "signin:CreateOAuth2Token"]
+      )) && length(document) <= 2048
+    ])
+    error_message = "Direct project access must deny absent/false MFA while preserving onboarding and MFA-protected OAuth authorization/token refresh within the user inline-policy limit."
+  }
+  assert {
+    condition = toset(keys(aws_iam_user_policy_attachment.project)) == toset(keys(aws_iam_role_policy_attachment.project)) && alltrue([
+      for key, attachment in aws_iam_user_policy_attachment.project :
+      attachment.user == var.teammate_user_names[split("/", key)[0]] &&
+      attachment.policy_arn == aws_iam_role_policy_attachment.project[key].policy_arn
+    ])
+    error_message = "Each username must receive exactly the project policy bundles of its own assigned role."
   }
   assert {
     condition = alltrue([for owner, document in output.user_policy_documents :
