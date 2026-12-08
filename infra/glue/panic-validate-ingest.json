@@ -1,0 +1,20 @@
+{
+  "Name": "panic-validate-ingest",
+  "Description": "PANIC: check new telemetry hours against the data contract, quarantine bad rows, load the Feature Store",
+  "Role": "arn:aws:iam::278634873542:role/panic-glue-etl",
+  "Command": {
+    "Name": "pythonshell",
+    "ScriptLocation": "s3://panic-dev-data-278634873542/artifacts/code/glue/validate_and_ingest.py",
+    "PythonVersion": "3.9"
+  },
+  "DefaultArguments": {
+    "--bucket": "panic-dev-data-278634873542",
+    "--region": "us-east-1",
+    "--max_bad_share": "0.2",
+    "--TempDir": "s3://panic-dev-data-278634873542/artifacts/glue-temp/"
+  },
+  "MaxCapacity": 0.0625,
+  "Timeout": 15,
+  "GlueVersion": "3.0",
+  "Tags": { "project": "panic", "course": "cs401r" }
+}

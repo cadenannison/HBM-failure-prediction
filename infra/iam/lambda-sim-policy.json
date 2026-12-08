@@ -1,0 +1,49 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/lambda/panic-*"
+    },
+    {
+      "Sid": "SeeWhichHoursLanded",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "landing/telemetry/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadReplayPool",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/simulation/pool/*"
+    },
+    {
+      "Sid": "WriteTelemetryAndTruth",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::panic-dev-data-278634873542/landing/telemetry/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/simulation/truth/*"
+      ]
+    }
+  ]
+}

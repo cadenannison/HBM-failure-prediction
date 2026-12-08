@@ -1,0 +1,1070 @@
+{
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 2,
+      "properties": {
+        "markdown": "# PANIC: HBM failure early warning\nEvery hour at minute 5: simulate fleet telemetry, check it against the data contract and load the Feature Store, score rows, columns and banks, act on alerts, then measure drift and live quality. Alarms email the **panic-alerts** topic."
+      }
+    },
+    {
+      "type": "alarm",
+      "x": 0,
+      "y": 2,
+      "width": 24,
+      "height": 3,
+      "properties": {
+        "title": "Alarms",
+        "alarms": [
+          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-hourly-failed",
+          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-hourly-missed",
+          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-actions-failed",
+          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-data-quality",
+          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-live-recall",
+          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-drift"
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 5,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Hourly runs",
+        "region": "us-east-1",
+        "view": "bar",
+        "metrics": [
+          [
+            "AWS/States",
+            "ExecutionsSucceeded",
+            "StateMachineArn",
+            "arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly",
+            {
+              "label": "Succeeded",
+              "color": "#2ca02c"
+            }
+          ],
+          [
+            ".",
+            "ExecutionsFailed",
+            ".",
+            ".",
+            {
+              "label": "Failed",
+              "color": "#d62728"
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 3600
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 5,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Telemetry rows per hour",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            {
+              "expression": "rr+rc+rb",
+              "label": "Received",
+              "id": "recv",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            {
+              "expression": "qr+qc+qb",
+              "label": "Quarantined",
+              "id": "quar",
+              "color": "#d62728"
+            }
+          ],
+          [
+            "PANIC/DataQuality",
+            "RowsReceived",
+            "Level",
+            "row",
+            {
+              "id": "rr",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/DataQuality",
+            "RowsReceived",
+            "Level",
+            "col",
+            {
+              "id": "rc",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/DataQuality",
+            "RowsReceived",
+            "Level",
+            "bank",
+            {
+              "id": "rb",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/DataQuality",
+            "RowsQuarantined",
+            "Level",
+            "row",
+            {
+              "id": "qr",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/DataQuality",
+            "RowsQuarantined",
+            "Level",
+            "col",
+            {
+              "id": "qc",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/DataQuality",
+            "RowsQuarantined",
+            "Level",
+            "bank",
+            {
+              "id": "qb",
+              "visible": false
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 3600
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 5,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Alerts per hour",
+        "region": "us-east-1",
+        "view": "bar",
+        "metrics": [
+          [
+            "PANIC/Scoring",
+            "Alerts",
+            "Level",
+            "row",
+            {
+              "label": "Row",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            "PANIC/Scoring",
+            "Alerts",
+            "Level",
+            "col",
+            {
+              "label": "Column",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            "PANIC/Scoring",
+            "Alerts",
+            "Level",
+            "bank",
+            {
+              "label": "Bank",
+              "color": "#2ca02c"
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 3600,
+        "stacked": true
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 11,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Live recall (share of real failures caught, 6 h windows)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            {
+              "expression": "arow/(arow+brow)",
+              "label": "Row",
+              "id": "erow",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            {
+              "expression": "acol/(acol+bcol)",
+              "label": "Column",
+              "id": "ecol",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            {
+              "expression": "abank/(abank+bbank)",
+              "label": "Bank",
+              "id": "ebank",
+              "color": "#2ca02c"
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "row",
+            {
+              "id": "arow",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalseNegatives",
+            "Level",
+            "row",
+            {
+              "id": "brow",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "col",
+            {
+              "id": "acol",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalseNegatives",
+            "Level",
+            "col",
+            {
+              "id": "bcol",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "bank",
+            {
+              "id": "abank",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalseNegatives",
+            "Level",
+            "bank",
+            {
+              "id": "bbank",
+              "visible": false
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 21600,
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 11,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Live precision (share of alerts that were real, 6 h windows)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            {
+              "expression": "arow/(arow+brow)",
+              "label": "Row",
+              "id": "erow",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            {
+              "expression": "acol/(acol+bcol)",
+              "label": "Column",
+              "id": "ecol",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            {
+              "expression": "abank/(abank+bbank)",
+              "label": "Bank",
+              "id": "ebank",
+              "color": "#2ca02c"
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "row",
+            {
+              "id": "arow",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalsePositives",
+            "Level",
+            "row",
+            {
+              "id": "brow",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "col",
+            {
+              "id": "acol",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalsePositives",
+            "Level",
+            "col",
+            {
+              "id": "bcol",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "bank",
+            {
+              "id": "abank",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalsePositives",
+            "Level",
+            "bank",
+            {
+              "id": "bbank",
+              "visible": false
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 21600,
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 11,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Feature drift (worst PSI per hour)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            "PANIC/Monitoring",
+            "DriftPSI",
+            "Level",
+            "row",
+            {
+              "label": "Row",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "DriftPSI",
+            "Level",
+            "col",
+            {
+              "label": "Column",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "DriftPSI",
+            "Level",
+            "bank",
+            {
+              "label": "Bank",
+              "color": "#2ca02c"
+            }
+          ]
+        ],
+        "stat": "Maximum",
+        "period": 3600,
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "drift alarm",
+              "value": 0.25,
+              "color": "#d62728"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 17,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Endpoint latency (ms)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            {
+              "expression": "m0/1000",
+              "label": "Row",
+              "id": "x0"
+            }
+          ],
+          [
+            {
+              "expression": "m1/1000",
+              "label": "Column",
+              "id": "x1"
+            }
+          ],
+          [
+            {
+              "expression": "m2/1000",
+              "label": "Bank",
+              "id": "x2"
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "panic-row",
+            "VariantName",
+            "AllTraffic",
+            {
+              "id": "m0",
+              "visible": false
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "panic-col",
+            "VariantName",
+            "AllTraffic",
+            {
+              "id": "m1",
+              "visible": false
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "panic-bank",
+            "VariantName",
+            "AllTraffic",
+            {
+              "id": "m2",
+              "visible": false
+            }
+          ]
+        ],
+        "stat": "Average",
+        "period": 3600
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 17,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Action workflows",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            "AWS/States",
+            "ExecutionsStarted",
+            "StateMachineArn",
+            "arn:aws:states:us-east-1:278634873542:stateMachine:panic-actions",
+            {
+              "label": "Started"
+            }
+          ],
+          [
+            ".",
+            "ExecutionsSucceeded",
+            ".",
+            ".",
+            {
+              "label": "Finished"
+            }
+          ],
+          [
+            ".",
+            "ExecutionsFailed",
+            ".",
+            ".",
+            {
+              "label": "Failed",
+              "color": "#d62728"
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 3600
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 17,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Lambda errors",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "panic-sim-tick",
+            {
+              "label": "panic-sim-tick"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "panic-score-hour",
+            {
+              "label": "panic-score-hour"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "panic-monitor",
+            {
+              "label": "panic-monitor"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "panic-request-approval",
+            {
+              "label": "panic-request-approval"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "panic-decide",
+            {
+              "label": "panic-decide"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "panic-api",
+            {
+              "label": "panic-api"
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 3600
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 23,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "Failures flagged before they happened (24 h look-back)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            {
+              "expression": "anrow/adrow",
+              "label": "Row",
+              "id": "aerow",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            {
+              "expression": "ancol/adcol",
+              "label": "Column",
+              "id": "aecol",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            {
+              "expression": "anbank/adbank",
+              "label": "Bank",
+              "id": "aebank",
+              "color": "#2ca02c"
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "OnsetsWarned",
+            "Level",
+            "row",
+            {
+              "id": "anrow",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FailureOnsets",
+            "Level",
+            "row",
+            {
+              "id": "adrow",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "OnsetsWarned",
+            "Level",
+            "col",
+            {
+              "id": "ancol",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FailureOnsets",
+            "Level",
+            "col",
+            {
+              "id": "adcol",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "OnsetsWarned",
+            "Level",
+            "bank",
+            {
+              "id": "anbank",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FailureOnsets",
+            "Level",
+            "bank",
+            {
+              "id": "adbank",
+              "visible": false
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 21600,
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 6,
+      "y": 23,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "Average warning time (hours ahead)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            {
+              "expression": "bnrow/bdrow",
+              "label": "Row",
+              "id": "berow",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            {
+              "expression": "bncol/bdcol",
+              "label": "Column",
+              "id": "becol",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            {
+              "expression": "bnbank/bdbank",
+              "label": "Bank",
+              "id": "bebank",
+              "color": "#2ca02c"
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "WarningHours",
+            "Level",
+            "row",
+            {
+              "id": "bnrow",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "OnsetsWarned",
+            "Level",
+            "row",
+            {
+              "id": "bdrow",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "WarningHours",
+            "Level",
+            "col",
+            {
+              "id": "bncol",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "OnsetsWarned",
+            "Level",
+            "col",
+            {
+              "id": "bdcol",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "WarningHours",
+            "Level",
+            "bank",
+            {
+              "id": "bnbank",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "OnsetsWarned",
+            "Level",
+            "bank",
+            {
+              "id": "bdbank",
+              "visible": false
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 21600
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 23,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "Live vs shadow model: recall, all levels",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            {
+              "expression": "(tr+tc+tb)/(tr+tc+tb+fr+fc+fb)",
+              "label": "Live model",
+              "id": "live"
+            }
+          ],
+          [
+            {
+              "expression": "(sr+sc+sb)/(sr+sc+sb+gr+gc+gb)",
+              "label": "Shadow model",
+              "id": "shadow"
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "row",
+            {
+              "id": "tr",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "col",
+            {
+              "id": "tc",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "TruePositives",
+            "Level",
+            "bank",
+            {
+              "id": "tb",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalseNegatives",
+            "Level",
+            "row",
+            {
+              "id": "fr",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalseNegatives",
+            "Level",
+            "col",
+            {
+              "id": "fc",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "FalseNegatives",
+            "Level",
+            "bank",
+            {
+              "id": "fb",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "ShadowTruePositives",
+            "Level",
+            "row",
+            {
+              "id": "sr",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "ShadowTruePositives",
+            "Level",
+            "col",
+            {
+              "id": "sc",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "ShadowTruePositives",
+            "Level",
+            "bank",
+            {
+              "id": "sb",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "ShadowFalseNegatives",
+            "Level",
+            "row",
+            {
+              "id": "gr",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "ShadowFalseNegatives",
+            "Level",
+            "col",
+            {
+              "id": "gc",
+              "visible": false
+            }
+          ],
+          [
+            "PANIC/Monitoring",
+            "ShadowFalseNegatives",
+            "Level",
+            "bank",
+            {
+              "id": "gb",
+              "visible": false
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 21600,
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 18,
+      "y": 23,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "Repeat alarms not re-actioned (dedup)",
+        "region": "us-east-1",
+        "view": "bar",
+        "metrics": [
+          [
+            "PANIC/Scoring",
+            "ActionsSuppressed",
+            "Level",
+            "row",
+            {
+              "label": "Row",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            "PANIC/Scoring",
+            "ActionsSuppressed",
+            "Level",
+            "col",
+            {
+              "label": "Column",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            "PANIC/Scoring",
+            "ActionsSuppressed",
+            "Level",
+            "bank",
+            {
+              "label": "Bank",
+              "color": "#2ca02c"
+            }
+          ]
+        ],
+        "stat": "Sum",
+        "period": 3600,
+        "stacked": true
+      }
+    }
+  ]
+}

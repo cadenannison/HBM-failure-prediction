@@ -1,0 +1,112 @@
+{
+  "FeatureGroupName": "panic-bank-features",
+  "RecordIdentifierFeatureName": "entity_id",
+  "EventTimeFeatureName": "event_time",
+  "FeatureDefinitions": [
+    {
+      "FeatureName": "entity_id",
+      "FeatureType": "String"
+    },
+    {
+      "FeatureName": "event_time",
+      "FeatureType": "String"
+    },
+    {
+      "FeatureName": "server_id",
+      "FeatureType": "String"
+    },
+    {
+      "FeatureName": "datacenter",
+      "FeatureType": "String"
+    },
+    {
+      "FeatureName": "peak_power",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "aver_power",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "temp",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "ce_row",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "ce_col",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "ce_cell",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "uer_row",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "uer_col",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "uer_cell",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "ueo_row",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "ueo_col",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "ueo_cell",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "all_row",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "all_col",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "all_cell",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "sid_0",
+      "FeatureType": "Fractional"
+    },
+    {
+      "FeatureName": "sid_1",
+      "FeatureType": "Fractional"
+    }
+  ],
+  "OnlineStoreConfig": {
+    "EnableOnlineStore": true
+  },
+  "OfflineStoreConfig": {
+    "S3StorageConfig": {
+      "S3Uri": "s3://panic-dev-data-278634873542/feature-store"
+    },
+    "DisableGlueTableCreation": false
+  },
+  "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+  "Description": "PANIC bank-level features: one record per HBM bank per hour (power, temperature, error counts)",
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ]
+}

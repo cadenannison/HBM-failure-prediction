@@ -1,0 +1,45 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/lambda/panic-*"
+    },
+    {
+      "Sid": "AuditTable",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:GetItem",
+        "dynamodb:Query"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit",
+        "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit/index/*"
+      ]
+    },
+    {
+      "Sid": "PageOnCall",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+    },
+    {
+      "Sid": "ResumeWaitingWorkflow",
+      "Effect": "Allow",
+      "Action": [
+        "states:SendTaskSuccess",
+        "states:SendTaskFailure"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

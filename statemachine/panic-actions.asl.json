@@ -1,0 +1,286 @@
+{
+  "Comment": "PANIC: act on one high-risk HBM part. Rows and columns are retired automatically; a bank waits for a person to approve. Every outcome is written to the panic-audit table.",
+  "StartAt": "RouteByLevel",
+  "States": {
+    "RouteByLevel": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.level",
+          "StringEquals": "row",
+          "Next": "RetireRow"
+        },
+        {
+          "Variable": "$.level",
+          "StringEquals": "col",
+          "Next": "OfflineColumnPages"
+        },
+        {
+          "Variable": "$.level",
+          "StringEquals": "bank",
+          "Next": "RequestApproval"
+        }
+      ],
+      "Default": "UnknownLevel"
+    },
+    "RetireRow": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Comment": "Automatic: row actions are cheap (a few KB of memory, no downtime)",
+      "Parameters": {
+        "TableName": "panic-audit",
+        "Item": {
+          "entity_id": {
+            "S.$": "$.entity_id"
+          },
+          "event_time": {
+            "S.$": "$.event_time"
+          },
+          "level": {
+            "S.$": "$.level"
+          },
+          "server_id": {
+            "S.$": "$.server_id"
+          },
+          "score": {
+            "N.$": "$.score"
+          },
+          "threshold": {
+            "N.$": "$.threshold"
+          },
+          "model_version": {
+            "S.$": "$.model_version"
+          },
+          "action": {
+            "S": "retire the row (remap it or offline its page)"
+          },
+          "status": {
+            "S": "AUTO_ACTIONED"
+          },
+          "decided_by": {
+            "S": "policy: row actions are automatic"
+          },
+          "decided_at": {
+            "S.$": "$$.State.EnteredTime"
+          },
+          "execution_arn": {
+            "S.$": "$$.Execution.Id"
+          }
+        }
+      },
+      "ResultPath": null,
+      "End": true
+    },
+    "OfflineColumnPages": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Comment": "Automatic: column actions are cheap (a few KB of memory, no downtime)",
+      "Parameters": {
+        "TableName": "panic-audit",
+        "Item": {
+          "entity_id": {
+            "S.$": "$.entity_id"
+          },
+          "event_time": {
+            "S.$": "$.event_time"
+          },
+          "level": {
+            "S.$": "$.level"
+          },
+          "server_id": {
+            "S.$": "$.server_id"
+          },
+          "score": {
+            "N.$": "$.score"
+          },
+          "threshold": {
+            "N.$": "$.threshold"
+          },
+          "model_version": {
+            "S.$": "$.model_version"
+          },
+          "action": {
+            "S": "offline the pages the column touches"
+          },
+          "status": {
+            "S": "AUTO_ACTIONED"
+          },
+          "decided_by": {
+            "S": "policy: column actions are automatic"
+          },
+          "decided_at": {
+            "S.$": "$$.State.EnteredTime"
+          },
+          "execution_arn": {
+            "S.$": "$$.Execution.Id"
+          }
+        }
+      },
+      "ResultPath": null,
+      "End": true
+    },
+    "RequestApproval": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Comment": "Banks cost more memory: record the request, page the on-call engineer, and wait for a decision",
+      "Parameters": {
+        "FunctionName": "panic-request-approval",
+        "Payload": {
+          "token.$": "$$.Task.Token",
+          "alert.$": "$"
+        }
+      },
+      "TimeoutSeconds": 86400,
+      "ResultPath": "$.decision",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.error",
+          "Next": "ApprovalExpired"
+        }
+      ],
+      "Next": "Approved"
+    },
+    "Approved": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.decision.decision",
+          "StringEquals": "approve",
+          "Next": "IsolateBank"
+        }
+      ],
+      "Default": "RecordRejection"
+    },
+    "IsolateBank": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "panic-audit",
+        "Key": {
+          "entity_id": {
+            "S.$": "$.entity_id"
+          },
+          "event_time": {
+            "S.$": "$.event_time"
+          }
+        },
+        "UpdateExpression": "SET #s = :s, #a = :a, decided_by = :by, decided_at = :at, execution_arn = :x, note = :n REMOVE task_token",
+        "ExpressionAttributeNames": {
+          "#s": "status",
+          "#a": "action"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "APPROVED_ACTIONED"
+          },
+          ":a": {
+            "S": "isolate bank (spare it, or offline its pages)"
+          },
+          ":at": {
+            "S.$": "$$.State.EnteredTime"
+          },
+          ":x": {
+            "S.$": "$$.Execution.Id"
+          },
+          ":by": {
+            "S.$": "$.decision.approver"
+          },
+          ":n": {
+            "S.$": "$.decision.note"
+          }
+        }
+      },
+      "ResultPath": null,
+      "End": true
+    },
+    "RecordRejection": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "panic-audit",
+        "Key": {
+          "entity_id": {
+            "S.$": "$.entity_id"
+          },
+          "event_time": {
+            "S.$": "$.event_time"
+          }
+        },
+        "UpdateExpression": "SET #s = :s, #a = :a, decided_by = :by, decided_at = :at, execution_arn = :x, note = :n REMOVE task_token",
+        "ExpressionAttributeNames": {
+          "#s": "status",
+          "#a": "action"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "REJECTED"
+          },
+          ":a": {
+            "S": "none: a person kept the bank in service"
+          },
+          ":at": {
+            "S.$": "$$.State.EnteredTime"
+          },
+          ":x": {
+            "S.$": "$$.Execution.Id"
+          },
+          ":by": {
+            "S.$": "$.decision.approver"
+          },
+          ":n": {
+            "S.$": "$.decision.note"
+          }
+        }
+      },
+      "ResultPath": null,
+      "End": true
+    },
+    "ApprovalExpired": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "panic-audit",
+        "Key": {
+          "entity_id": {
+            "S.$": "$.entity_id"
+          },
+          "event_time": {
+            "S.$": "$.event_time"
+          }
+        },
+        "UpdateExpression": "SET #s = :s, #a = :a, decided_by = :by, decided_at = :at, execution_arn = :x REMOVE task_token",
+        "ExpressionAttributeNames": {
+          "#s": "status",
+          "#a": "action"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "EXPIRED"
+          },
+          ":a": {
+            "S": "none: no decision within 24 hours; bank left in service"
+          },
+          ":at": {
+            "S.$": "$$.State.EnteredTime"
+          },
+          ":x": {
+            "S.$": "$$.Execution.Id"
+          },
+          ":by": {
+            "S": "nobody (timed out)"
+          }
+        }
+      },
+      "ResultPath": null,
+      "End": true
+    },
+    "UnknownLevel": {
+      "Type": "Fail",
+      "Error": "UnknownLevel",
+      "Cause": "level must be row, col or bank"
+    }
+  }
+}

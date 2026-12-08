@@ -11,3 +11,11 @@ crash.*.log
 # Python
 __pycache__/
 *.pyc
+build/
+__pycache__/
+*.pyc
+.env
+*.pem
+.pytest_cache/
+.ruff_cache/
+.venv/

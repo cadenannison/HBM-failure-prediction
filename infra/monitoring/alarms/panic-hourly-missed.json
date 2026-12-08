@@ -1,0 +1,33 @@
+{
+  "AlarmName": "panic-hourly-missed",
+  "ActionsEnabled": true,
+  "AlarmActions": [
+    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+  ],
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ],
+  "AlarmDescription": "No successful hourly PANIC run for two hours: the schedule is off or every run is failing. Check EventBridge Scheduler > panic-hourly.",
+  "Namespace": "AWS/States",
+  "MetricName": "ExecutionsSucceeded",
+  "Dimensions": [
+    {
+      "Name": "StateMachineArn",
+      "Value": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly"
+    }
+  ],
+  "Statistic": "Sum",
+  "Period": 3600,
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "Threshold": 1,
+  "ComparisonOperator": "LessThanThreshold",
+  "TreatMissingData": "breaching"
+}

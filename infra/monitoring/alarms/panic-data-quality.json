@@ -1,0 +1,138 @@
+{
+  "AlarmName": "panic-data-quality",
+  "ActionsEnabled": true,
+  "AlarmActions": [
+    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+  ],
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ],
+  "AlarmDescription": "Over 5% of incoming telemetry rows broke the data contract in the last hour (normal is about 1%). Look in s3://panic-dev-data-278634873542/quarantine/ for the reasons.",
+  "Metrics": [
+    {
+      "Id": "share",
+      "Expression": "100 * (qr + qc + qb) / (rr + rc + rb)",
+      "Label": "Quarantined rows (%)",
+      "ReturnData": true
+    },
+    {
+      "Id": "qr",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/DataQuality",
+          "MetricName": "RowsQuarantined",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "row"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "qc",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/DataQuality",
+          "MetricName": "RowsQuarantined",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "col"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "qb",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/DataQuality",
+          "MetricName": "RowsQuarantined",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "bank"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "rr",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/DataQuality",
+          "MetricName": "RowsReceived",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "row"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "rc",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/DataQuality",
+          "MetricName": "RowsReceived",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "col"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "rb",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/DataQuality",
+          "MetricName": "RowsReceived",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "bank"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    }
+  ],
+  "EvaluationPeriods": 1,
+  "Threshold": 5,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "TreatMissingData": "notBreaching"
+}

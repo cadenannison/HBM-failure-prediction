@@ -1,0 +1,128 @@
+{
+  "Comment": "PANIC hourly tick (EventBridge Scheduler, minute 5 of every hour): the simulated fleet reports the hours that just ended, the data contract checks and loads them, the models score them (alerts go to the action workflow), and the monitor measures drift and live quality.",
+  "StartAt": "SimulateFleet",
+  "States": {
+    "SimulateFleet": {
+      "Type": "Task",
+      "Comment": "Write telemetry (and hidden truth) for every ended hour not yet landed",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:278634873542:function:panic-sim-tick",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "hours.$": "$.Payload.hours",
+        "snapshots.$": "$.Payload.snapshots",
+        "corrupted.$": "$.Payload.corrupted"
+      },
+      "ResultPath": "$.simulated",
+      "TimeoutSeconds": 180,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "CheckAndLoad"
+    },
+    "CheckAndLoad": {
+      "Type": "Task",
+      "Comment": "Glue data contract: quarantine bad rows, load good ones to the Feature Store; waits for the job",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "panic-validate-ingest"
+      },
+      "ResultSelector": {
+        "run_id.$": "$.Id",
+        "state.$": "$.JobRunState"
+      },
+      "ResultPath": "$.loaded",
+      "TimeoutSeconds": 1200,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.ConcurrentRunsExceededException",
+            "Glue.InternalServiceException",
+            "Glue.ThrottlingException"
+          ],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Score"
+    },
+    "Score": {
+      "Type": "Task",
+      "Comment": "Score every validated hour not yet scored; alerts start panic-actions",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:278634873542:function:panic-score-hour",
+        "Payload": {}
+      },
+      "ResultSelector": {
+        "hours_scored.$": "$.Payload.hours_scored",
+        "alerts.$": "$.Payload.alerts",
+        "actions_suppressed.$": "$.Payload.actions_suppressed"
+      },
+      "ResultPath": "$.scored",
+      "TimeoutSeconds": 600,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Monitor"
+    },
+    "Monitor": {
+      "Type": "Task",
+      "Comment": "Feature drift (PSI) for new hours; live precision and recall for hours whose truth is now known",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:278634873542:function:panic-monitor",
+        "Payload": {}
+      },
+      "ResultSelector": {
+        "drift_checked.$": "$.Payload.drift_checked",
+        "worst_psi.$": "$.Payload.worst_psi",
+        "hours_graded.$": "$.Payload.hours_graded",
+        "precision.$": "$.Payload.precision",
+        "recall.$": "$.Payload.recall",
+        "failure_onsets.$": "$.Payload.onsets",
+        "warned_share.$": "$.Payload.warned_share",
+        "shadow.$": "$.Payload.shadow"
+      },
+      "ResultPath": "$.monitored",
+      "TimeoutSeconds": 300,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "End": true
+    }
+  }
+}

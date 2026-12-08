@@ -1,0 +1,88 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/lambda/panic-*"
+    },
+    {
+      "Sid": "ListBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+    },
+    {
+      "Sid": "ReadValidatedFeatures",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/features/*"
+    },
+    {
+      "Sid": "WriteScoresLiveAndShadow",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::panic-dev-data-278634873542/scores/*",
+        "arn:aws:s3:::panic-dev-data-278634873542/shadow/scores/*"
+      ]
+    },
+    {
+      "Sid": "ReadOnlineFeatures",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:GetRecord",
+        "sagemaker:BatchGetRecord"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:feature-group/panic-*"
+    },
+    {
+      "Sid": "CallPanicEndpoints",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:InvokeEndpoint"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:endpoint/panic-*"
+    },
+    {
+      "Sid": "StartActionWorkflow",
+      "Effect": "Allow",
+      "Action": [
+        "states:StartExecution"
+      ],
+      "Resource": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-actions"
+    },
+    {
+      "Sid": "DedupAgainstAuditLog",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:Query"
+      ],
+      "Resource": "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit"
+    },
+    {
+      "Sid": "ScoringMetrics",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricData"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": "PANIC/Scoring"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "AlgorithmSpecification": {
+    "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+    "TrainingInputMode": "File"
+  },
+  "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+  "HyperParameters": {
+    "sagemaker_program": "train.py",
+    "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+    "sagemaker_region": "us-east-1",
+    "level": "row"
+  },
+  "InputDataConfig": [
+    {
+      "ChannelName": "train",
+      "DataSource": {
+        "S3DataSource": {
+          "S3DataType": "S3Prefix",
+          "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+          "S3DataDistributionType": "FullyReplicated"
+        }
+      },
+      "InputMode": "File"
+    }
+  ],
+  "OutputDataConfig": {
+    "S3OutputPath": "s3://panic-dev-data-278634873542/artifacts/training/"
+  },
+  "ResourceConfig": {
+    "InstanceType": "ml.m5.large",
+    "InstanceCount": 1,
+    "VolumeSizeInGB": 5
+  },
+  "StoppingCondition": {
+    "MaxRuntimeInSeconds": 1800,
+    "MaxWaitTimeInSeconds": 3600
+  },
+  "EnableManagedSpotTraining": true,
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ]
+}
