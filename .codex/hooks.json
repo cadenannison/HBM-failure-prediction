@@ -1,0 +1,32 @@
+{
+  "description": "PANIC guard and stop gate (same scripts as .claude/settings.json). See coord/README.md.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/agents/guard.sh\" codex",
+            "commandWindows": "py -3 \"$(git rev-parse --show-toplevel)/scripts/agents/guard.py\" codex",
+            "timeout": 20,
+            "statusMessage": "PANIC guard"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/agents/stop.sh\" codex",
+            "commandWindows": "py -3 \"$(git rev-parse --show-toplevel)/scripts/agents/stop_gate.py\" codex",
+            "timeout": 180,
+            "statusMessage": "PANIC fast checks"
+          }
+        ]
+      }
+    ]
+  }
+}

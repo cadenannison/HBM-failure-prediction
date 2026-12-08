@@ -2,7 +2,7 @@
 
 **Bottom line.** These are the names and shapes that one lane hands to another. Changing anything on this page breaks
 someone else's code, so a change needs a pull request that the owning lane and the consuming lane both approve, plus a
-line in `sources/02-final-project/docs/decisions-log.md`. Tests in `tests/` already pin most of these; the column
+line in `sources/02-final-project/decisions-log.md`. Tests in `tests/` already pin most of these; the column
 "Pinned by" says which.
 
 ## Owners
@@ -11,8 +11,9 @@ line in `sources/02-final-project/docs/decisions-log.md`. Tests in `tests/` alre
 |---|---|---|
 | Data and feature pipeline | Tom | `sim/`, `glue/`, `lambdas/sim_tick/`, `infra/featurestore/`, `infra/glue/`, IAM (Terraform on `iam-setup`) |
 | Models and evaluation | RJ | `ml/train.py`, `ml/evaluate.py`, `ml/evaluation_study.py`, `ml/baseline_metrics.json`, `docs/evaluation.md` |
-| MLOps and reliability | Caden | `ml/make_pipeline.py`, `infra/monitoring/`, `lambdas/monitor/`, `reliability/`, `.github/`, `docs/slo.md`, `docs/runbook.md`, `docs/contracts.md`, `docs/adr/` |
+| MLOps and reliability | Caden | `ml/make_pipeline.py`, `infra/monitoring/`, `lambdas/monitor/`, `reliability/`, `.github/`, `docs/slo.md`, `docs/runbook.md`, `docs/contracts.md`, `docs/adr/`, agent tooling (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/`, `scripts/`, `coord/README.md`, `coord/templates/`) |
 | Actions, API and app | Joe | `lambdas/score_hour/`, `lambdas/decide/`, `lambdas/request_approval/`, `lambdas/api/`, `statemachine/`, `app/`, `infra/dynamodb/` |
+| Shared (rebuild and teardown) | Team | `infra/*.ps1`, `infra/rebuild.ps1`, `infra/teardown.ps1`, `README.md`, `requirements-dev.txt` |
 
 `infra/*.ps1`, `infra/rebuild.ps1` and `infra/teardown.ps1` are shared: the person who adds a resource adds it to
 both rebuild and teardown in the same pull request (`tests/test_ops_scripts.py` checks this).

@@ -1,0 +1,23 @@
+# PANIC command rules for Codex (Starlark). Test with: codex execpolicy check --rules .codex/rules/panic.rules git push
+prefix_rule(
+    pattern = ["git", ["commit", "push", "merge", "rebase", "reset", "tag", "checkout", "switch", "restore", "clean", "cherry-pick", "revert", "stash", "pull", "am"]],
+    decision = "forbidden",
+    justification = "Agents never change git history. Leave changes in the working tree; a person commits.",
+    match = [["git", "push"], ["git", "commit", "-m", "x"]],
+    not_match = [["git", "status"], ["git", "diff"]],
+)
+prefix_rule(
+    pattern = ["gh", "pr", ["create", "merge", "close", "edit", "review", "comment", "ready"]],
+    decision = "forbidden",
+    justification = "People open, review and merge pull requests.",
+)
+prefix_rule(
+    pattern = [["powershell", "pwsh", "powershell.exe", "pwsh.exe"]],
+    decision = "forbidden",
+    justification = "infra/*.ps1 changes the live AWS account. People run it.",
+)
+prefix_rule(
+    pattern = ["aws"],
+    decision = "prompt",
+    justification = "Agents do not call AWS unless the task says so; the guard also needs .agent-allow/aws-read.",
+)
