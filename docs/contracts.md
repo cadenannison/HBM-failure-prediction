@@ -1,7 +1,8 @@
 # PANIC interface contracts
 
 **Bottom line.** These are the names and shapes that one lane hands to another. Changing anything on this page breaks
-someone else's code, so a change needs a pull request that the owning lane and the consuming lane both approve, plus a
+someone else's code, so an agent needs a person to create `.agent-allow/contracts` first, the person tells the lanes
+that use the contract (ping those owners in the team chat before merging; any teammate may review), and the change adds a
 line in `sources/02-final-project/decisions-log.md`. Tests in `tests/` already pin most of these; the column
 "Pinned by" says which.
 

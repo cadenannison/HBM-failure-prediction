@@ -138,7 +138,7 @@ The ownership note says who owns what; the patch writes down the rest.
 - **`.github/`:** a pull request template, CODEOWNERS for your paths, and CI with a Gitleaks secret scan and Bandit.
 - **Tests that pin contracts:** precision floors match `ml/train.py`, every alarm has a tier and a six-section runbook entry, lineage is on every registered version, and nothing is approved by a machine.
 
-Still to do by hand: branch protection on `main`, teammates in CODEOWNERS, and two requests to Joe in the contracts file (an `ACTIONS_ENABLED` kill switch, and one line in `score_hour` so Bandit can drop its skip).
+Still to do by hand: teammates' handles in CODEOWNERS (it only suggests reviewers), and two changes for Joe in the contracts file (an `ACTIONS_ENABLED` kill switch, and one line in `score_hour` so Bandit can drop its skip): ping Joe in the team chat before merging, since any teammate may review. Branch protection on `main` is off for now, by team decision (Dec 8).
 
 ## Guide: Apply it, then the week
 
