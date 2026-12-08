@@ -19,8 +19,10 @@
       "properties": {
         "title": "Alarms",
         "alarms": [
+          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-alert-storm",
           "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-hourly-failed",
           "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-hourly-missed",
+          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-hourly-slow",
           "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-actions-failed",
           "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-data-quality",
           "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-live-recall",

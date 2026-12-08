@@ -14,7 +14,7 @@
       "Value": "cs401r"
     }
   ],
-  "AlarmDescription": "Telemetry inputs moved away from what the models were tested on (feature PSI over 0.25 for three hours in a row). See monitoring/drift/ for which feature and level.",
+  "AlarmDescription": "P3. Telemetry inputs moved away from what the models were tested on (feature PSI over 0.25 for three hours in a row). See monitoring/drift/ for which feature and level. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-drift",
   "Metrics": [
     {
       "Id": "worst",

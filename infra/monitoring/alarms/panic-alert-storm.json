@@ -1,0 +1,139 @@
+{
+  "AlarmName": "panic-alert-storm",
+  "ActionsEnabled": true,
+  "AlarmActions": [
+    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+  ],
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ],
+  "AlarmDescription": "P1. Over 10% of the parts scored in an hour raised an alert, across row, column and bank (failures run under 1%, so normal is a few percent). A new model or a bad input is flagging healthy parts. This is the rollback trigger after any promotion: roll back or stop actions. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-alert-storm",
+  "Metrics": [
+    {
+      "Id": "share",
+      "Expression": "(ar + ac + ab) / (pr + pc + pb)",
+      "Label": "Share of scored parts alerting, all levels",
+      "ReturnData": true
+    },
+    {
+      "Id": "ar",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Scoring",
+          "MetricName": "Alerts",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "row"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "ac",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Scoring",
+          "MetricName": "Alerts",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "col"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "ab",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Scoring",
+          "MetricName": "Alerts",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "bank"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "pr",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Scoring",
+          "MetricName": "PartsScored",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "row"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "pc",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Scoring",
+          "MetricName": "PartsScored",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "col"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "pb",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "PANIC/Scoring",
+          "MetricName": "PartsScored",
+          "Dimensions": [
+            {
+              "Name": "Level",
+              "Value": "bank"
+            }
+          ]
+        },
+        "Period": 3600,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    }
+  ],
+  "EvaluationPeriods": 1,
+  "DatapointsToAlarm": 1,
+  "Threshold": 0.1,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "TreatMissingData": "notBreaching"
+}

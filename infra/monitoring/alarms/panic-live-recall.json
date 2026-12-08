@@ -14,7 +14,7 @@
       "Value": "cs401r"
     }
   ],
-  "AlarmDescription": "Over the last day the models caught fewer than half of the parts that really failed (live recall under 0.5, all levels). Check the PANIC dashboard; retrain if it holds.",
+  "AlarmDescription": "P2. Over the last day the models caught fewer than half of the parts that really failed (live recall under 0.5, all levels). Check the PANIC dashboard; retrain if it holds. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-live-recall",
   "Metrics": [
     {
       "Id": "recall",
