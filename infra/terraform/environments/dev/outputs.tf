@@ -1,0 +1,35 @@
+output "paused" {
+  value = var.paused
+}
+
+output "api_url" {
+  description = "Set PANIC_API_URL to this for the Streamlit control room (app/dashboard.py)."
+  value       = module.api.url
+}
+
+output "mlflow_app_arn" {
+  description = "MLFLOW_TRACKING_URI for laptop runs (pip install -r requirements-mlflow.txt)."
+  value       = module.ml.mlflow_app_arn
+}
+
+output "training_pipeline" {
+  value = module.ml.pipeline_name
+}
+
+output "endpoints" {
+  description = "Endpoint => endpoint config (panic-<level>-v<registry version>). Empty while paused."
+  value       = module.ml.endpoints
+}
+
+output "live_model" {
+  value = "v${var.live_model_version}${var.shadow_model_version == null ? "" : ", shadow v${var.shadow_model_version}"}"
+}
+
+output "github_deploy_role_arn" {
+  description = "role-to-assume for .github/workflows/train.yml"
+  value       = module.iam.role_arns["panic-github-deploy"]
+}
+
+output "alarms" {
+  value = module.monitoring.alarm_names
+}

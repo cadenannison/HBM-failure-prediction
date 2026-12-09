@@ -43,11 +43,13 @@ Open `build/sim/quarantine/.../rejected.csv` to see what the contract caught and
 Between work sessions the system is paused so it costs nothing: the hourly schedule is off and the model endpoints are
 deleted, but all data, models and the audit log stay. Levels 2 to 4 need it running.
 
-- Check: Step Functions, `panic-hourly`. Is the newest execution less than an hour old? Or run
-  `aws scheduler get-schedule --name panic-hourly --query State --output text` and look for `ENABLED`.
+- Check: `paused` in `infra/terraform/environments/dev/terraform.tfvars` (the repo says what should be running), or
+  Step Functions, `panic-hourly`: is the newest execution less than an hour old?
 - Start it (about 5 minutes, ends with one test run): `powershell -ExecutionPolicy Bypass -File infra\rebuild.ps1`
 - Pause it when the team is done: `powershell -ExecutionPolicy Bypass -File infra\teardown.ps1`
-- Both assume an AWS CLI profile called `panic`. If yours has another name, add `-AwsProfile <name>`.
+- Both run Terraform (install it once: `winget install Hashicorp.Terraform`), show you the plan and wait for `yes`.
+  Commit `terraform.tfvars` afterwards. They use the AWS CLI profile `panic`; set `PANIC_AWS_PROFILE` for another.
+  Details, including AWS CloudShell if Windows blocks Terraform: `infra/terraform/README.md`.
 
 Say so in the team chat before you pause it, in case someone is mid-drill.
 
@@ -107,12 +109,15 @@ time, say so in the team chat, and undo it afterwards.
 | Broken telemetry (data quality) | `BAD_SHARE=0.10` | About 10% of rows quarantined; `panic-data-quality` (above 5%) emails within the hour | Remove `BAD_SHARE` |
 | Telemetry falls apart | `BAD_SHARE=0.30` | The data contract refuses the hour (over 20% bad), the run fails, `panic-hourly-failed` emails | Remove `BAD_SHARE` |
 
+Drills go through Terraform, so the repo always shows when one is running. In
+`infra/terraform/environments/dev/terraform.tfvars`:
+
 ```
-# turn on (the environment is replaced as a whole, so BUCKET must stay)
-aws lambda update-function-configuration --function-name panic-sim-tick --environment "Variables={BUCKET=panic-dev-data-278634873542,TEMP_SHIFT=1.05}"
-# turn off
-aws lambda update-function-configuration --function-name panic-sim-tick --environment "Variables={BUCKET=panic-dev-data-278634873542}"
+sim_drill = { TEMP_SHIFT = "1.05" }     # turn on, then: powershell -ExecutionPolicy Bypass -File infra\terraform\tf.ps1 apply
+sim_drill = {}                          # turn off, then apply again
 ```
+
+The evidence also shows up in the next morning's Evidently drift report (`monitoring/evidently/` in S3).
 
 ## Please do not
 
@@ -126,5 +131,5 @@ Admin access means AWS will let you change or delete anything, and the system is
 ## If something looks wrong
 
 No runs for hours, or endpoint errors? It is probably paused: see "Is it running?". Otherwise, paste the error and
-what you ran into the team chat. The runbooks in `infra/01-...ps1` to `infra/11-...ps1` record how
-every piece was built, in order.
+what you ran into the team chat. `infra/terraform` defines every piece (its README is the operating manual), and
+the runbooks in `infra/01-...ps1` to `infra/11-...ps1` record how each was first built by hand, in order.

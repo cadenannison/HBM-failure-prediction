@@ -116,6 +116,43 @@
           "iam:PassedToService": "sagemaker.amazonaws.com"
         }
       }
+    },
+    {
+      "Sid": "TrackRunsInMlflowApp",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker-mlflow:CreateExperiment",
+        "sagemaker-mlflow:GetExperiment",
+        "sagemaker-mlflow:GetExperimentByName",
+        "sagemaker-mlflow:SearchExperiments",
+        "sagemaker-mlflow:SetExperimentTag",
+        "sagemaker-mlflow:CreateRun",
+        "sagemaker-mlflow:UpdateRun",
+        "sagemaker-mlflow:GetRun",
+        "sagemaker-mlflow:SearchRuns",
+        "sagemaker-mlflow:SetTag",
+        "sagemaker-mlflow:LogParam",
+        "sagemaker-mlflow:LogMetric",
+        "sagemaker-mlflow:LogBatch",
+        "sagemaker-mlflow:LogInputs",
+        "sagemaker-mlflow:LogOutputs",
+        "sagemaker-mlflow:GetMetricHistory",
+        "sagemaker-mlflow:ListArtifacts"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:mlflow-app/*"
+    },
+    {
+      "Sid": "DriftReportMetrics",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricData"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": "PANIC/Evidently"
+        }
+      }
     }
   ]
 }

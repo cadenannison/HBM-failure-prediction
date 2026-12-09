@@ -1,0 +1,41 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UploadTrainingCode",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/code/evaluate.py"
+      ]
+    },
+    {
+      "Sid": "RunTrainingPipeline",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:StartPipelineExecution"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:pipeline/panic-training"
+    },
+    {
+      "Sid": "WatchTrainingPipeline",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:DescribePipelineExecution",
+        "sagemaker:ListPipelineExecutionSteps"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:pipeline/panic-training/execution/*"
+    },
+    {
+      "Sid": "ReadRegisteredVersions",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:DescribeModelPackage"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:model-package/panic-*"
+    }
+  ]
+}

@@ -1,0 +1,881 @@
+{
+  "Version": "2020-12-01",
+  "Metadata": {},
+  "Parameters": [
+    {
+      "Name": "MinLift",
+      "Type": "Float",
+      "DefaultValue": 10.0
+    }
+  ],
+  "Steps": [
+    {
+      "Name": "TrainRow",
+      "Type": "Training",
+      "Arguments": {
+        "AlgorithmSpecification": {
+          "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "TrainingInputMode": "File"
+        },
+        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "HyperParameters": {
+          "sagemaker_program": "train.py",
+          "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+          "sagemaker_region": "us-east-1",
+          "level": "row"
+        },
+        "InputDataConfig": [
+          {
+            "ChannelName": "train",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          }
+        ],
+        "OutputDataConfig": {
+          "S3OutputPath": {
+            "Std:Join": {
+              "On": "/",
+              "Values": [
+                "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                {
+                  "Get": "Execution.PipelineExecutionId"
+                },
+                "training",
+                "row"
+              ]
+            }
+          }
+        },
+        "ResourceConfig": {
+          "InstanceType": "ml.m5.large",
+          "InstanceCount": 1,
+          "VolumeSizeInGB": 5
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 1800,
+          "MaxWaitTimeInSeconds": 3600
+        },
+        "EnableManagedSpotTraining": true,
+        "Environment": {
+          "MLFLOW_TRACKING_URI": "__MLFLOW_TRACKING_URI__",
+          "MLFLOW_EXPERIMENT_NAME": "panic-training"
+        }
+      }
+    },
+    {
+      "Name": "EvaluateRow",
+      "Type": "Processing",
+      "Arguments": {
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "/opt/ml/processing/input/code/evaluate.py"
+          ],
+          "ContainerArguments": [
+            "--level",
+            "row"
+          ]
+        },
+        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "ProcessingInputs": [
+          {
+            "InputName": "model",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": {
+                "Get": "Steps.TrainRow.ModelArtifacts.S3ModelArtifacts"
+              },
+              "LocalPath": "/opt/ml/processing/input/model",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-278634873542/artifacts/code/evaluate.py",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "evaluation",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "evaluation",
+                      "row"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/evaluation",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
+      },
+      "PropertyFiles": [
+        {
+          "PropertyFileName": "EvaluationRow",
+          "OutputName": "evaluation",
+          "FilePath": "evaluation.json"
+        }
+      ]
+    },
+    {
+      "Name": "CheckRow",
+      "Type": "Condition",
+      "Arguments": {
+        "Conditions": [
+          {
+            "Type": "GreaterThanOrEqualTo",
+            "LeftValue": {
+              "Std:JsonGet": {
+                "PropertyFile": {
+                  "Get": "Steps.EvaluateRow.PropertyFiles.EvaluationRow"
+                },
+                "Path": "lift"
+              }
+            },
+            "RightValue": {
+              "Get": "Parameters.MinLift"
+            }
+          }
+        ],
+        "IfSteps": [
+          {
+            "Name": "RegisterRow",
+            "Type": "RegisterModel",
+            "Arguments": {
+              "ModelPackageGroupName": "panic-row",
+              "ModelPackageDescription": "PANIC row-level HBM failure predictor (XGBoost recipe v4: episode-safe split, monotone error counts, precision-floor threshold)",
+              "ModelApprovalStatus": "PendingManualApproval",
+              "InferenceSpecification": {
+                "Containers": [
+                  {
+                    "Image": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+                    "ModelDataUrl": {
+                      "Get": "Steps.TrainRow.ModelArtifacts.S3ModelArtifacts"
+                    }
+                  }
+                ],
+                "SupportedContentTypes": [
+                  "text/csv"
+                ],
+                "SupportedResponseMIMETypes": [
+                  "text/csv"
+                ]
+              },
+              "ModelMetrics": {
+                "ModelQuality": {
+                  "Statistics": {
+                    "ContentType": "application/json",
+                    "S3Uri": {
+                      "Std:Join": {
+                        "On": "/",
+                        "Values": [
+                          {
+                            "Get": "Steps.EvaluateRow.ProcessingOutputConfig.Outputs['evaluation'].S3Output.S3Uri"
+                          },
+                          "evaluation.json"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "CustomerMetadataProperties": {
+                "level": "row",
+                "project": "panic"
+              }
+            }
+          }
+        ],
+        "ElseSteps": []
+      }
+    },
+    {
+      "Name": "TrainCol",
+      "Type": "Training",
+      "Arguments": {
+        "AlgorithmSpecification": {
+          "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "TrainingInputMode": "File"
+        },
+        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "HyperParameters": {
+          "sagemaker_program": "train.py",
+          "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+          "sagemaker_region": "us-east-1",
+          "level": "col"
+        },
+        "InputDataConfig": [
+          {
+            "ChannelName": "train",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          }
+        ],
+        "OutputDataConfig": {
+          "S3OutputPath": {
+            "Std:Join": {
+              "On": "/",
+              "Values": [
+                "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                {
+                  "Get": "Execution.PipelineExecutionId"
+                },
+                "training",
+                "col"
+              ]
+            }
+          }
+        },
+        "ResourceConfig": {
+          "InstanceType": "ml.m5.large",
+          "InstanceCount": 1,
+          "VolumeSizeInGB": 5
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 1800,
+          "MaxWaitTimeInSeconds": 3600
+        },
+        "EnableManagedSpotTraining": true,
+        "Environment": {
+          "MLFLOW_TRACKING_URI": "__MLFLOW_TRACKING_URI__",
+          "MLFLOW_EXPERIMENT_NAME": "panic-training"
+        }
+      }
+    },
+    {
+      "Name": "EvaluateCol",
+      "Type": "Processing",
+      "Arguments": {
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "/opt/ml/processing/input/code/evaluate.py"
+          ],
+          "ContainerArguments": [
+            "--level",
+            "col"
+          ]
+        },
+        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "ProcessingInputs": [
+          {
+            "InputName": "model",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": {
+                "Get": "Steps.TrainCol.ModelArtifacts.S3ModelArtifacts"
+              },
+              "LocalPath": "/opt/ml/processing/input/model",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-278634873542/artifacts/code/evaluate.py",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "evaluation",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "evaluation",
+                      "col"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/evaluation",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
+      },
+      "PropertyFiles": [
+        {
+          "PropertyFileName": "EvaluationCol",
+          "OutputName": "evaluation",
+          "FilePath": "evaluation.json"
+        }
+      ]
+    },
+    {
+      "Name": "CheckCol",
+      "Type": "Condition",
+      "Arguments": {
+        "Conditions": [
+          {
+            "Type": "GreaterThanOrEqualTo",
+            "LeftValue": {
+              "Std:JsonGet": {
+                "PropertyFile": {
+                  "Get": "Steps.EvaluateCol.PropertyFiles.EvaluationCol"
+                },
+                "Path": "lift"
+              }
+            },
+            "RightValue": {
+              "Get": "Parameters.MinLift"
+            }
+          }
+        ],
+        "IfSteps": [
+          {
+            "Name": "RegisterCol",
+            "Type": "RegisterModel",
+            "Arguments": {
+              "ModelPackageGroupName": "panic-col",
+              "ModelPackageDescription": "PANIC col-level HBM failure predictor (XGBoost recipe v4: episode-safe split, monotone error counts, precision-floor threshold)",
+              "ModelApprovalStatus": "PendingManualApproval",
+              "InferenceSpecification": {
+                "Containers": [
+                  {
+                    "Image": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+                    "ModelDataUrl": {
+                      "Get": "Steps.TrainCol.ModelArtifacts.S3ModelArtifacts"
+                    }
+                  }
+                ],
+                "SupportedContentTypes": [
+                  "text/csv"
+                ],
+                "SupportedResponseMIMETypes": [
+                  "text/csv"
+                ]
+              },
+              "ModelMetrics": {
+                "ModelQuality": {
+                  "Statistics": {
+                    "ContentType": "application/json",
+                    "S3Uri": {
+                      "Std:Join": {
+                        "On": "/",
+                        "Values": [
+                          {
+                            "Get": "Steps.EvaluateCol.ProcessingOutputConfig.Outputs['evaluation'].S3Output.S3Uri"
+                          },
+                          "evaluation.json"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "CustomerMetadataProperties": {
+                "level": "col",
+                "project": "panic"
+              }
+            }
+          }
+        ],
+        "ElseSteps": []
+      }
+    },
+    {
+      "Name": "TrainBank",
+      "Type": "Training",
+      "Arguments": {
+        "AlgorithmSpecification": {
+          "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "TrainingInputMode": "File"
+        },
+        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "HyperParameters": {
+          "sagemaker_program": "train.py",
+          "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+          "sagemaker_region": "us-east-1",
+          "level": "bank"
+        },
+        "InputDataConfig": [
+          {
+            "ChannelName": "train",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          }
+        ],
+        "OutputDataConfig": {
+          "S3OutputPath": {
+            "Std:Join": {
+              "On": "/",
+              "Values": [
+                "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                {
+                  "Get": "Execution.PipelineExecutionId"
+                },
+                "training",
+                "bank"
+              ]
+            }
+          }
+        },
+        "ResourceConfig": {
+          "InstanceType": "ml.m5.large",
+          "InstanceCount": 1,
+          "VolumeSizeInGB": 5
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 1800,
+          "MaxWaitTimeInSeconds": 3600
+        },
+        "EnableManagedSpotTraining": true,
+        "Environment": {
+          "MLFLOW_TRACKING_URI": "__MLFLOW_TRACKING_URI__",
+          "MLFLOW_EXPERIMENT_NAME": "panic-training"
+        }
+      }
+    },
+    {
+      "Name": "EvaluateBank",
+      "Type": "Processing",
+      "Arguments": {
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "/opt/ml/processing/input/code/evaluate.py"
+          ],
+          "ContainerArguments": [
+            "--level",
+            "bank"
+          ]
+        },
+        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "ProcessingInputs": [
+          {
+            "InputName": "model",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": {
+                "Get": "Steps.TrainBank.ModelArtifacts.S3ModelArtifacts"
+              },
+              "LocalPath": "/opt/ml/processing/input/model",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-278634873542/artifacts/code/evaluate.py",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "evaluation",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "evaluation",
+                      "bank"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/evaluation",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
+      },
+      "PropertyFiles": [
+        {
+          "PropertyFileName": "EvaluationBank",
+          "OutputName": "evaluation",
+          "FilePath": "evaluation.json"
+        }
+      ]
+    },
+    {
+      "Name": "CheckBank",
+      "Type": "Condition",
+      "Arguments": {
+        "Conditions": [
+          {
+            "Type": "GreaterThanOrEqualTo",
+            "LeftValue": {
+              "Std:JsonGet": {
+                "PropertyFile": {
+                  "Get": "Steps.EvaluateBank.PropertyFiles.EvaluationBank"
+                },
+                "Path": "lift"
+              }
+            },
+            "RightValue": {
+              "Get": "Parameters.MinLift"
+            }
+          }
+        ],
+        "IfSteps": [
+          {
+            "Name": "RegisterBank",
+            "Type": "RegisterModel",
+            "Arguments": {
+              "ModelPackageGroupName": "panic-bank",
+              "ModelPackageDescription": "PANIC bank-level HBM failure predictor (XGBoost recipe v4: episode-safe split, monotone error counts, precision-floor threshold)",
+              "ModelApprovalStatus": "PendingManualApproval",
+              "InferenceSpecification": {
+                "Containers": [
+                  {
+                    "Image": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+                    "ModelDataUrl": {
+                      "Get": "Steps.TrainBank.ModelArtifacts.S3ModelArtifacts"
+                    }
+                  }
+                ],
+                "SupportedContentTypes": [
+                  "text/csv"
+                ],
+                "SupportedResponseMIMETypes": [
+                  "text/csv"
+                ]
+              },
+              "ModelMetrics": {
+                "ModelQuality": {
+                  "Statistics": {
+                    "ContentType": "application/json",
+                    "S3Uri": {
+                      "Std:Join": {
+                        "On": "/",
+                        "Values": [
+                          {
+                            "Get": "Steps.EvaluateBank.ProcessingOutputConfig.Outputs['evaluation'].S3Output.S3Uri"
+                          },
+                          "evaluation.json"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "CustomerMetadataProperties": {
+                "level": "bank",
+                "project": "panic"
+              }
+            }
+          }
+        ],
+        "ElseSteps": []
+      }
+    },
+    {
+      "Name": "TrainServer",
+      "Type": "Training",
+      "Arguments": {
+        "AlgorithmSpecification": {
+          "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "TrainingInputMode": "File"
+        },
+        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "HyperParameters": {
+          "sagemaker_program": "train.py",
+          "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+          "sagemaker_region": "us-east-1",
+          "level": "server"
+        },
+        "InputDataConfig": [
+          {
+            "ChannelName": "train",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          }
+        ],
+        "OutputDataConfig": {
+          "S3OutputPath": {
+            "Std:Join": {
+              "On": "/",
+              "Values": [
+                "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                {
+                  "Get": "Execution.PipelineExecutionId"
+                },
+                "training",
+                "server"
+              ]
+            }
+          }
+        },
+        "ResourceConfig": {
+          "InstanceType": "ml.m5.large",
+          "InstanceCount": 1,
+          "VolumeSizeInGB": 5
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 1800,
+          "MaxWaitTimeInSeconds": 3600
+        },
+        "EnableManagedSpotTraining": true,
+        "Environment": {
+          "MLFLOW_TRACKING_URI": "__MLFLOW_TRACKING_URI__",
+          "MLFLOW_EXPERIMENT_NAME": "panic-training"
+        }
+      }
+    },
+    {
+      "Name": "EvaluateServer",
+      "Type": "Processing",
+      "Arguments": {
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "/opt/ml/processing/input/code/evaluate.py"
+          ],
+          "ContainerArguments": [
+            "--level",
+            "server"
+          ]
+        },
+        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "ProcessingInputs": [
+          {
+            "InputName": "model",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": {
+                "Get": "Steps.TrainServer.ModelArtifacts.S3ModelArtifacts"
+              },
+              "LocalPath": "/opt/ml/processing/input/model",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-278634873542/artifacts/code/evaluate.py",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "evaluation",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "evaluation",
+                      "server"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/evaluation",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
+      },
+      "PropertyFiles": [
+        {
+          "PropertyFileName": "EvaluationServer",
+          "OutputName": "evaluation",
+          "FilePath": "evaluation.json"
+        }
+      ]
+    },
+    {
+      "Name": "CheckServer",
+      "Type": "Condition",
+      "Arguments": {
+        "Conditions": [
+          {
+            "Type": "GreaterThanOrEqualTo",
+            "LeftValue": {
+              "Std:JsonGet": {
+                "PropertyFile": {
+                  "Get": "Steps.EvaluateServer.PropertyFiles.EvaluationServer"
+                },
+                "Path": "lift"
+              }
+            },
+            "RightValue": {
+              "Get": "Parameters.MinLift"
+            }
+          }
+        ],
+        "IfSteps": [
+          {
+            "Name": "RegisterServer",
+            "Type": "RegisterModel",
+            "Arguments": {
+              "ModelPackageGroupName": "panic-server",
+              "ModelPackageDescription": "PANIC server-level HBM failure predictor (XGBoost recipe v4: episode-safe split, monotone error counts, precision-floor threshold)",
+              "ModelApprovalStatus": "PendingManualApproval",
+              "InferenceSpecification": {
+                "Containers": [
+                  {
+                    "Image": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+                    "ModelDataUrl": {
+                      "Get": "Steps.TrainServer.ModelArtifacts.S3ModelArtifacts"
+                    }
+                  }
+                ],
+                "SupportedContentTypes": [
+                  "text/csv"
+                ],
+                "SupportedResponseMIMETypes": [
+                  "text/csv"
+                ]
+              },
+              "ModelMetrics": {
+                "ModelQuality": {
+                  "Statistics": {
+                    "ContentType": "application/json",
+                    "S3Uri": {
+                      "Std:Join": {
+                        "On": "/",
+                        "Values": [
+                          {
+                            "Get": "Steps.EvaluateServer.ProcessingOutputConfig.Outputs['evaluation'].S3Output.S3Uri"
+                          },
+                          "evaluation.json"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "CustomerMetadataProperties": {
+                "level": "server",
+                "project": "panic"
+              }
+            }
+          }
+        ],
+        "ElseSteps": []
+      }
+    }
+  ]
+}

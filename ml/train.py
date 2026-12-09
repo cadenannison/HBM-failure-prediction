@@ -18,10 +18,15 @@ What changed in v4 (see ml/evaluation_study.py for the evidence):
   - Registry gate metric: lift = average precision / failure rate on the held-out stretches (how much better than
     chance the model ranks real failures). Threshold-free, so it is stable with few failure episodes.
   - All scores are at the real ratio of healthy to failing parts; nothing is thinned.
+
+Experiment tracking: when MLFLOW_TRACKING_URI is set (the SageMaker MLflow App ARN, or sqlite:///build/mlflow.db
+locally), each run's parameters, metrics and metadata.json are logged to MLflow by ml/tracking.py. Tracking never
+fails training.
 """
 import argparse
 import json
 import os
+import sys
 from datetime import datetime, timezone
 
 import numpy as np
@@ -211,6 +216,17 @@ def main():
     for folder in (meta_dir, a.output_dir):
         with open(os.path.join(folder, "metadata.json"), "w") as f:
             json.dump(metadata, f, indent=2)
+    track(metadata, cfg, a.seed)
+
+
+def track(metadata, cfg, seed):
+    """Log the run to MLflow when MLFLOW_TRACKING_URI is set (ml/tracking.py). Never fails the training job."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import tracking
+    except ImportError:  # an older code bundle without tracking.py
+        return
+    tracking.log_training_run(metadata, cfg, seed)
 
 
 if __name__ == "__main__":

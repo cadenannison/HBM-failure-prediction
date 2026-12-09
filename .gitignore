@@ -6,3 +6,14 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+# Terraform: providers, local state, plan files, Lambda zips, personal settings (budget emails)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+infra/terraform/environments/dev/.build/
+local.auto.tfvars
+# MLflow local runs
+mlruns/
+mlflow.db

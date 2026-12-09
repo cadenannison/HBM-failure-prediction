@@ -19,6 +19,8 @@ real ratio. For every split it also reports how many test failures have a failin
 
 Needs scikit-learn in addition to the training requirements. Run from the repo root (a few minutes):
     python ml/evaluation_study.py --seeds 5 --out build/evaluation_study.json
+Add --mlflow-uri <MLflow App ARN> (or set MLFLOW_TRACKING_URI) to log every result to the panic-evaluation-study
+experiment, one run per level x model x split x test ratio (needs: pip install -r requirements-mlflow.txt).
 """
 import argparse
 import json
@@ -31,6 +33,7 @@ import xgboost as xgb
 from sklearn.ensemble import RandomForestClassifier
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tracking  # noqa: E402
 from train import (FILES, PAPER_F1, PRECISION_FLOOR, dup_safe_split, episode_safe_split,  # noqa: E402
                    fit_with_threshold, scores)
 
@@ -105,6 +108,8 @@ def main():
     a.add_argument("--seeds", type=int, default=5)
     a.add_argument("--levels", default="row,col,bank,server")
     a.add_argument("--out", default=os.path.join("build", "evaluation_study.json"))
+    a.add_argument("--mlflow-uri", default=None,
+                   help="log every result to MLflow (the MLflow App ARN, or sqlite:///build/mlflow.db); default MLFLOW_TRACKING_URI")
     args = a.parse_args()
 
     report = {}
@@ -143,6 +148,7 @@ def main():
     with open(args.out, "w") as f:
         json.dump(report, f, indent=2)
     print(f"Wrote {args.out}")
+    tracking.log_study(report, args.mlflow_uri, seeds=args.seeds)
 
 
 if __name__ == "__main__":

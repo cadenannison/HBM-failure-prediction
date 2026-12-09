@@ -1065,6 +1065,112 @@
         "period": 3600,
         "stacked": true
       }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 29,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Daily Evidently drift report: worst feature PSI",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            "PANIC/Evidently",
+            "WorstPSI",
+            "Level",
+            "row",
+            {
+              "label": "Row",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            "PANIC/Evidently",
+            "WorstPSI",
+            "Level",
+            "col",
+            {
+              "label": "Column",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            "PANIC/Evidently",
+            "WorstPSI",
+            "Level",
+            "bank",
+            {
+              "label": "Bank",
+              "color": "#2ca02c"
+            }
+          ]
+        ],
+        "stat": "Maximum",
+        "period": 86400,
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "Drift (PSI 0.25)",
+              "value": 0.25
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 29,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Daily Evidently drift report: share of features drifted",
+        "region": "us-east-1",
+        "view": "bar",
+        "metrics": [
+          [
+            "PANIC/Evidently",
+            "DriftedShare",
+            "Level",
+            "row",
+            {
+              "label": "Row",
+              "color": "#1f77b4"
+            }
+          ],
+          [
+            "PANIC/Evidently",
+            "DriftedShare",
+            "Level",
+            "col",
+            {
+              "label": "Column",
+              "color": "#ff7f0e"
+            }
+          ],
+          [
+            "PANIC/Evidently",
+            "DriftedShare",
+            "Level",
+            "bank",
+            {
+              "label": "Bank",
+              "color": "#2ca02c"
+            }
+          ]
+        ],
+        "stat": "Maximum",
+        "period": 86400,
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
     }
   ]
 }

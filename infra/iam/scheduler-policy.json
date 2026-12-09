@@ -8,6 +8,25 @@
         "states:StartExecution"
       ],
       "Resource": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly"
+    },
+    {
+      "Sid": "StartDailyDriftReport",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:CreateProcessingJob"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:processing-job/panic-evidently-*"
+    },
+    {
+      "Sid": "PassSageMakerRoleToDriftReport",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "sagemaker.amazonaws.com"
+        }
+      }
     }
   ]
 }

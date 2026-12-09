@@ -1,0 +1,62 @@
+# PANIC continuous integration: every push to main and every pull request runs the full test suite and checks the
+# Terraform code. No AWS credentials are used: AWS is faked with moto and Terraform is only validated (no plan),
+# so CI can never change the live system.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # same as the Lambda runtime
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Lint (real errors only, project code)
+        run: ruff check --select E9,F63,F7,F82,F401,F811,F841 app glue lambdas ml monitoring sim tests
+
+      - name: Tests (simulator, data contract, tick, monitor, API, IAM and workflows, model quality gate, MLflow, Terraform)
+        run: python -m pytest -q --durations=5
+
+  terraform:
+    name: Terraform format and validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Format
+        run: terraform fmt -check -recursive -diff infra/terraform
+
+      - name: Validate the state bootstrap
+        run: |
+          terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
+          terraform -chdir=infra/terraform/bootstrap validate
+
+      - name: Validate the PANIC stack
+        run: |
+          terraform -chdir=infra/terraform/environments/dev init -backend=false -input=false
+          terraform -chdir=infra/terraform/environments/dev validate

@@ -1,0 +1,6 @@
+# MLflow client for experiment tracking (ml/tracking.py). Not needed for the tests.
+#   python -m pip install -r requirements-mlflow.txt
+# mlflow: the client and the local UI (mlflow ui). sagemaker-mlflow: signs requests to the SageMaker MLflow App
+# with your AWS credentials, so MLFLOW_TRACKING_URI can be the App ARN (terraform output mlflow_app_arn).
+mlflow>=3.0,<4
+sagemaker-mlflow==0.7.0
