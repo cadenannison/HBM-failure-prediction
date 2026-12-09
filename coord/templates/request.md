@@ -1,5 +1,8 @@
 # <what you need, in a few words>
 
+<!-- Optional. Use this for a change you want another person to make. A file you changed yourself in another
+     lane goes in your claim and the hand-back ("Touched other lanes"), not here. -->
+
 status: open
 from: <lane>
 to: <lane>

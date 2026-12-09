@@ -83,7 +83,7 @@ def test_reads_and_checks_are_allowed(repo, cmd):
     "git stash", "git branch -D caden/drills", "echo ok | git push",
     "gh pr create --fill", "gh pr merge 3", "aws s3 ls", "powershell -File infra/rebuild.ps1",
     "pwsh infra/10-monitoring.ps1", "bash -c 'git push'", "python -c \"import subprocess; subprocess.run(['git','push'])\"",
-    "python reliability/approve.py check", "python scripts/agents/coord.py claim --task x --paths a --stage develop",
+    "python reliability/approve.py check", "python scripts/agents/coord.py setup",
     "X=git; $X push", "eval 'git push'", "echo x > AGENTS.md", "rm -rf .git", "pip install requests",
     "sed -i 's/a/b/' docs/contracts.md", "rm tests/test_drills.py",
 ])

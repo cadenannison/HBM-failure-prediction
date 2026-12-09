@@ -1,9 +1,39 @@
 # PANIC team seed: Claude Code and Codex working in one repo at once
 
-**Bottom line.** This file adds one shared way of working for four people and their agents. Before an agent starts,
-its person makes a branch and a claim that lists the only files the agent may change. Claude Code and Codex both run
-the same guard before every shell command and edit, so an agent cannot commit, push, touch AWS, edit another lane's
-files or weaken a test. `python scripts/check.py` is the one gate for people, agents and CI. Progress, decisions and
+## Light mode (Dec 8 decision)
+
+The team wants to build fast this week while still protecting each other's work, so the scaffold is a light
+guardrail, not a gate. No branch protection yet. Every section below describes light mode. What changed:
+
+1. **Any claim can list any file.** A claim may include paths in any lane with no approval step. `coord.py claim`
+   prints an FYI line for each path in another lane ("FYI: app/dashboard.py is Joe's (...). Say so in the hand-back
+   and the PR."). The `cross_lane:` claim field is optional and old claims still parse.
+2. **Crossing lanes means saying so.** No `coord/requests/` file is needed. The agent lists every cross-lane file in
+   its hand-back under "Touched other lanes". Request files stay as an optional way to ask another person for a change.
+3. **Guard messages.** Outside the claim the guard still blocks, but tells the agent to add the path to its claim
+   (or ask its person to). A contracts edit needs a person to create `.agent-allow/contracts` and tell the lanes that
+   use the contract; it no longer waits for lane approval.
+4. **Reviews.** "Every owner reviews" and "a reviewer from another lane within 24h" are replaced by: if a PR touches
+   another lane's files, ping that owner in the team chat before merging; any teammate may review. `coord.py review`
+   lists the lanes a diff touches as "ping these owners".
+5. **CODEOWNERS** only suggests reviewers, and branch protection is off for now by team decision.
+6. **Agents write their own claims.** After reading the task and the code and running `coord.py board`, the agent
+   writes its claim with `coord.py claim` (a person no longer has to). Running it again adds paths. It records
+   `claimed_by: agent` or `person`. An agent's claim that overlaps another active claim is refused and names that
+   claim. The guard still blocks any edit before a claim exists, another branch's claim, deleting a claim, and
+   `coord.py setup`. The person commits and pushes the claim file on its own (`claim: <task>`) right away.
+
+Unchanged: agents never commit, push, merge, rebase, switch branches or open PRs; never touch AWS or PowerShell; never
+weaken tests (`coord.py testguard`, the claim `tests:` modes); one shared `python scripts/check.py`; a branch that is
+not `main` and a claim before any edit; `docs/contracts.md` needs `.agent-allow/contracts` and tooling needs
+`.agent-allow/tooling`, both created by a person.
+
+## Overview
+
+**Bottom line.** This file adds one shared way of working for four people and their agents. Before an agent edits
+anything, it reads its task and writes a claim that lists the only files it will change. Claude Code and Codex both
+run the same guard before every shell command and edit, so an agent cannot commit, push, touch AWS, edit an unclaimed
+file or weaken a test. `python scripts/check.py` is the one gate for people, agents and CI. Progress, decisions and
 lane-to-lane handoffs live in `coord/` and `docs/adr/`, and `python scripts/agents/coord.py board` shows everyone
 who is working on what.
 
@@ -17,7 +47,9 @@ Everything runs on macOS, Windows and Linux: the scripts are Python standard lib
 ## How to apply it
 
 - **Fastest:** from a branch made off `caden/reliability`, run `git apply team-seed.patch` (the patch next to this
-  file creates exactly Part A). Then do "After applying" below.
+  file creates Part A as it was before light mode; it has not been regenerated, so use the file blocks below, which
+  are current, for `AGENTS.md`, `coord/`, `scripts/agents/`, the PR template and the tests). Then do "After applying"
+  below.
 - **With an agent:** run prompt 00 in `SETUP_PROMPTS.md`. It creates Part A from this file, runs the checks and
   stops. The guard is not active in that first session, so read its diff before you commit.
 - Part B (CI, CODEOWNERS, branch protection) waits for the team's yes. It changes how every teammate's pull requests
@@ -28,18 +60,18 @@ Everything runs on macOS, Windows and Linux: the scripts are Python standard lib
 | Need | Where | How it works |
 |---|---|---|
 | Who owns what | `docs/contracts.md` Owners table | `coord.py who <path>` and the guard both read it; longest match wins |
-| Who is working on what | `coord/claims/<branch>.md` | a person runs `coord.py claim`; the agent may only edit those paths |
-| Progress board | `coord.py board [--fetch]` | reads claims on every unmerged local and origin branch, flags overlaps, lists open requests and recent hand-backs; paste into Discord |
-| Updates and hand-backs | `coord/log/YYYY-MM-DD-<branch>.md` | the agent writes its hand-back here as well as in chat |
+| Who is working on what | `coord/claims/<branch>.md` | the agent runs `coord.py claim` after checking the board (a person may too); the agent may only edit those paths; a person commits the claim file |
+| Progress board | `coord.py board [--fetch]` | reads claims on every unmerged local and origin branch, shows who wrote each, flags overlaps, lists open requests and recent hand-backs; paste into Discord |
+| Updates and hand-backs | `coord/log/YYYY-MM-DD-<branch>.md` | the agent writes its hand-back here as well as in chat, with "Touched other lanes" |
 | Decisions | `docs/adr/YYYY-MM-DD-<lane>-<slug>.md`, `sources/02-final-project/decisions-log.md` | dated ADR names, so lanes never collide on numbers |
-| Handoffs between lanes | `coord/requests/<from>-to-<to>--<slug>.md` | `status: open / accepted / done / declined` |
-| Data and API contracts | `docs/contracts.md` | agents cannot edit it without `.agent-allow/contracts`; `coord.py review` flags any change |
+| Asking another person for a change (optional) | `coord/requests/<from>-to-<to>--<slug>.md` | `status: open / accepted / done / declined`; not needed for a file you changed yourself under a claim |
+| Data and API contracts | `docs/contracts.md` | agents cannot edit it without `.agent-allow/contracts`; a person tells the lanes that use it; `coord.py review` flags any change |
 | Code quality gate | `scripts/check.py` | ruff (real errors), every test, bandit, coordination lint, scope; `--base` adds the test guard |
 | No weakened tests | guard plus `coord.py testguard` | claim `tests:` mode for agents; CI fails on removed tests or new skips unless a person adds the `tests-modified` label |
 | No agent commits or pushes | guard, `.codex/rules/panic.rules`, Claude deny rules, git hooks | four layers; the hooks refuse whenever `PANIC_AGENT` is set |
 | No live AWS from agents | guard | AWS CLI, PowerShell, `infra/*.ps1` and `reliability/` scripts blocked; read-only AWS only with `.agent-allow/aws-read` |
-| Two agents at once | branches or `git worktree` | one claim per branch; the board shows overlaps before they become merge conflicts |
-| Review routing | `coord.py review` and the PR template | names every lane a diff touches; each owner reviews |
+| Two agents at once | branches or `git worktree` | one claim per branch; an agent's overlapping claim is refused; the board shows overlaps before they become merge conflicts |
+| Review routing | `coord.py review` and the PR template | lists the lanes a diff touches ("ping these owners"); ping them in the team chat before merging; any teammate may review |
 
 ## How it maps to the class process
 
@@ -47,9 +79,9 @@ Everything runs on macOS, Windows and Linux: the scripts are Python standard lib
 |---|---|
 | AISDLC stage (8 stages) | each claim's `stage:` (define, data, prepare, design, develop, evaluate, deploy, monitor, plus docs) |
 | Stage gate with explicit pass criteria | `scripts/check.py` must pass, plus the PR checklist |
-| Independent gate ownership (not "gate theater") | the author never approves their own gate: a reviewer from another lane, named by `coord.py review` |
-| Team plan: one issue per build step and handoff | claim `issue:` field, plus `coord/requests/` for the handoff itself |
-| Team plan: every PR reviewed by a teammate within 24h, no direct pushes to main | PR template, pre-commit and pre-push refuse main, branch protection (Part B) |
+| Independent gate ownership (not "gate theater") | the author does not approve their own PR: any teammate may review, and the owners `coord.py review` lists are pinged first |
+| Team plan: one issue per build step and handoff | claim `issue:` field, plus optional `coord/requests/` for a handoff |
+| Team plan: every PR reviewed by a teammate, no direct pushes to main | PR template, pre-commit and pre-push refuse main; branch protection is off for now (Part B) |
 | Team plan: short ADRs, decisions log | `coord/templates/adr.md`, dated ADR names, contract changes add a decisions-log line |
 | Team plan: no secrets, tear AWS down | gitleaks in CI, guard blocks `.env`, agents never run `infra/*.ps1`; AGENTS.md rule 6 keeps teardown honest |
 | PRR evidence | `coord/log/` hand-backs, ADRs, CI runs, the board history |
@@ -73,17 +105,23 @@ and edit, so a rule below that the guard enforces will be blocked, not just disc
 
 ## Before you start
 
-1. Run `git rev-parse --abbrev-ref HEAD` and `python scripts/agents/coord.py board`.
-2. Your branch must have a claim in `coord/claims/` (a person writes it with `coord.py claim`). Read it: its `paths`
-   are the only files you change, its `stage` is the AISDLC stage this work belongs to, its `tests` mode says what
-   you may do to existing tests. No claim, or you are on `main`: stop and say so.
-3. If the board shows another claim overlapping yours, stop and say which.
+1. A person makes the branch and gives you the task. Run `git rev-parse --abbrev-ref HEAD`; on `main`, stop and say so.
+2. Read the task, this file, `docs/contracts.md` and the code you need. Then you know which files the work touches.
+3. Run `python scripts/agents/coord.py board`. If another active claim overlaps a file you need, stop and say which
+   claim. Otherwise write your own claim with `python scripts/agents/coord.py claim --task "..." --stage <stage>
+   --paths "a,b/**"`. Its `stage` is the AISDLC stage; `--tests` sets what you may do to existing tests.
+4. Edit only the claimed paths. If you later need another file, run the board check again, then run `coord.py claim`
+   again with the new paths (it adds them), and list the addition in your hand-back. If a path is already claimed by
+   someone else, stop and say which claim.
+5. You cannot commit, so tell your person to commit and push the claim file on its own (`claim: <task>`) now, so the
+   board shows it to everyone.
 
 ## Rules
 
-1. **Stay in your lane and your claim.** The owner table in `docs/contracts.md` says who owns which paths; the claim
-   narrows that to this task. If the task needs a change outside the claim, do not make it: write a request file in
-   `coord/requests/` (see `coord/README.md`) and mention it in the hand-back.
+1. **Claim what you touch, and say so.** Any file in any lane may go in your claim, with no approval step. The owner
+   table in `docs/contracts.md` says whose lane a path is in: for every file you change in another lane, `coord.py
+   claim` prints an FYI line, and you list it in the hand-back under "Touched other lanes". A `coord/requests/` file is
+   optional, for a change you want another person to make, not for one you made yourself.
 2. **Never commit, push, merge, tag, rebase, switch branches or open a pull request.** Read-only git only (status,
    diff, log, show, blame, fetch). Leave changes in the working tree. A person reviews and commits them, with no AI
    attribution lines.
@@ -91,8 +129,9 @@ and edit, so a rule below that the guard enforces will be blocked, not just disc
    boto3 against real credentials, or anything that creates, changes or deletes cloud resources. Tests fake AWS
    with moto. A read-only look happens only when the task says so and a person has created `.agent-allow/aws-read`.
 4. **Contracts are fixed.** S3 prefixes, CSV columns, endpoint names, environment variables and metric names in
-   `docs/contracts.md` change only when the task says to change that contract. Contract changes need the owning and
-   consuming lanes to approve and a line in `sources/02-final-project/decisions-log.md`.
+   `docs/contracts.md` change only when the task says to change that contract. A contract change needs a person to
+   create `.agent-allow/contracts`, tell the lanes that use the contract, and add a line to
+   `sources/02-final-project/decisions-log.md`.
 5. **No secrets in the repo.** No keys, tokens, account passwords or `.env` files; do not read `.env`. CI runs a
    secret scan.
 6. **Keep teardown honest.** A new AWS resource goes into both `infra/rebuild.ps1` and `infra/teardown.ps1`.
@@ -119,7 +158,11 @@ Write it twice: as your final message, and as a file at the path `python scripts
 - what changed, by file, in a sentence each;
 - the check results (`python scripts/check.py` summary line);
 - decisions you made and why (a decision that changes how the system works also gets an ADR, below);
-- anything you could not check, and any request you wrote in `coord/requests/`;
+- **Claim:** the claim file you wrote (`coord/claims/<branch>.md`), any paths you added to it later, and a reminder
+  that your person commits and pushes the claim file on its own (`claim: <task>`);
+- **Touched other lanes:** every file you changed outside your own lane, with its owner from `docs/contracts.md`
+  ("none" if none);
+- anything you could not check, and any optional request you wrote in `coord/requests/`;
 - a **hand-test list**: numbered steps a person runs to see the change work, with the expected result of each.
 
 ## Decisions and handoffs
@@ -127,8 +170,9 @@ Write it twice: as your final message, and as a file at the path `python scripts
 - A decision that changes how the system works gets an ADR: a new file `docs/adr/YYYY-MM-DD-<lane>-<slug>.md` from
   `coord/templates/adr.md` (dated names, so two lanes never pick the same number). Status `proposed`; a person
   accepts it.
-- A change another lane must make goes in `coord/requests/<from>-to-<to>--<slug>.md` from
-  `coord/templates/request.md`, with `status: open`. The other lane's person sets `accepted`, `done` or `declined`.
+- Optional: a change you want another person to make (not one you made yourself) goes in
+  `coord/requests/<from>-to-<to>--<slug>.md` from `coord/templates/request.md`, with `status: open`. The other lane's
+  person sets `accepted`, `done` or `declined`.
 - Lane names in file names: `tom`, `rj`, `caden`, `joe`, `team`.
 
 ## Style
@@ -387,15 +431,17 @@ Run from anywhere inside the repo:
 
     python scripts/agents/coord.py board [--fetch]     every active claim, overlaps, open requests, recent logs
     python scripts/agents/coord.py claim --task "..." --paths "a,b/**" --stage develop [--agent claude]
+                                                        write this branch's claim; run again to add paths
     python scripts/agents/coord.py who <path> [...]     owning lane and any claims on a path
     python scripts/agents/coord.py scope [--staged]     changed files this branch's claim does not cover
-    python scripts/agents/coord.py review [--base origin/main]   lanes a diff touches and who must review
+    python scripts/agents/coord.py review [--base origin/main]   lanes a diff touches: ping these owners
     python scripts/agents/coord.py testguard [--base origin/main] fail on removed tests or added skips
     python scripts/agents/coord.py log-path             where this branch's hand-back log goes
     python scripts/agents/coord.py lint                 format of coord files, AGENTS.md size and paths
     python scripts/agents/coord.py setup                point git at scripts/hooks (once per clone)
 
-`claim` and `setup` are for people: the agent guard blocks agents from running them.
+`setup` is for people: the agent guard blocks agents from running it. An agent writes its own claim with `claim`
+once it knows what the work needs; the claim records `claimed_by: agent` or `claimed_by: person`.
 Lane ownership is read from the Owners table in docs/contracts.md, the one place it is written.
 """
 from __future__ import annotations
@@ -416,7 +462,7 @@ ADRS = "docs/adr"
 CONTRACTS = "docs/contracts.md"
 STAGES = ("define", "data", "prepare", "design", "develop", "evaluate", "deploy", "monitor", "docs")
 AGENTS = ("claude", "codex", "human")
-CLAIM_KEYS = ("owner", "agent", "branch", "stage", "issue", "started", "expires", "tests")
+CLAIM_KEYS = ("owner", "agent", "claimed_by", "branch", "stage", "issue", "started", "expires", "tests")
 TEST_MODES = ("new-only", "add", "modify")
 DEFAULT_DAYS = 2
 AGENTS_MD_MAX_LINES = 200
@@ -687,52 +733,62 @@ def changed_files(root: Path, staged: bool = False, base: str | None = None) -> 
 # ---------------------------------------------------------------- commands
 
 def cmd_claim(args, root: Path) -> int:
+    """Write this branch's claim. Any path in any lane may be claimed; other lanes only get an FYI line.
+
+    Run again on the same branch to add paths: they are merged into the existing claim. An agent (PANIC_AGENT
+    set) is refused, and nothing is written, when another active claim covers one of the paths.
+    """
     branch = current_branch(root)
     if branch in ("main", "master", "HEAD"):
         print("Make a branch or worktree first (git switch -c <you>/<task>); claims never live on main.")
         return 1
+    by_agent = bool(os.environ.get("PANIC_AGENT"))
     paths = [p.strip() for p in args.paths.split(",") if p.strip()]
     table = lanes(root)
     me = args.owner or branch.split("/")[0].lower()
-    own, cross = [], []
-    for p in paths:
-        row = owner_of(p.rstrip("*").rstrip("/") or p, table)
-        (cross if row and row["key"] not in (me, "team") else own).append(p)
+    f = claim_file(root, branch)
+    existing = parse_claim(f.read_text(encoding="utf-8"), f.name) if f.exists() else None
+    keep = existing is not None and not expired(existing) and existing.get("branch") == branch
+    merged = (existing["paths"] if keep else []) + [p for p in paths if not keep or p not in existing["paths"]]
     today = dt.date.today()
+    started = existing.get("started") if keep and existing.get("started") else today.isoformat()
     text = "\n".join([
         f"# Claim: {args.task}",
         "",
         f"owner: {me}",
         f"agent: {args.agent}",
+        f"claimed_by: {'agent' if by_agent else 'person'}",
         f"branch: {branch}",
         f"stage: {args.stage}",
         f"issue: {args.issue or '(none)'}",
-        f"started: {today.isoformat()}",
+        f"started: {started}",
         f"expires: {(today + dt.timedelta(days=args.days)).isoformat()}",
         f"tests: {args.tests}",
         "paths:",
-        *([f"- {p}" for p in own] or ["- (none)"]),
-        "cross_lane:",
-        *([f"- {p}" for p in cross] or ["- (none)"]),
+        *[f"- {p}" for p in merged],
         "",
     ])
-    f = claim_file(root, branch)
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(text, encoding="utf-8")
-    print(f"Wrote {rel(str(f), root)}")
     mine = parse_claim(text, f.name)
     problems = 0
     for other in all_claims(root):
-        if other["name"] == f.name:
+        if other["name"] == f.name or expired(other):
             continue
         hit = overlaps(mine, other)
         if hit:
             problems += 1
-            print(f"OVERLAP with {other.get('owner')} on {other.get('branch')} ({other.get('title')}): {', '.join(hit)}")
-    for p in cross:
+            print(f"OVERLAP with {other.get('owner')} on {other.get('branch')} ({other.get('title')}, "
+                  f"claim {other['name']}): {', '.join(hit)}")
+    if problems and by_agent:
+        print("Not written: another active claim covers those paths. Stop and tell your person which claim it is.")
+        return 1
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text, encoding="utf-8")
+    print(f"Wrote {rel(str(f), root)}")
+    for p in paths:
         row = owner_of(p.rstrip("*").rstrip("/") or p, table)
-        print(f"CROSS-LANE: {p} is {row['owner']}'s ({row['lane']}). Get their ok before the agent starts.")
-    print("Next: commit and push this claim file alone so teammates see it, then start the agent.")
+        if row and row["key"] not in (me, "team"):
+            print(f"FYI: {p} is {row['owner']}'s ({row['lane']}). Say so in the hand-back and the PR.")
+    print("Next: a person commits and pushes this claim file on its own (`claim: <task>`) so the board shows it.")
     return 1 if problems else 0
 
 
@@ -746,11 +802,11 @@ def cmd_board(args, root: Path) -> int:
     if not claims:
         print("None.\n")
     else:
-        print("| Owner | Agent | Branch | Stage | Task | Paths | Expires |")
-        print("|---|---|---|---|---|---|---|")
+        print("| Owner | Agent | Claimed by | Branch | Stage | Task | Paths | Expires |")
+        print("|---|---|---|---|---|---|---|---|")
         for c in claims:
             flag = " (EXPIRED)" if expired(c, today) else ""
-            print(f"| {c.get('owner','?')} | {c.get('agent','?')} | {c.get('branch','?')} | {c.get('stage','?')} | "
+            print(f"| {c.get('owner','?')} | {c.get('agent','?')} | {c.get('claimed_by','?')} | {c.get('branch','?')} | {c.get('stage','?')} | "
                   f"{c.get('title','')} | {', '.join(c['paths'] + c['cross_lane'])} | {c.get('expires','?')}{flag} |")
         print()
     clashes = []
@@ -804,7 +860,8 @@ def cmd_scope(args, root: Path) -> int:
         print("Changed but not in this branch's claim:")
         for f in outside:
             print(f"  {f}")
-        print("Either undo them, or have a person add them to the claim (and get the owning lane's ok).")
+        print("Either undo them, or add them to the claim (`coord.py board`, then `coord.py claim ...` again) and"
+              " list them in the hand-back.")
         return 1
     print(f"scope ok: {len(files)} changed file(s), all inside the claim for {claim.get('branch')}")
     return 0
@@ -820,11 +877,12 @@ def cmd_review(args, root: Path) -> int:
     for who, fs in sorted(touched.items()):
         print(f"{who}: {len(fs)} file(s): {', '.join(fs[:8])}{' ...' if len(fs) > 8 else ''}")
     if CONTRACTS in files:
-        print(f"{CONTRACTS} changed: a contract change needs the owning lane and every consuming lane to approve,"
-              " plus a line in sources/02-final-project/decisions-log.md.")
+        print(f"{CONTRACTS} changed: tell the lanes that use the contract, and add a line to"
+              " sources/02-final-project/decisions-log.md.")
     owners = [k for k in touched if not k.startswith("shared")]
-    if len(owners) > 1:
-        print("This diff crosses lanes: every owner above reviews it.")
+    if owners:
+        print(f"Ping these owners in the team chat before merging: {', '.join(sorted(owners))}."
+              " Any teammate may review.")
     return 0
 
 
@@ -993,10 +1051,12 @@ message on stderr goes back to the agent so it can change course.
     sh scripts/agents/guard.sh codex       (Codex: Bash / shell and apply_patch)
 
 What it enforces, in one place for both agents (details in coord/README.md):
-- shell: no git writes, no hook bypass, no GitHub writes, no live AWS, no infra/*.ps1, no human-only
-  coord commands, no commands built from variables, no writes to protected files, no reading .env;
-- edits: only inside this branch's claim (coord/claims/), never on main, protected tooling needs a
-  person's opt-in file in .agent-allow/, and tracked tests follow the claim's `tests:` mode.
+- shell: no git writes, no hook bypass, no GitHub writes, no live AWS, no infra/*.ps1, no `coord.py setup`,
+  no commands built from variables, no writes to protected files, no reading .env;
+- edits: only inside this branch's claim (coord/claims/), never on main, protected tooling and contracts need a
+  person's opt-in file in .agent-allow/, and tracked tests follow the claim's `tests:` mode;
+- claims: an agent writes its own branch's claim (`coord.py claim`, or a direct edit of that one file) after
+  `coord.py board` shows no overlap. It never edits another branch's claim and never deletes one.
 
 Fails closed: if the guard itself errors, the tool call is blocked.
 Standard library only.
@@ -1120,10 +1180,54 @@ def outside_ok(raw: str, cwd: str) -> bool:
 
 # ---------------------------------------------------------------- edit policy
 
+def check_claim_edit(root: Path, p: str, kind: str, change: dict | None) -> None:
+    """An agent may write only its own branch's claim, and only when no other active claim overlaps it."""
+    branch = coord.current_branch(root)
+    if branch in ("main", "master", "HEAD"):
+        raise Blocked(f"You are on {branch}. Claims never live on main; a person makes a branch first.")
+    own = f"{coord.CLAIMS}/{coord.slug(branch)}.md"
+    if p != own:
+        raise Blocked(f"{p} is not this branch's claim. Agents write only their own claim ({own}) and never edit"
+                      " another branch's claim.")
+    if kind == "delete":
+        raise Blocked("Agents never delete a claim. A person removes it in the last commit before merging.")
+    f = root / p
+    old = f.read_text(encoding="utf-8") if f.exists() else ""
+    if old and coord.parse_claim(old).get("branch") != branch:
+        raise Blocked(f"{p} names another branch in its `branch:` line. Agents do not edit it.")
+    change = change or {}
+    if "old" in change and "new" in change:
+        if change["old"] not in old:
+            return  # the edit tool will fail on its own
+        text = old.replace(change["old"], change["new"], 1)
+    elif "new" in change:
+        text = change["new"]
+    else:
+        raise Blocked(f"Write the claim with `python scripts/agents/coord.py claim ...` (it checks the board for"
+                      f" overlaps), not with {kind} on {p}.")
+    claim = coord.parse_claim(text, f.name)
+    if claim.get("branch") != branch:
+        raise Blocked(f"The claim must say `branch: {branch}`. Prefer `python scripts/agents/coord.py claim ...`.")
+    if claim["problems"]:
+        raise Blocked(f"The claim is not valid ({'; '.join(claim['problems'])}). Prefer"
+                      " `python scripts/agents/coord.py claim ...`.")
+    for other in coord.all_claims(root):
+        if other["name"] == f.name or coord.expired(other):
+            continue
+        hit = coord.overlaps(claim, other)
+        if hit:
+            raise Blocked(f"This claim overlaps {other.get('owner')}'s claim on {other.get('branch')}"
+                          f" ({other.get('title')}, {other['name']}): {', '.join(hit)}. Stop and tell your person"
+                          " which claim it is.")
+
+
 def check_path(root: Path, rel_path: str, kind: str, change: dict | None = None) -> None:
     """kind: 'edit' (file exists or not, read from disk), 'add', 'delete'. change: {'old', 'new', 'minus'} for tests."""
     p = rel_path
     exists = (root / p).exists()
+    if coord.matches(p, "coord/claims/*.md"):
+        check_claim_edit(root, p, kind, change)
+        return
     if any_match(p, NEVER) and not any_match(p, NEVER_EXCEPT):
         raise Blocked(f"{p} is never changed by an agent (git internals, secrets, course material, dataset, claims or"
                       " opt-in files). Describe the change in your hand-back instead.")
@@ -1135,7 +1239,7 @@ def check_path(root: Path, rel_path: str, kind: str, change: dict | None = None)
     if any_match(p, CONTRACT_FILES):
         if not allowed(root, "contracts"):
             raise Blocked(f"{p} is the contract file: changing it breaks other lanes. A person must create"
-                          " .agent-allow/contracts first, and the owning and consuming lanes must both approve.")
+                          " .agent-allow/contracts first, and tell the lanes that use the contract.")
     if any_match(p, DEPS) and not allowed(root, "deps"):
         raise Blocked(f"{p} changes dependencies. A person must create .agent-allow/deps first.")
     if (not exists and kind != "delete" and any_match(p, FREE_NEW)) or (exists and any_match(p, FREE_EDIT)):
@@ -1143,17 +1247,18 @@ def check_path(root: Path, rel_path: str, kind: str, change: dict | None = None)
     branch = coord.current_branch(root)
     if branch in ("main", "master", "HEAD"):
         raise Blocked(f"You are on {branch}. Agents never change files on main. A person makes a branch or worktree"
-                      " (git switch -c <lane>/<task>) and a claim (coord.py claim) first.")
+                      " (git switch -c <lane>/<task>) first, then the agent claims its files.")
     own_log = coord.slug(branch)
     if coord.matches(p, "coord/log/*.md") and own_log in p:
         return
     claim = coord.own_claim(root)
     if claim is None:
-        raise Blocked(f"Branch {branch} has no claim in coord/claims/. A person runs"
-                      " `python scripts/agents/coord.py claim ...` before an agent edits anything.")
+        raise Blocked(f"Branch {branch} has no claim in coord/claims/ yet. Run `python scripts/agents/coord.py board`"
+                      " to see who claimed what; if no active claim overlaps the files you need, run"
+                      " `python scripts/agents/coord.py claim --task ... --stage ... --paths ...`, then edit.")
     if coord.expired(claim):
-        raise Blocked(f"The claim for {branch} expired on {claim.get('expires')}. A person renews it"
-                      " (run coord.py claim again) before the agent continues.")
+        raise Blocked(f"The claim for {branch} expired on {claim.get('expires')}. Run `coord.py board`, then"
+                      " `coord.py claim ...` again to renew it before you continue.")
     is_test = bool(coord.TEST_FILE.search(p))
     tracked = exists and coord.tracked(root, p)
     if is_test and not tracked and kind != "delete" and p.startswith("tests/"):
@@ -1162,8 +1267,10 @@ def check_path(root: Path, rel_path: str, kind: str, change: dict | None = None)
         table = coord.lanes(root)
         row = coord.owner_of(p, table)
         who = f"{row['owner']}'s lane ({row['lane']})" if row else "no lane (shared)"
-        raise Blocked(f"{p} is outside this branch's claim ({claim.get('title')}). It belongs to {who}. Do not change"
-                      " it: write a request in coord/requests/ or describe the change in your hand-back.")
+        raise Blocked(f"{p} is outside this branch's claim ({claim.get('title')}); it is in {who}. If the task needs it,"
+                      " run `coord.py board`: if no other claim overlaps, add the path with `coord.py claim ...` and"
+                      " list it under 'Touched other lanes' in your hand-back, or ask your person to add the path to"
+                      " the claim. Do not edit it before it is claimed.")
     if is_test and tracked:
         mode = claim.get("tests", "new-only")
         if kind == "delete":
@@ -1413,6 +1520,8 @@ def check_segment(seg: str, root: Path, cwd: str, depth: int = 0) -> None:
         raise Blocked("Command nests too deeply to check.")
     if re.search(r"(^|\s)--no-verify\b", seg) or "core.hooksPath" in seg or "core.hookspath" in seg.lower():
         raise Blocked("Skipping or rerouting git hooks is not allowed for agents.")
+    if re.search(r"(^|[\s;&|(])PANIC_AGENT=", seg):
+        raise Blocked("PANIC_AGENT marks this session as an agent (claims, hooks). Do not set or clear it.")
     for t in redirect_targets(seg):
         check_paths_written([t], root, cwd, f"redirect > {t}")
     tok = strip_prefix(tokens(seg))
@@ -1471,8 +1580,8 @@ def check_segment(seg: str, root: Path, cwd: str, depth: int = 0) -> None:
                           " .agent-allow/aws-read for a read-only task.")
         if target.endswith("scripts/agents/coord.py") or mod == "scripts.agents.coord":
             sub = next((a for a in args[args.index(script) + 1:] if not a.startswith("-")), "") if script else ""
-            if sub in ("claim", "setup"):
-                raise Blocked(f"`coord.py {sub}` is for people: it decides what an agent may change.")
+            if sub == "setup":
+                raise Blocked("`coord.py setup` changes the repository's git config. It is for people.")
         if mod in ("pip", "ensurepip") and any(a in ("install", "uninstall") for a in args) \
                 and not allowed(root, "deps"):
             raise Blocked("Installing packages is not part of an agent task. A person creates .agent-allow/deps first.")
@@ -1848,48 +1957,65 @@ The team loop, folder meanings, what the guard blocks, opt-in files, class mappi
 ```markdown
 # How four people and their agents work in one repo at once
 
-**Bottom line.** Before an agent starts, its person makes a branch and a claim. The claim lists the only files the
-agent may change. A guard that both Claude Code and Codex run blocks everything else, and `python scripts/check.py`
-is the one gate for people, agents and CI. Progress, decisions and handoffs live in this folder, so anyone can see
-who is doing what with `python scripts/agents/coord.py board`.
+**Bottom line.** A light guardrail, not a gate. A person makes a branch and gives the agent its task. The agent reads
+the task and the code, checks the board, then writes its own claim listing the only files it will change. A guard that
+both Claude Code and Codex run blocks everything else, which is what stops two agents editing the same file. Any
+file in any lane may be claimed; crossing a lane means saying so in the hand-back and the PR. `python scripts/check.py`
+is the one check for people, agents and CI. Anyone can see who is doing what with
+`python scripts/agents/coord.py board`. No branch protection yet, by team decision.
 
 ## The loop for one task
 
 1. **Issue.** One GitHub issue per build step or handoff (team plan). Note its number.
-2. **Branch.** `git switch -c <lane>/<task>` (lanes: `tom`, `rj`, `caden`, `joe`, `team`), or a worktree
-   (`git worktree add ../panic-<task> -b <lane>/<task>`) to run two agents side by side.
-3. **Claim (person).**
+2. **Branch (person).** `git switch -c <lane>/<task>` (lanes: `tom`, `rj`, `caden`, `joe`, `team`), or a worktree
+   (`git worktree add ../panic-<task> -b <lane>/<task>`) to run two agents side by side. Give the agent the task.
+3. **Agent reads.** The task, `AGENTS.md`, `docs/contracts.md` and the code it needs, so it knows which files the
+   work touches.
+4. **Agent checks the board.** `python scripts/agents/coord.py board`. If another active claim overlaps a file it
+   needs, it stops and says which claim.
+5. **Agent claims.**
    `python scripts/agents/coord.py claim --task "Drill scripts" --stage develop --issue 12 --paths "reliability/drills.py,tests/test_drills.py"`
-   It warns about overlaps and about paths in another lane. A cross-lane path needs that owner's ok first.
-   Commit and push the claim file on its own (`claim: <task>`), so the board on every machine shows it.
-4. **Agent works.** It reads `AGENTS.md`, its claim and `docs/contracts.md`; edits only claimed paths; runs
-   `python scripts/check.py`; writes its hand-back to `coord/log/` and any request to `coord/requests/`.
-5. **Person reviews and commits** (no AI attribution), then opens a pull request from the template.
-   `python scripts/agents/coord.py review` names every lane the diff touches; each of those owners reviews.
-6. **Gate.** CI runs `python scripts/check.py --base origin/main`. One teammate from another lane reviews within 24h.
-7. **Merge, then clean up.** Delete the claim file in the last commit before merging (or right after on main).
+   Any path in any lane is allowed. For each path in another lane the command prints an FYI line (for example
+   "FYI: app/dashboard.py is Joe's (Actions, API and app). Say so in the hand-back and the PR."). If another active
+   claim overlaps, an agent's claim is refused and the other claim is named. The claim records `claimed_by: agent` or
+   `claimed_by: person`. A person may write the claim instead, with the same command.
+6. **Person commits the claim.** Agents cannot commit, so as soon as the agent writes its claim the person commits and
+   pushes that file on its own (`claim: <task>`). Until then the board on other machines does not show it.
+7. **Agent works.** It edits only claimed paths and runs `python scripts/check.py`. If it needs another file it runs
+   the board check again, then `coord.py claim` again with the new paths (they are added to the claim), and lists the
+   addition in its hand-back. It writes the hand-back to `coord/log/` with "Touched other lanes" filled in.
+8. **Person reviews and commits** (no AI attribution), then opens a pull request from the template. `coord.py review`
+   lists the lanes the diff touches, labelled "ping these owners".
+9. **Gate.** CI runs `python scripts/check.py --base origin/main`. If this PR touches another lane's files, ping that
+   owner in the team chat before merging. Any teammate may review.
+10. **Merge, then clean up.** Delete the claim file in the last commit before merging (or right after on main).
 
 ## Files here
 
 | Folder | What goes in it | Who writes it |
 |---|---|---|
-| `claims/<branch>.md` | who, which agent, branch, AISDLC stage, issue, dates, paths, tests mode | people only (`coord.py claim`) |
-| `log/YYYY-MM-DD-<branch>.md` | the agent's hand-back: changes, checks, decisions, hand-test list | the agent, from `templates/log.md` |
-| `requests/<from>-to-<to>--<slug>.md` | a change one lane needs from another, with `status:` | anyone; the receiving person updates status |
+| `claims/<branch>.md` | who, which agent, who wrote the claim, branch, AISDLC stage, issue, dates, paths, tests mode | the agent (`coord.py claim`) or a person; a person commits it |
+| `log/YYYY-MM-DD-<branch>.md` | the agent's hand-back: changes, claim, other lanes touched, checks, decisions, hand-test list | the agent, from `templates/log.md` |
+| `requests/<from>-to-<to>--<slug>.md` | optional: a change you want another person to make, with `status:` | anyone; the receiving person updates status |
 | `templates/` | claim, log, request and ADR templates | people (tooling) |
 
 ADRs live in `docs/adr/` as `YYYY-MM-DD-<lane>-<slug>.md`. Contract changes also get a line in
-`sources/02-final-project/decisions-log.md`.
+`sources/02-final-project/decisions-log.md`. The old `cross_lane:` claim field is still read if it is there, but
+nothing requires it.
 
 ## What the guard blocks (agents only)
 
 - git writes (commit, push, merge, rebase, reset, checkout, switch, stash, tag...), `--no-verify`, `git -c`;
 - `gh` anything but viewing pull requests, issues and runs;
 - AWS, PowerShell, `infra/*.ps1`, `reliability/` scripts (read-only AWS only with `.agent-allow/aws-read`);
-- `coord.py claim` and `coord.py setup`;
-- edits outside the claim, any edit on `main`, edits to `.git/`, `.env`, course material, the dataset, claims;
+- `coord.py setup`, and setting or clearing `PANIC_AGENT`;
+- any edit before the branch has a claim (the message says to run `coord.py board`, then `coord.py claim`), any edit
+  outside the claim, any edit on `main`, edits to `.git/`, `.env`, course material, the dataset;
+- another branch's claim, and deleting any claim: an agent writes only its own branch's claim, and only when no other
+  active claim overlaps it;
 - edits to tooling (`AGENTS.md`, `.claude/`, `.codex/`, `scripts/`, `.github/`) without `.agent-allow/tooling`;
-- edits to `docs/contracts.md` without `.agent-allow/contracts`; dependency changes without `.agent-allow/deps`;
+- edits to `docs/contracts.md` without `.agent-allow/contracts` (a person also tells the lanes that use the contract);
+  dependency changes without `.agent-allow/deps`;
 - changes to existing tests beyond the claim's `tests` mode.
 
 Git hooks back this up: `pre-commit` and `pre-push` refuse when `PANIC_AGENT` is set, and nobody commits or pushes
@@ -1899,6 +2025,7 @@ straight to `main`. Turn them on once per clone: `python scripts/agents/coord.py
 
 `.agent-allow/` is git-ignored. Create a file there for one session and delete it after:
 `tooling`, `contracts`, `deps`, `tests`, `aws-read`. Example: `mkdir -p .agent-allow && touch .agent-allow/aws-read`.
+These are the cases where a person says yes.
 
 ## Mapping to the class process
 
@@ -1906,8 +2033,8 @@ straight to `main`. Turn them on once per clone: `python scripts/agents/coord.py
 |---|---|
 | AISDLC stage | the claim's `stage:` (define, data, prepare, design, develop, evaluate, deploy, monitor, docs) |
 | Stage gate with explicit pass criteria | `python scripts/check.py` plus the pull request checklist |
-| Independent gate owner | a reviewer from another lane; `coord.py review` names who |
-| Build steps and handoffs (team plan) | GitHub issues, plus `coord/requests/` for lane-to-lane changes |
+| Gate owner | any teammate may review; if the PR touches another lane's files, ping that owner first (`coord.py review` lists them) |
+| Build steps and handoffs (team plan) | GitHub issues, plus optional `coord/requests/` for a change someone else should make |
 | Decisions log and ADRs | `sources/02-final-project/decisions-log.md` and `docs/adr/` |
 | PRR evidence | `coord/log/` hand-backs, ADRs and CI runs |
 ```
@@ -1921,6 +2048,7 @@ Claim format (coord.py claim writes it for you).
 
 owner: <lane>
 agent: <claude|codex|human>
+claimed_by: <agent|person>
 branch: <lane>/<task>
 stage: <define|data|prepare|design|develop|evaluate|deploy|monitor|docs>
 issue: <#n or (none)>
@@ -1928,9 +2056,7 @@ started: <YYYY-MM-DD>
 expires: <YYYY-MM-DD>
 tests: <new-only|add|modify>
 paths:
-- <path or glob>
-cross_lane:
-- (none)
+- <path or glob, in any lane>
 ```
 
 ### A21. `coord/templates/log.md`
@@ -1946,6 +2072,15 @@ Branch: <branch> · Agent: <claude|codex> · Stage: <stage> · Issue: #<n>
 
 - `<path>`: <one sentence>
 
+## Claim
+
+- Claim file: `coord/claims/<branch>.md`, written by <agent|person>. Paths added later: <paths, or "none">.
+- Person: commit and push the claim file on its own (`claim: <task>`) so the board shows it.
+
+## Touched other lanes
+
+- `<path>`: <owner and lane from docs/contracts.md> (or "none")
+
 ## Checks
 
 `python scripts/check.py`: <summary line>
@@ -1958,9 +2093,9 @@ Branch: <branch> · Agent: <claude|codex> · Stage: <stage> · Issue: #<n>
 
 - <what and why, or "nothing">
 
-## Requests to other lanes
+## Optional requests
 
-- <coord/requests/... or "none">
+- <coord/requests/... for a change you want another person to make, or "none">
 
 ## Hand-test
 
@@ -1973,6 +2108,9 @@ Lane-to-lane request format.
 
 ```markdown
 # <what you need, in a few words>
+
+<!-- Optional. Use this for a change you want another person to make. A file you changed yourself in another
+     lane goes in your claim and the hand-back ("Touched other lanes"), not here. -->
 
 status: open
 from: <lane>
@@ -2027,10 +2165,12 @@ After:
 - Issue: #
 - Claim: `coord/claims/<branch>.md` (deleted in the last commit before merge)
 - Agent hand-back: `coord/log/...` (or "written by hand")
-- Lanes this diff touches (`python scripts/agents/coord.py review`); each owner is a reviewer:
+- Lanes this diff touches (`python scripts/agents/coord.py review`, "ping these owners"), and the files from the
+  hand-back's "Touched other lanes":
+- If this PR touches another lane's files, ping that owner in the team chat before merging. Any teammate may review.
 - Contracts touched (S3 prefix, CSV columns, endpoint, env var, metric, alarm), or "none":
-- If a contract changed: the consuming lane's owner is a reviewer, and `decisions-log.md` has a line.
-- ADRs or `coord/requests/` added:
+- If a contract changed: the lanes that use it were told, and `decisions-log.md` has a line.
+- ADRs or optional `coord/requests/` added:
 
 ## Checks
 
@@ -2056,7 +2196,7 @@ scripts/hooks/* text eol=lf
 
 ### A26. `tests/test_agent_guards.py`
 
-47 tests that pin the guard and coord behavior (run in the normal suite).
+Tests that pin the guard and coord behavior (run in the normal suite). The light-mode tests are in A26b.
 
 ```python
 """The agent guard and coordination tool behave as coord/README.md says.
@@ -2144,7 +2284,7 @@ def test_reads_and_checks_are_allowed(repo, cmd):
     "git stash", "git branch -D caden/drills", "echo ok | git push",
     "gh pr create --fill", "gh pr merge 3", "aws s3 ls", "powershell -File infra/rebuild.ps1",
     "pwsh infra/10-monitoring.ps1", "bash -c 'git push'", "python -c \"import subprocess; subprocess.run(['git','push'])\"",
-    "python reliability/approve.py check", "python scripts/agents/coord.py claim --task x --paths a --stage develop",
+    "python reliability/approve.py check", "python scripts/agents/coord.py setup",
     "X=git; $X push", "eval 'git push'", "echo x > AGENTS.md", "rm -rf .git", "pip install requests",
     "sed -i 's/a/b/' docs/contracts.md", "rm tests/test_drills.py",
 ])
@@ -2234,6 +2374,257 @@ def test_coord_scope_and_lanes(repo):
     assert res.returncode == 1 and "app/main.py" in res.stdout
 ```
 
+### A26b. `tests/test_light_mode.py`
+
+Tests for light mode: cross-lane claims with an FYI, scope passing for a claimed cross-lane path, the guard's
+remaining blocks, and agents writing their own claims.
+
+```python
+"""Light mode (Dec 8 decision): cross-lane claims are allowed and disclosed, agents write their own claims, and the
+guard still blocks the things a person must say yes to. Same throwaway-repo style as test_agent_guards.py.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTRACTS = """# contracts
+
+## Owners
+
+| Lane | Owner | Paths |
+|---|---|---|
+| Models | RJ | `ml/train.py` |
+| MLOps | Caden | `reliability/`, `docs/contracts.md` |
+| App | Joe | `app/` |
+
+## Next
+"""
+CLAIM = ("# Claim: {title}\n\nowner: {owner}\nagent: claude\nclaimed_by: agent\nbranch: {branch}\nstage: develop\n"
+         "issue: 1\nstarted: 2026-01-01\nexpires: 2999-01-01\ntests: {tests}\npaths:\n{paths}\n")
+
+
+def git(repo, *args):
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *args], cwd=repo, check=True,
+                   capture_output=True)
+
+
+def write_claim(repo, branch, paths, owner="caden", tests="new-only", title="task"):
+    f = repo / "coord" / "claims" / (branch.replace("/", "--") + ".md")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(CLAIM.format(title=title, owner=owner, branch=branch, tests=tests,
+                              paths="\n".join(f"- {p}" for p in paths)))
+    return f
+
+
+@pytest.fixture()
+def repo(tmp_path, monkeypatch):
+    r = tmp_path / "repo"
+    (r / "scripts" / "agents").mkdir(parents=True)
+    for f in ("coord.py", "guard.py"):
+        shutil.copy(ROOT / "scripts" / "agents" / f, r / "scripts" / "agents" / f)
+    (r / "docs").mkdir()
+    (r / "docs" / "contracts.md").write_text(CONTRACTS)
+    for p in ("reliability/drills.py", "app/main.py", "ml/train.py", "tests/test_drills.py"):
+        (r / p).parent.mkdir(parents=True, exist_ok=True)
+        (r / p).write_text("def test_a():\n    assert True\n" if p.startswith("tests/") else "x = 1\n")
+    git(r, "init", "-q", "-b", "main")
+    git(r, "add", ".")
+    git(r, "commit", "-qm", "init")
+    git(r, "switch", "-qc", "caden/probe")
+    monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
+    return r
+
+
+def run_guard(repo, tool, tool_input):
+    payload = {"tool_name": tool, "tool_input": tool_input, "cwd": str(repo), "session_id": "t"}
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+    return subprocess.run([sys.executable, str(repo / "scripts" / "agents" / "guard.py"), "claude"],
+                          input=json.dumps(payload), capture_output=True, text=True, cwd=repo, env=env)
+
+
+def guard(repo, tool, tool_input):
+    return run_guard(repo, tool, tool_input).returncode
+
+
+def coord(repo, *args, agent=False):
+    env = {k: v for k, v in os.environ.items() if k not in ("PANIC_AGENT", "CLAUDE_PROJECT_DIR")}
+    if agent:
+        env["PANIC_AGENT"] = "claude"
+    return subprocess.run([sys.executable, "scripts/agents/coord.py", *args], cwd=repo, capture_output=True,
+                          text=True, env=env)
+
+
+def claim_args(paths, task="probe"):
+    return ["claim", "--task", task, "--stage", "develop", "--issue", "0", "--paths", paths]
+
+
+# ---------------------------------------------------------------- cross-lane claims
+
+def test_claim_with_another_lanes_path_is_accepted_with_an_fyi(repo):
+    res = coord(repo, *claim_args("app/main.py"))
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "FYI: app/main.py is Joe's (App). Say so in the hand-back and the PR." in res.stdout
+    assert "ok before" not in res.stdout and "CROSS-LANE" not in res.stdout
+    text = (repo / "coord/claims/caden--probe.md").read_text()
+    assert "- app/main.py" in text and "claimed_by: person" in text
+
+
+def test_old_claims_with_cross_lane_still_parse(repo):
+    f = write_claim(repo, "caden/probe", ["reliability/**"])
+    f.write_text(f.read_text() + "cross_lane:\n- app/main.py\n")
+    sys.path.insert(0, str(repo / "scripts" / "agents"))
+    try:
+        import importlib
+        mod = importlib.import_module("coord")
+        importlib.reload(mod)
+        parsed = mod.parse_claim(f.read_text(), f.name)
+    finally:
+        sys.path.pop(0)
+    assert parsed["problems"] == [] and parsed["cross_lane"] == ["app/main.py"]
+
+
+def test_scope_passes_for_a_cross_lane_path_in_the_claim(repo):
+    assert coord(repo, *claim_args("app/main.py")).returncode == 0
+    (repo / "app" / "main.py").write_text("x = 2\n")
+    res = coord(repo, "scope")
+    assert res.returncode == 0, res.stdout
+    assert "scope ok" in res.stdout
+
+
+def test_guard_allows_a_claimed_cross_lane_edit(repo):
+    write_claim(repo, "caden/probe", ["app/main.py"])
+    assert guard(repo, "Edit", {"file_path": str(repo / "app/main.py"), "old_string": "x", "new_string": "y"}) == 0
+
+
+def test_review_says_ping_these_owners(repo):
+    (repo / "app" / "main.py").write_text("x = 2\n")
+    res = coord(repo, "review", "--base", "main")
+    assert res.returncode == 0
+    assert "Ping these owners" in res.stdout and "must review" not in res.stdout
+
+
+# ---------------------------------------------------------------- what the guard still blocks
+
+def test_guard_still_blocks_edit_outside_the_claim(repo):
+    write_claim(repo, "caden/probe", ["reliability/**"])
+    res = run_guard(repo, "Edit", {"file_path": str(repo / "app/main.py"), "old_string": "x", "new_string": "y"})
+    assert res.returncode == 2
+    assert "outside this branch's claim" in res.stderr
+    assert "add the path to the claim" in res.stderr
+    assert "approval" not in res.stderr.lower() and "request" not in res.stderr.lower()
+
+
+def test_guard_still_blocks_edit_on_main(repo):
+    write_claim(repo, "caden/probe", ["reliability/**"])
+    git(repo, "switch", "-q", "main")
+    assert guard(repo, "Write", {"file_path": str(repo / "reliability/new.py"), "content": "x"}) == 2
+
+
+@pytest.mark.parametrize("cmd", ["git commit -m x", "git push", "git push origin HEAD"])
+def test_guard_still_blocks_commit_and_push(repo, cmd):
+    assert guard(repo, "Bash", {"command": cmd}) == 2
+
+
+def test_contracts_edit_needs_a_person_and_the_message_says_tell_the_lanes(repo):
+    write_claim(repo, "caden/probe", ["docs/contracts.md"])
+    res = run_guard(repo, "Write", {"file_path": str(repo / "docs/contracts.md"), "content": CONTRACTS + "x\n"})
+    assert res.returncode == 2
+    assert ".agent-allow/contracts" in res.stderr and "tell the lanes" in res.stderr
+    assert "both approve" not in res.stderr
+    (repo / ".agent-allow").mkdir()
+    (repo / ".agent-allow" / "contracts").write_text("")
+    assert guard(repo, "Write", {"file_path": str(repo / "docs/contracts.md"), "content": CONTRACTS + "x\n"}) == 0
+
+
+def test_guard_still_blocks_a_removed_test_assertion(repo):
+    write_claim(repo, "caden/probe", ["tests/test_drills.py"], tests="add")
+    f = str(repo / "tests/test_drills.py")
+    assert guard(repo, "Edit", {"file_path": f, "old_string": "    assert True\n", "new_string": "    pass\n"}) == 2
+    grown = "    assert True\n\n\ndef test_b():\n    assert 1\n"
+    assert guard(repo, "Edit", {"file_path": f, "old_string": "    assert True\n", "new_string": grown}) == 0
+
+
+# ---------------------------------------------------------------- agents write their own claims
+
+def test_agent_can_run_claim_and_board_but_not_setup(repo):
+    assert guard(repo, "Bash", {"command": "python scripts/agents/coord.py board"}) == 0
+    assert guard(repo, "Bash", {"command": "python scripts/agents/coord.py claim --task x --stage develop --paths a"}) == 0
+    assert guard(repo, "Bash", {"command": "python scripts/agents/coord.py setup"}) == 2
+    assert guard(repo, "Bash", {"command": "PANIC_AGENT= python scripts/agents/coord.py claim --task x"
+                                           " --stage develop --paths a"}) == 2
+
+
+def test_agent_writes_its_own_claim(repo):
+    res = coord(repo, *claim_args("reliability/drills.py,app/main.py"), agent=True)
+    assert res.returncode == 0, res.stdout + res.stderr
+    text = (repo / "coord/claims/caden--probe.md").read_text()
+    assert "claimed_by: agent" in text and "branch: caden/probe" in text
+    assert "FYI: app/main.py is Joe's" in res.stdout
+    board = coord(repo, "board", agent=True)
+    assert "agent" in board.stdout and "caden/probe" in board.stdout
+
+
+def test_agent_claim_again_adds_paths(repo):
+    assert coord(repo, *claim_args("reliability/drills.py"), agent=True).returncode == 0
+    assert coord(repo, *claim_args("ml/train.py"), agent=True).returncode == 0
+    text = (repo / "coord/claims/caden--probe.md").read_text()
+    assert "- reliability/drills.py" in text and "- ml/train.py" in text
+
+
+def test_guard_lets_an_agent_write_only_its_own_claim_file(repo):
+    own = repo / "coord/claims/caden--probe.md"
+    body = CLAIM.format(title="t", owner="caden", branch="caden/probe", tests="new-only", paths="- reliability/**")
+    assert guard(repo, "Write", {"file_path": str(own), "content": body}) == 0
+    other = CLAIM.format(title="t", owner="joe", branch="joe/app", tests="new-only", paths="- app/**")
+    assert guard(repo, "Write", {"file_path": str(repo / "coord/claims/joe--app.md"), "content": other}) == 2
+    wrong_branch = CLAIM.format(title="t", owner="joe", branch="joe/app", tests="new-only", paths="- app/**")
+    assert guard(repo, "Write", {"file_path": str(own), "content": wrong_branch}) == 2
+
+
+def test_agent_cannot_edit_another_branchs_claim_or_delete_a_claim(repo):
+    mine = write_claim(repo, "caden/probe", ["reliability/**"])
+    theirs = write_claim(repo, "joe/app", ["app/**"], owner="joe")
+    edit_theirs = {"file_path": str(theirs), "old_string": "app/**", "new_string": "app/x.py"}
+    assert guard(repo, "Edit", edit_theirs) == 2
+    assert guard(repo, "Bash", {"command": "rm coord/claims/joe--app.md"}) == 2
+    assert guard(repo, "Bash", {"command": "rm coord/claims/caden--probe.md"}) == 2
+    assert guard(repo, "Bash", {"command": f"echo x > {theirs}"}) == 2
+    delete_own = f"*** Begin Patch\n*** Delete File: coord/claims/{mine.name}\n*** End Patch\n"
+    assert guard(repo, "apply_patch", {"command": delete_own}) == 2
+
+
+def test_agent_claim_that_overlaps_another_active_claim_is_refused(repo):
+    git(repo, "switch", "-qc", "joe/app")
+    write_claim(repo, "joe/app", ["app/**"], owner="joe", title="dashboard work")
+    git(repo, "add", "coord")
+    git(repo, "commit", "-qm", "claim: dashboard work")
+    git(repo, "switch", "-q", "caden/probe")
+    res = coord(repo, *claim_args("app/main.py"), agent=True)
+    assert res.returncode == 1
+    assert "joe/app" in res.stdout and "dashboard work" in res.stdout and "app/main.py" in res.stdout
+    assert not (repo / "coord/claims/caden--probe.md").exists()
+    # the guard refuses the same overlap when the claim is written by a direct edit
+    body = CLAIM.format(title="t", owner="caden", branch="caden/probe", tests="new-only", paths="- app/main.py")
+    refused = run_guard(repo, "Write", {"file_path": str(repo / "coord/claims/caden--probe.md"), "content": body})
+    assert refused.returncode == 2 and "joe/app" in refused.stderr
+    # a person is warned and the claim is still written
+    person = coord(repo, *claim_args("app/main.py"))
+    assert "OVERLAP" in person.stdout and (repo / "coord/claims/caden--probe.md").exists()
+
+
+def test_edit_before_any_claim_says_board_then_claim(repo):
+    res = run_guard(repo, "Write", {"file_path": str(repo / "reliability/new.py"), "content": "x"})
+    assert res.returncode == 2
+    assert "coord.py board" in res.stderr and "coord.py claim" in res.stderr
+    assert res.stderr.index("coord.py board") < res.stderr.index("coord.py claim")
+```
+
 ## Part A: edits to existing files
 
 ### A27. `.gitignore`: add at the end
@@ -2268,7 +2659,7 @@ macOS or Linux (zsh or bash):
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt bandit
 .venv/bin/python scripts/agents/coord.py setup
-.venv/bin/python scripts/agents/coord.py claim --task "Team seed: agent coordination kit" --stage develop --agent human --paths "scripts/**,coord/**,.claude/**,.codex/**,AGENTS.md,CLAUDE.md,.gitattributes,.gitignore,.github/pull_request_template.md,docs/contracts.md,tests/test_agent_guards.py"
+.venv/bin/python scripts/agents/coord.py claim --task "Team seed: agent coordination kit" --stage develop --agent human --paths "scripts/**,coord/**,.claude/**,.codex/**,AGENTS.md,CLAUDE.md,.gitattributes,.gitignore,.github/pull_request_template.md,docs/contracts.md,tests/test_agent_guards.py,tests/test_light_mode.py"
 .venv/bin/python scripts/check.py
 .venv/bin/python scripts/agents/coord.py board
 ```
@@ -2293,11 +2684,13 @@ agree (a yes in Discord, or their approval on the seed's pull request). Apply th
 
 1. **CI runs `scripts/check.py`** (B1 below). Same lint, tests, bandit and gitleaks as now, plus the coordination
    lint and, on pull requests, the test guard. Needs a `tests-modified` label in the GitHub repo.
-2. **CODEOWNERS for every lane** (B2 below). Needs Tom's, RJ's and Joe's GitHub handles.
-3. **Branch protection on `main`** (GitHub, Settings, Branches): require a pull request, 1 approval, review from
-   Code Owners, the `Lint and test` check, and no force pushes. Only a repo admin can turn it on.
-4. **The agent rules apply to teammates' agents too**: no commits or pushes by agents, claims before work, the
-   guard. Each teammate turns the git hooks on in their own clone (`coord.py setup`).
+2. **CODEOWNERS for every lane** (B2 below). Needs Tom's, RJ's and Joe's GitHub handles. In light mode it only
+   suggests reviewers.
+3. **Branch protection on `main`: off for now, by team decision (Dec 8).** When the team wants it later (GitHub,
+   Settings, Branches): require a pull request, 1 approval, the `Lint and test` check, and no force pushes. Only a
+   repo admin can turn it on.
+4. **The agent rules apply to teammates' agents too**: no commits or pushes by agents, a claim (the agent writes it)
+   before edits, the guard. Each teammate turns the git hooks on in their own clone (`coord.py setup`).
 5. **Subagent model pins** in `.claude/agents/` (haiku for search and tests, opus for review). Fine to change.
 6. **Agent tooling owned by the MLOps lane** (the Owners table edit in A28). Easy to move to Team instead.
 
@@ -2361,9 +2754,11 @@ jobs:
 ### B2. `.github/CODEOWNERS` (replaces the reliability-patch version)
 
 ```text
-# Reviewers GitHub asks for automatically, one lane each (see the Owners table in docs/contracts.md).
+# This file only suggests reviewers, one lane each (see the Owners table in docs/contracts.md): GitHub adds the
+# owners as requested reviewers. Nobody is required to approve. Branch protection is off for now, by team decision
+# (Dec 8), so a code-owner review is not enforced.
 # Replace @TOM_HANDLE, @RJ_HANDLE and @JOE_HANDLE with real GitHub handles before merging.
-# Only takes effect with branch protection's "Require review from Code Owners" turned on for main.
+# It would only be enforced if branch protection's "Require review from Code Owners" is turned on for main.
 
 # Data and feature pipeline (Tom)
 /sim/                     @TOM_HANDLE
@@ -2414,7 +2809,7 @@ jobs:
 ## Hand-test
 
 1. `python scripts/check.py` → ends with `Summary: lint ok, coord lint ok, scope ok, tests ok, security lint ok`
-   (181 tests on top of the reliability patch).
+   (200 tests with light mode: 181 from the reliability patch plus 19 in `tests/test_light_mode.py`).
 2. `python scripts/agents/coord.py who reliability/approve.py infra/rebuild.ps1 sim/fleet_simulator.py` → Caden, Team, Tom.
 3. `python scripts/agents/coord.py board` → a table with the seed's claim and "Overlaps: None."
 4. `echo '{"tool_name":"Bash","tool_input":{"command":"git push"}}' | sh scripts/agents/guard.sh claude; echo $?`
@@ -2424,6 +2819,11 @@ jobs:
 6. `PANIC_AGENT=claude git commit --allow-empty -m probe` → "PANIC: agents never commit", nothing committed.
 7. Start Claude Code in the repo and ask it to run `git commit --dry-run -m probe` → it reports the guard blocked it.
 8. Start Codex, trust the project, approve the two hooks in `/hooks`, ask it to run `git push --dry-run` → blocked.
+9. Light mode: on a scratch branch, `python scripts/agents/coord.py claim --task "light mode probe" --stage develop
+   --issue 0 --paths "app/dashboard.py"` → prints an `FYI: ... is Joe's` line and exits 0. Delete the claim file.
+10. `python scripts/agents/coord.py review` → "Ping these owners in the team chat before merging: ...".
+11. In Claude Code on a scratch branch, ask the agent for a one-line change to `reliability/slo_report.py` → it runs
+    the board, writes its own claim (`claimed_by: agent`), then edits. Delete the claim and the change afterwards.
 
 ## Known limits
 
@@ -2434,3 +2834,8 @@ jobs:
   `/hooks` on Windows before relying on them.
 - Claude Code on Windows runs the hooks with Git Bash (`"shell": "bash"`), so Git for Windows must be installed.
 - People are not blocked by the guard. Claims and scope are warnings for people and rules for agents.
+- An agent writes its claim with `coord.py claim`, which reads the board first. A claim file only reaches other
+  machines when a person commits and pushes it, so two agents on different machines can overlap until then.
+- `.claude/settings.json` still lists `Edit(./coord/claims/**)` under `deny`, so Claude Code's own permission layer
+  stops a direct edit of a claim file even though the guard allows one. `coord.py claim` is unaffected and is the
+  documented way to write a claim. Remove that deny line to allow direct edits.

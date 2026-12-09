@@ -18,6 +18,7 @@ What we decided and why, in order.
 | Nov 20 | Renamed to **PANIC** (Predictive Anomaly Notification for Interposer Components) | Team name tie-in |
 | Nov 20 | Roles: RJ lead and ML, Tom data and platform, Caden MLOps and reliability, Joe app and business | Charter |
 | Nov 20 | New AWS services beyond the labs: Kinesis, SageMaker Pipelines, API Gateway, Step Functions | "Extends in-class learning" grading element |
+| 2026-12-08 | Agent lane rules set to light mode: cross-lane edits allowed if claimed and disclosed; contracts and tooling still need a person's yes; no branch protection yet (Caden). | Build fast this week; claims still stop two agents editing the same file |
 
 ## Model choices
 

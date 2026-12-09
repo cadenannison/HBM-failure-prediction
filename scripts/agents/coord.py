@@ -6,15 +6,17 @@ Run from anywhere inside the repo:
 
     python scripts/agents/coord.py board [--fetch]     every active claim, overlaps, open requests, recent logs
     python scripts/agents/coord.py claim --task "..." --paths "a,b/**" --stage develop [--agent claude]
+                                                        write this branch's claim; run again to add paths
     python scripts/agents/coord.py who <path> [...]     owning lane and any claims on a path
     python scripts/agents/coord.py scope [--staged]     changed files this branch's claim does not cover
-    python scripts/agents/coord.py review [--base origin/main]   lanes a diff touches and who must review
+    python scripts/agents/coord.py review [--base origin/main]   lanes a diff touches: ping these owners
     python scripts/agents/coord.py testguard [--base origin/main] fail on removed tests or added skips
     python scripts/agents/coord.py log-path             where this branch's hand-back log goes
     python scripts/agents/coord.py lint                 format of coord files, AGENTS.md size and paths
     python scripts/agents/coord.py setup                point git at scripts/hooks (once per clone)
 
-`claim` and `setup` are for people: the agent guard blocks agents from running them.
+`setup` is for people: the agent guard blocks agents from running it. An agent writes its own claim with `claim`
+once it knows what the work needs; the claim records `claimed_by: agent` or `claimed_by: person`.
 Lane ownership is read from the Owners table in docs/contracts.md, the one place it is written.
 """
 from __future__ import annotations
@@ -35,7 +37,7 @@ ADRS = "docs/adr"
 CONTRACTS = "docs/contracts.md"
 STAGES = ("define", "data", "prepare", "design", "develop", "evaluate", "deploy", "monitor", "docs")
 AGENTS = ("claude", "codex", "human")
-CLAIM_KEYS = ("owner", "agent", "branch", "stage", "issue", "started", "expires", "tests")
+CLAIM_KEYS = ("owner", "agent", "claimed_by", "branch", "stage", "issue", "started", "expires", "tests")
 TEST_MODES = ("new-only", "add", "modify")
 DEFAULT_DAYS = 2
 AGENTS_MD_MAX_LINES = 200
@@ -306,52 +308,62 @@ def changed_files(root: Path, staged: bool = False, base: str | None = None) -> 
 # ---------------------------------------------------------------- commands
 
 def cmd_claim(args, root: Path) -> int:
+    """Write this branch's claim. Any path in any lane may be claimed; other lanes only get an FYI line.
+
+    Run again on the same branch to add paths: they are merged into the existing claim. An agent (PANIC_AGENT
+    set) is refused, and nothing is written, when another active claim covers one of the paths.
+    """
     branch = current_branch(root)
     if branch in ("main", "master", "HEAD"):
         print("Make a branch or worktree first (git switch -c <you>/<task>); claims never live on main.")
         return 1
+    by_agent = bool(os.environ.get("PANIC_AGENT"))
     paths = [p.strip() for p in args.paths.split(",") if p.strip()]
     table = lanes(root)
     me = args.owner or branch.split("/")[0].lower()
-    own, cross = [], []
-    for p in paths:
-        row = owner_of(p.rstrip("*").rstrip("/") or p, table)
-        (cross if row and row["key"] not in (me, "team") else own).append(p)
+    f = claim_file(root, branch)
+    existing = parse_claim(f.read_text(encoding="utf-8"), f.name) if f.exists() else None
+    keep = existing is not None and not expired(existing) and existing.get("branch") == branch
+    merged = (existing["paths"] if keep else []) + [p for p in paths if not keep or p not in existing["paths"]]
     today = dt.date.today()
+    started = existing.get("started") if keep and existing.get("started") else today.isoformat()
     text = "\n".join([
         f"# Claim: {args.task}",
         "",
         f"owner: {me}",
         f"agent: {args.agent}",
+        f"claimed_by: {'agent' if by_agent else 'person'}",
         f"branch: {branch}",
         f"stage: {args.stage}",
         f"issue: {args.issue or '(none)'}",
-        f"started: {today.isoformat()}",
+        f"started: {started}",
         f"expires: {(today + dt.timedelta(days=args.days)).isoformat()}",
         f"tests: {args.tests}",
         "paths:",
-        *([f"- {p}" for p in own] or ["- (none)"]),
-        "cross_lane:",
-        *([f"- {p}" for p in cross] or ["- (none)"]),
+        *[f"- {p}" for p in merged],
         "",
     ])
-    f = claim_file(root, branch)
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(text, encoding="utf-8")
-    print(f"Wrote {rel(str(f), root)}")
     mine = parse_claim(text, f.name)
     problems = 0
     for other in all_claims(root):
-        if other["name"] == f.name:
+        if other["name"] == f.name or expired(other):
             continue
         hit = overlaps(mine, other)
         if hit:
             problems += 1
-            print(f"OVERLAP with {other.get('owner')} on {other.get('branch')} ({other.get('title')}): {', '.join(hit)}")
-    for p in cross:
+            print(f"OVERLAP with {other.get('owner')} on {other.get('branch')} ({other.get('title')}, "
+                  f"claim {other['name']}): {', '.join(hit)}")
+    if problems and by_agent:
+        print("Not written: another active claim covers those paths. Stop and tell your person which claim it is.")
+        return 1
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text, encoding="utf-8")
+    print(f"Wrote {rel(str(f), root)}")
+    for p in paths:
         row = owner_of(p.rstrip("*").rstrip("/") or p, table)
-        print(f"CROSS-LANE: {p} is {row['owner']}'s ({row['lane']}). Get their ok before the agent starts.")
-    print("Next: commit and push this claim file alone so teammates see it, then start the agent.")
+        if row and row["key"] not in (me, "team"):
+            print(f"FYI: {p} is {row['owner']}'s ({row['lane']}). Say so in the hand-back and the PR.")
+    print("Next: a person commits and pushes this claim file on its own (`claim: <task>`) so the board shows it.")
     return 1 if problems else 0
 
 
@@ -365,11 +377,11 @@ def cmd_board(args, root: Path) -> int:
     if not claims:
         print("None.\n")
     else:
-        print("| Owner | Agent | Branch | Stage | Task | Paths | Expires |")
-        print("|---|---|---|---|---|---|---|")
+        print("| Owner | Agent | Claimed by | Branch | Stage | Task | Paths | Expires |")
+        print("|---|---|---|---|---|---|---|---|")
         for c in claims:
             flag = " (EXPIRED)" if expired(c, today) else ""
-            print(f"| {c.get('owner','?')} | {c.get('agent','?')} | {c.get('branch','?')} | {c.get('stage','?')} | "
+            print(f"| {c.get('owner','?')} | {c.get('agent','?')} | {c.get('claimed_by','?')} | {c.get('branch','?')} | {c.get('stage','?')} | "
                   f"{c.get('title','')} | {', '.join(c['paths'] + c['cross_lane'])} | {c.get('expires','?')}{flag} |")
         print()
     clashes = []
@@ -423,7 +435,8 @@ def cmd_scope(args, root: Path) -> int:
         print("Changed but not in this branch's claim:")
         for f in outside:
             print(f"  {f}")
-        print("Either undo them, or have a person add them to the claim (and get the owning lane's ok).")
+        print("Either undo them, or add them to the claim (`coord.py board`, then `coord.py claim ...` again) and"
+              " list them in the hand-back.")
         return 1
     print(f"scope ok: {len(files)} changed file(s), all inside the claim for {claim.get('branch')}")
     return 0
@@ -439,11 +452,12 @@ def cmd_review(args, root: Path) -> int:
     for who, fs in sorted(touched.items()):
         print(f"{who}: {len(fs)} file(s): {', '.join(fs[:8])}{' ...' if len(fs) > 8 else ''}")
     if CONTRACTS in files:
-        print(f"{CONTRACTS} changed: a contract change needs the owning lane and every consuming lane to approve,"
-              " plus a line in sources/02-final-project/decisions-log.md.")
+        print(f"{CONTRACTS} changed: tell the lanes that use the contract, and add a line to"
+              " sources/02-final-project/decisions-log.md.")
     owners = [k for k in touched if not k.startswith("shared")]
-    if len(owners) > 1:
-        print("This diff crosses lanes: every owner above reviews it.")
+    if owners:
+        print(f"Ping these owners in the team chat before merging: {', '.join(sorted(owners))}."
+              " Any teammate may review.")
     return 0
 
 

@@ -6,6 +6,15 @@ Branch: <branch> · Agent: <claude|codex> · Stage: <stage> · Issue: #<n>
 
 - `<path>`: <one sentence>
 
+## Claim
+
+- Claim file: `coord/claims/<branch>.md`, written by <agent|person>. Paths added later: <paths, or "none">.
+- Person: commit and push the claim file on its own (`claim: <task>`) so the board shows it.
+
+## Touched other lanes
+
+- `<path>`: <owner and lane from docs/contracts.md> (or "none")
+
 ## Checks
 
 `python scripts/check.py`: <summary line>
@@ -18,9 +27,9 @@ Branch: <branch> · Agent: <claude|codex> · Stage: <stage> · Issue: #<n>
 
 - <what and why, or "nothing">
 
-## Requests to other lanes
+## Optional requests
 
-- <coord/requests/... or "none">
+- <coord/requests/... for a change you want another person to make, or "none">
 
 ## Hand-test
 
