@@ -8,10 +8,12 @@ message on stderr goes back to the agent so it can change course.
     sh scripts/agents/guard.sh codex       (Codex: Bash / shell and apply_patch)
 
 What it enforces, in one place for both agents (details in coord/README.md):
-- shell: no git writes, no hook bypass, no GitHub writes, no live AWS, no infra/*.ps1, no human-only
-  coord commands, no commands built from variables, no writes to protected files, no reading .env;
-- edits: only inside this branch's claim (coord/claims/), never on main, protected tooling needs a
-  person's opt-in file in .agent-allow/, and tracked tests follow the claim's `tests:` mode.
+- shell: no git writes, no hook bypass, no GitHub writes, no live AWS, no infra/*.ps1, no `coord.py setup`,
+  no commands built from variables, no writes to protected files, no reading .env;
+- edits: only inside this branch's claim (coord/claims/), never on main, protected tooling and contracts need a
+  person's opt-in file in .agent-allow/, and tracked tests follow the claim's `tests:` mode;
+- claims: an agent writes its own branch's claim (`coord.py claim`, or a direct edit of that one file) after
+  `coord.py board` shows no overlap. It never edits another branch's claim and never deletes one.
 
 Fails closed: if the guard itself errors, the tool call is blocked.
 Standard library only.
@@ -135,10 +137,54 @@ def outside_ok(raw: str, cwd: str) -> bool:
 
 # ---------------------------------------------------------------- edit policy
 
+def check_claim_edit(root: Path, p: str, kind: str, change: dict | None) -> None:
+    """An agent may write only its own branch's claim, and only when no other active claim overlaps it."""
+    branch = coord.current_branch(root)
+    if branch in ("main", "master", "HEAD"):
+        raise Blocked(f"You are on {branch}. Claims never live on main; a person makes a branch first.")
+    own = f"{coord.CLAIMS}/{coord.slug(branch)}.md"
+    if p != own:
+        raise Blocked(f"{p} is not this branch's claim. Agents write only their own claim ({own}) and never edit"
+                      " another branch's claim.")
+    if kind == "delete":
+        raise Blocked("Agents never delete a claim. A person removes it in the last commit before merging.")
+    f = root / p
+    old = f.read_text(encoding="utf-8") if f.exists() else ""
+    if old and coord.parse_claim(old).get("branch") != branch:
+        raise Blocked(f"{p} names another branch in its `branch:` line. Agents do not edit it.")
+    change = change or {}
+    if "old" in change and "new" in change:
+        if change["old"] not in old:
+            return  # the edit tool will fail on its own
+        text = old.replace(change["old"], change["new"], 1)
+    elif "new" in change:
+        text = change["new"]
+    else:
+        raise Blocked(f"Write the claim with `python scripts/agents/coord.py claim ...` (it checks the board for"
+                      f" overlaps), not with {kind} on {p}.")
+    claim = coord.parse_claim(text, f.name)
+    if claim.get("branch") != branch:
+        raise Blocked(f"The claim must say `branch: {branch}`. Prefer `python scripts/agents/coord.py claim ...`.")
+    if claim["problems"]:
+        raise Blocked(f"The claim is not valid ({'; '.join(claim['problems'])}). Prefer"
+                      " `python scripts/agents/coord.py claim ...`.")
+    for other in coord.all_claims(root):
+        if other["name"] == f.name or coord.expired(other):
+            continue
+        hit = coord.overlaps(claim, other)
+        if hit:
+            raise Blocked(f"This claim overlaps {other.get('owner')}'s claim on {other.get('branch')}"
+                          f" ({other.get('title')}, {other['name']}): {', '.join(hit)}. Stop and tell your person"
+                          " which claim it is.")
+
+
 def check_path(root: Path, rel_path: str, kind: str, change: dict | None = None) -> None:
     """kind: 'edit' (file exists or not, read from disk), 'add', 'delete'. change: {'old', 'new', 'minus'} for tests."""
     p = rel_path
     exists = (root / p).exists()
+    if coord.matches(p, "coord/claims/*.md"):
+        check_claim_edit(root, p, kind, change)
+        return
     if any_match(p, NEVER) and not any_match(p, NEVER_EXCEPT):
         raise Blocked(f"{p} is never changed by an agent (git internals, secrets, course material, dataset, claims or"
                       " opt-in files). Describe the change in your hand-back instead.")
@@ -150,7 +196,7 @@ def check_path(root: Path, rel_path: str, kind: str, change: dict | None = None)
     if any_match(p, CONTRACT_FILES):
         if not allowed(root, "contracts"):
             raise Blocked(f"{p} is the contract file: changing it breaks other lanes. A person must create"
-                          " .agent-allow/contracts first, and the owning and consuming lanes must both approve.")
+                          " .agent-allow/contracts first, and tell the lanes that use the contract.")
     if any_match(p, DEPS) and not allowed(root, "deps"):
         raise Blocked(f"{p} changes dependencies. A person must create .agent-allow/deps first.")
     if (not exists and kind != "delete" and any_match(p, FREE_NEW)) or (exists and any_match(p, FREE_EDIT)):
@@ -158,17 +204,18 @@ def check_path(root: Path, rel_path: str, kind: str, change: dict | None = None)
     branch = coord.current_branch(root)
     if branch in ("main", "master", "HEAD"):
         raise Blocked(f"You are on {branch}. Agents never change files on main. A person makes a branch or worktree"
-                      " (git switch -c <lane>/<task>) and a claim (coord.py claim) first.")
+                      " (git switch -c <lane>/<task>) first, then the agent claims its files.")
     own_log = coord.slug(branch)
     if coord.matches(p, "coord/log/*.md") and own_log in p:
         return
     claim = coord.own_claim(root)
     if claim is None:
-        raise Blocked(f"Branch {branch} has no claim in coord/claims/. A person runs"
-                      " `python scripts/agents/coord.py claim ...` before an agent edits anything.")
+        raise Blocked(f"Branch {branch} has no claim in coord/claims/ yet. Run `python scripts/agents/coord.py board`"
+                      " to see who claimed what; if no active claim overlaps the files you need, run"
+                      " `python scripts/agents/coord.py claim --task ... --stage ... --paths ...`, then edit.")
     if coord.expired(claim):
-        raise Blocked(f"The claim for {branch} expired on {claim.get('expires')}. A person renews it"
-                      " (run coord.py claim again) before the agent continues.")
+        raise Blocked(f"The claim for {branch} expired on {claim.get('expires')}. Run `coord.py board`, then"
+                      " `coord.py claim ...` again to renew it before you continue.")
     is_test = bool(coord.TEST_FILE.search(p))
     tracked = exists and coord.tracked(root, p)
     if is_test and not tracked and kind != "delete" and p.startswith("tests/"):
@@ -177,8 +224,10 @@ def check_path(root: Path, rel_path: str, kind: str, change: dict | None = None)
         table = coord.lanes(root)
         row = coord.owner_of(p, table)
         who = f"{row['owner']}'s lane ({row['lane']})" if row else "no lane (shared)"
-        raise Blocked(f"{p} is outside this branch's claim ({claim.get('title')}). It belongs to {who}. Do not change"
-                      " it: write a request in coord/requests/ or describe the change in your hand-back.")
+        raise Blocked(f"{p} is outside this branch's claim ({claim.get('title')}); it is in {who}. If the task needs it,"
+                      " run `coord.py board`: if no other claim overlaps, add the path with `coord.py claim ...` and"
+                      " list it under 'Touched other lanes' in your hand-back, or ask your person to add the path to"
+                      " the claim. Do not edit it before it is claimed.")
     if is_test and tracked:
         mode = claim.get("tests", "new-only")
         if kind == "delete":
@@ -428,6 +477,8 @@ def check_segment(seg: str, root: Path, cwd: str, depth: int = 0) -> None:
         raise Blocked("Command nests too deeply to check.")
     if re.search(r"(^|\s)--no-verify\b", seg) or "core.hooksPath" in seg or "core.hookspath" in seg.lower():
         raise Blocked("Skipping or rerouting git hooks is not allowed for agents.")
+    if re.search(r"(^|[\s;&|(])PANIC_AGENT=", seg):
+        raise Blocked("PANIC_AGENT marks this session as an agent (claims, hooks). Do not set or clear it.")
     for t in redirect_targets(seg):
         check_paths_written([t], root, cwd, f"redirect > {t}")
     tok = strip_prefix(tokens(seg))
@@ -486,8 +537,8 @@ def check_segment(seg: str, root: Path, cwd: str, depth: int = 0) -> None:
                           " .agent-allow/aws-read for a read-only task.")
         if target.endswith("scripts/agents/coord.py") or mod == "scripts.agents.coord":
             sub = next((a for a in args[args.index(script) + 1:] if not a.startswith("-")), "") if script else ""
-            if sub in ("claim", "setup"):
-                raise Blocked(f"`coord.py {sub}` is for people: it decides what an agent may change.")
+            if sub == "setup":
+                raise Blocked("`coord.py setup` changes the repository's git config. It is for people.")
         if mod in ("pip", "ensurepip") and any(a in ("install", "uninstall") for a in args) \
                 and not allowed(root, "deps"):
             raise Blocked("Installing packages is not part of an agent task. A person creates .agent-allow/deps first.")
