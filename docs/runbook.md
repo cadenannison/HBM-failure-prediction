@@ -324,6 +324,8 @@ There is no actions-off switch in the scorer yet (requested from Joe: `ACTIONS_E
 
 ### Run the failure drills
 
-Three drills in `docs/testing-guide.md`, Level 4 (drift, broken telemetry, telemetry falls apart). Save the alarm
+Four drills, scripted in `infra/12-drills.ps1` (`-Drill drift|data-quality|refused-hour|missed-hour`; `-Restore`
+undoes any of them; `-Drill rollback-plan` changes nothing and saves the rollback commands). The first three are
+described in `docs/testing-guide.md`, Level 4. Save the alarm
 email and the `describe-alarm-history` output for each in `docs/evidence/`: they are the PRR's proof that alerts
 fire.
