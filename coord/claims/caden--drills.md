@@ -3,7 +3,7 @@
 owner: caden
 agent: claude
 claimed_by: person
-branch: caden/light-mode
+branch: caden/drills
 stage: monitor
 issue: (none)
 started: 2026-12-08
