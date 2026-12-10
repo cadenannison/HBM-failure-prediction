@@ -1,0 +1,15 @@
+# This file only suggests reviewers: GitHub adds the owners below to a pull request as requested reviewers.
+# Nobody is required to approve. Branch protection is off for now, by team decision (Dec 8), so a
+# code-owner review is not enforced. Add each teammate's GitHub handle for their lane (see docs/contracts.md).
+# It would only be enforced if branch protection's "Require review from Code Owners" is turned on for main.
+
+/.github/                 @cadenannison
+/reliability/             @cadenannison
+/infra/monitoring/        @cadenannison
+/lambdas/monitor/         @cadenannison
+/ml/make_pipeline.py      @cadenannison
+/docs/slo.md              @cadenannison
+/docs/runbook.md          @cadenannison
+/docs/contracts.md        @cadenannison
+/docs/adr/                @cadenannison
+/AGENTS.md                @cadenannison

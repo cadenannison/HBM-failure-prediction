@@ -1,0 +1,33 @@
+{
+  "AlarmName": "panic-hourly-slow",
+  "ActionsEnabled": true,
+  "AlarmActions": [
+    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+  ],
+  "Tags": [
+    {
+      "Key": "project",
+      "Value": "panic"
+    },
+    {
+      "Key": "course",
+      "Value": "cs401r"
+    }
+  ],
+  "AlarmDescription": "P4. An hourly PANIC run took over 15 minutes, so that hour's scores missed the freshness SLO (normal is about 90 seconds). Open Step Functions > panic-hourly and look for the slow step. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-hourly-slow",
+  "Namespace": "AWS/States",
+  "MetricName": "ExecutionTime",
+  "Dimensions": [
+    {
+      "Name": "StateMachineArn",
+      "Value": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly"
+    }
+  ],
+  "Statistic": "Maximum",
+  "Period": 3600,
+  "EvaluationPeriods": 1,
+  "Threshold": 900000,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "TreatMissingData": "notBreaching",
+  "Unit": "Milliseconds"
+}

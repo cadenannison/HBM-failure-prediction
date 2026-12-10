@@ -1,3 +1,16 @@
+# Terraform local state, credentials/configuration, and saved plans
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Python
+__pycache__/
+*.pyc
 build/
 __pycache__/
 *.pyc
@@ -6,14 +19,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
-# Terraform: providers, local state, plan files, Lambda zips, personal settings (budget emails)
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfplan
-crash.log
-infra/terraform/environments/dev/.build/
-local.auto.tfvars
-# MLflow local runs
-mlruns/
-mlflow.db
+
+# agents
+.agent-allow/
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/worktrees/
+.DS_Store

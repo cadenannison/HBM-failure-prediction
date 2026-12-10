@@ -1,0 +1,20 @@
+#!/bin/sh
+# PANIC pre-push: agents never push; nobody pushes to main; the full check runs first.
+. "$(git rev-parse --show-toplevel)/scripts/hooks/_py.sh"
+panic_agent_refuse "push"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "PANIC: no direct pushes to main. Push your branch and open a pull request." >&2
+      exit 1 ;;
+  esac
+done
+py=$(panic_py) || { echo "PANIC: no Python found; run python scripts/check.py yourself before pushing." >&2; exit 0; }
+if [ -n "$PANIC_SKIP_CHECK" ]; then
+  echo "PANIC: PANIC_SKIP_CHECK set, skipping scripts/check.py (CI still runs it)." >&2
+  exit 0
+fi
+"$py" "$(git rev-parse --show-toplevel)/scripts/check.py" || {
+  echo "PANIC: checks failed, push stopped. Fix them, or push anyway with PANIC_SKIP_CHECK=1 git push (CI still runs)." >&2
+  exit 1
+}
