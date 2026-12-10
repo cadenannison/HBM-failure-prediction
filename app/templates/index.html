@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1219">
+  <title>PANIC | Fleet simulator</title>
+  <link rel="stylesheet" href="/assets/fleet.css">
+  <script src="/assets/fleet.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <strong>PANIC</strong><span>Fleet simulator</span>
+    </div>
+    <div class="toolbar">
+      <span class="mode"><span aria-hidden="true"></span>Mock scoring</span>
+      <span class="clock">SIM HOUR <b id="hour">00</b></span>
+      <div class="speeds" role="group" aria-label="Playback speed">
+        <button type="button" data-speed="0" aria-pressed="false">Pause</button>
+        <button type="button" data-speed="5000" aria-pressed="true">1h / 5s</button>
+        <button type="button" data-speed="1000" aria-pressed="false">1h / 1s</button>
+      </div>
+      <button type="button" id="step" class="secondary" title="Advance one simulation hour">Step +1h</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="metrics" aria-label="Simulation totals">
+      <article><h2>Servers</h2><strong>100</strong><p>10 racks · 10 servers each</p></article>
+      <article><h2>Scenarios injected</h2><strong id="injected">0</strong><p id="active-count">0 in progress</p></article>
+      <article><h2>Caught early</h2><strong id="caught">0</strong><p id="lead-time">No completed warnings</p></article>
+      <article><h2>Missed</h2><strong id="missed">0</strong><p>Failure before any warning</p></article>
+      <article><h2>False alarms</h2><strong id="false-alarms">0</strong><p>Warning without a failure</p></article>
+      <article><h2>Est. avoided cost</h2><strong id="avoided">$0</strong><p>Illustrative $65K per avoided crash</p></article>
+    </section>
+
+    <div class="workspace">
+      <section class="panel floor" aria-labelledby="floor-heading">
+        <div class="floor-header">
+          <div><h1 id="floor-heading">Server floor</h1><p>Click a server to inspect its latest replay score.</p></div>
+          <ul class="legend" aria-label="Server status legend">
+            <li><i class="healthy"></i>Healthy</li><li><i class="watch"></i>Watch</li>
+            <li><i class="alert"></i>Alert</li><li><i class="action"></i>Action taken</li><li><i class="crashed"></i>Crashed</li>
+          </ul>
+        </div>
+        <div id="racks" class="racks" aria-label="Fleet racks"></div>
+        <div class="floor-footer"><span id="inspection"></span><button type="button" id="reset" class="text-button">Reset session</button></div>
+      </section>
+
+      <aside aria-label="Simulation controls and events">
+        <section class="panel inject" aria-labelledby="inject-heading">
+          <h2 id="inject-heading">Inject a failure</h2>
+          <form id="inject-form">
+            <label for="server">Target server</label>
+            <select id="server"></select>
+            <fieldset>
+              <legend>Scenario</legend>
+              <label class="choice"><input type="radio" name="scenario" value="bank" checked><span><strong>Bank</strong><small>Isolation requires operator approval.</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="row"><span><strong>Row</strong><small>A high score triggers automatic retirement.</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="column"><span><strong>Column</strong><small>A high score triggers page offlining.</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="surprise"><span><strong>Surprise me</strong><small>Random replay, including misses and false alarms.</small></span></label>
+            </fieldset>
+            <p class="hint">Each replay advances six simulated hours using scripted scores.</p>
+            <button type="submit" class="primary" id="inject">Inject failure</button>
+            <p id="feedback" class="feedback" role="status" hidden></p>
+          </form>
+        </section>
+
+        <section class="panel approvals" id="approvals" aria-labelledby="approvals-heading" hidden>
+          <h2 id="approvals-heading">Bank approvals <span id="approval-count"></span></h2>
+          <div id="approval-list"></div>
+        </section>
+
+        <section class="panel events" aria-labelledby="events-heading">
+          <h2 id="events-heading">Event log</h2>
+          <p id="empty-log">Inject a failure to start the replay.</p>
+          <ol id="event-log" aria-live="polite" aria-relevant="additions"></ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
