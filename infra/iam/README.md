@@ -1,5 +1,11 @@
 # PANIC team IAM
 
+> **Host account `701145280839` (since Dec 10): this stack is not applied there.** The team's users in that account
+> were made by hand (`PANIC-RJ`, `PANIC-CADEN`, `PANIC-JOE`, `PANIC-TOM`, all administrators with MFA; see
+> `infra/terraform/README.md`, step 1), and IAM user names ignore case, so this stack's `panic-rj` and friends would
+> collide with them. The text below describes the stack as built for the old account `278634873542`. The JSON
+> policy documents in this folder are separate: `infra/terraform` reads them for the PANIC service roles.
+
 ## Current access: all four users are administrators
 
 The team access decision on December 1, 2026 grants `AdministratorAccess` to `panic-rj`, `panic-caden`, `panic-joe`, and the existing `tesplin` user through the Terraform-managed `panic-administrators` IAM group. Teammates keep their existing MFA requirement for direct access; this stack does not change `tesplin` credentials or MFA policies. All four can administer IAM and resources across the account, including deleting data and changing permissions. Administrators can also change the MFA guard itself.

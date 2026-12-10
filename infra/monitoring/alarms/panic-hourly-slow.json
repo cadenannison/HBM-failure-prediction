@@ -2,7 +2,7 @@
   "AlarmName": "panic-hourly-slow",
   "ActionsEnabled": true,
   "AlarmActions": [
-    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+    "arn:aws:sns:us-east-1:701145280839:panic-alerts"
   ],
   "Tags": [
     {
@@ -20,7 +20,7 @@
   "Dimensions": [
     {
       "Name": "StateMachineArn",
-      "Value": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly"
+      "Value": "arn:aws:states:us-east-1:701145280839:stateMachine:panic-hourly"
     }
   ],
   "Statistic": "Maximum",

@@ -8,7 +8,7 @@
         "dynamodb:PutItem",
         "dynamodb:UpdateItem"
       ],
-      "Resource": "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit"
+      "Resource": "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit"
     },
     {
       "Sid": "AskForApproval",
@@ -16,7 +16,7 @@
       "Action": [
         "lambda:InvokeFunction"
       ],
-      "Resource": "arn:aws:lambda:us-east-1:278634873542:function:panic-request-approval"
+      "Resource": "arn:aws:lambda:us-east-1:701145280839:function:panic-request-approval"
     }
   ]
 }

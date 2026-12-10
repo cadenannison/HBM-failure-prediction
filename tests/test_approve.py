@@ -8,7 +8,7 @@ approve = load("reliability/approve.py", "approve")
 
 
 def version(v, ap=0.30, lift=14.0, floor_met=1, recall=0.61, recipe="v4", commit="0123456789abcdef", status="PendingManualApproval",
-            data="s3://panic-dev-data-278634873542/processed/calchas/"):
+            data="s3://panic-dev-data-701145280839/processed/calchas/"):
     lineage = {"git_commit": commit} if commit else {}
     if data:
         lineage["training_data"] = data

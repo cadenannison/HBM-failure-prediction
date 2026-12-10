@@ -7,6 +7,13 @@
 *.tfvars.json
 crash.log
 crash.*.log
+# ...except the PANIC stack's model selection, which is committed on purpose (no secrets; budget emails go in
+# local.auto.tfvars, which stays ignored)
+!infra/terraform/environments/dev/terraform.tfvars
+# Lambda zips Terraform builds, and local MLflow runs
+infra/terraform/environments/dev/.build/
+mlruns/
+mlflow.db
 
 # Python
 __pycache__/

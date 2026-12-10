@@ -113,11 +113,11 @@
   },
   "OfflineStoreConfig": {
     "S3StorageConfig": {
-      "S3Uri": "s3://panic-dev-data-278634873542/feature-store"
+      "S3Uri": "s3://panic-dev-data-701145280839/feature-store"
     },
     "DisableGlueTableCreation": false
   },
-  "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+  "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
   "Description": "PANIC row-level features: one record per HBM row per hour (power, temperature, error counts)",
   "Tags": [
     {

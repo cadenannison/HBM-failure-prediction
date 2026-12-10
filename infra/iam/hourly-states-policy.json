@@ -8,9 +8,9 @@
         "lambda:InvokeFunction"
       ],
       "Resource": [
-        "arn:aws:lambda:us-east-1:278634873542:function:panic-sim-tick",
-        "arn:aws:lambda:us-east-1:278634873542:function:panic-score-hour",
-        "arn:aws:lambda:us-east-1:278634873542:function:panic-monitor"
+        "arn:aws:lambda:us-east-1:701145280839:function:panic-sim-tick",
+        "arn:aws:lambda:us-east-1:701145280839:function:panic-score-hour",
+        "arn:aws:lambda:us-east-1:701145280839:function:panic-monitor"
       ]
     },
     {
@@ -22,7 +22,7 @@
         "glue:GetJobRuns",
         "glue:BatchStopJobRun"
       ],
-      "Resource": "arn:aws:glue:us-east-1:278634873542:job/panic-validate-ingest"
+      "Resource": "arn:aws:glue:us-east-1:701145280839:job/panic-validate-ingest"
     }
   ]
 }

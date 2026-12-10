@@ -5,7 +5,7 @@ variable "region" {
 
 variable "account_id" {
   type    = string
-  default = "278634873542"
+  default = "701145280839"
 }
 
 # ---- Operating switches (terraform.tfvars) ----
@@ -13,6 +13,12 @@ variable "account_id" {
 variable "paused" {
   type        = bool
   description = "true: hourly schedule and daily drift report off, endpoints deleted, alarm emails muted. Nothing that holds data is touched. infra/teardown.ps1 and infra/rebuild.ps1 flip this."
+}
+
+variable "demo_endpoint" {
+  type        = bool
+  default     = false
+  description = "true: panic-bank-demo serves the live bank version for the demo app's POST /predict, paused or not. Serverless, so it costs nothing between requests."
 }
 
 variable "live_model_version" {
@@ -36,6 +42,14 @@ variable "retained_model_versions" {
 variable "model_thresholds" {
   type        = map(object({ row = number, col = number, bank = number }))
   description = "Alert threshold per level for each registry version (alert_threshold in its evaluation.json)."
+
+  validation {
+    # 0 marks "not known yet" (before the first training run). Nothing may serve on an unknown threshold.
+    condition = (var.paused && !var.demo_endpoint) || alltrue([
+      for v in values(lookup(var.model_thresholds, tostring(var.live_model_version), { row = 0, col = 0, bank = 0 })) : v > 0 && v < 1
+    ])
+    error_message = "The live version has no real alert thresholds in model_thresholds. infra/train.ps1 prints them from the version's evaluation.json; set them before paused = false or demo_endpoint = true."
+  }
 }
 
 variable "dedup_hours" {
@@ -64,7 +78,7 @@ variable "log_retention_days" {
   default = 30
 }
 
-# ---- Cost alarm (set budget_alert_emails in local.auto.tfvars, which git ignores) ----
+# ---- Cost alarm and alert emails (set them in local.auto.tfvars, which git ignores) ----
 
 variable "budget_limit_usd" {
   type    = number
@@ -75,6 +89,12 @@ variable "budget_alert_emails" {
   type        = list(string)
   default     = []
   description = "Who gets the monthly budget emails. Empty = no budget."
+}
+
+variable "alert_emails" {
+  type        = list(string)
+  default     = []
+  description = "Who the panic-alerts topic emails (alarms, action requests). Each address confirms once by email."
 }
 
 # ---- Daily Evidently drift report ----
@@ -102,7 +122,29 @@ variable "create_github_oidc_provider" {
   description = "false if the account already has the token.actions.githubusercontent.com identity provider."
 }
 
-# ---- Adopting the hand-built API (written once by import-api-ids.ps1) ----
+# ---- Lineage recorded on every registered model version (infra/terraform/tf.ps1 sets these from git) ----
+
+variable "git_commit" {
+  type        = string
+  default     = "unknown"
+  description = "Commit this stack is applied from. tf.ps1 passes `git rev-parse HEAD` (with -dirty for local edits)."
+}
+
+variable "git_commit_time" {
+  type        = string
+  default     = "unknown"
+  description = "Commit time (UTC, ISO 8601) of git_commit. tf.ps1 passes it."
+}
+
+# ---- Adopting a hand-built copy instead of building (imports.tf). Not used in the host account. ----
+
+variable "adopt_existing_stack" {
+  type        = bool
+  default     = false
+  description = "true: imports.tf adopts resources that were built by hand (infra/01 to 11) instead of creating them."
+}
+
+# ---- Adopting the hand-built API (written once by import-api-ids.ps1; only with adopt_existing_stack) ----
 
 variable "api_route_ids" {
   type        = map(string)

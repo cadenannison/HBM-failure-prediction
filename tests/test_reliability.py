@@ -87,8 +87,8 @@ def test_hours_without_shadow_scores_do_not_count():
     assert verdicts["row"]["hours"] == 24
 
 
-LIVE_ENV = {"BUCKET": "panic-dev-data-278634873542", "TABLE": "panic-audit", "DEDUP_HOURS": "24",
-            "STATE_MACHINE_ARN": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-actions",
+LIVE_ENV = {"BUCKET": "panic-dev-data-701145280839", "TABLE": "panic-audit", "DEDUP_HOURS": "24",
+            "STATE_MACHINE_ARN": "arn:aws:states:us-east-1:701145280839:stateMachine:panic-actions",
             "MODEL_VERSION": "3", "ROW_THRESHOLD": "0.95", "COL_THRESHOLD": "0.97", "BANK_THRESHOLD": "0.97",
             "SHADOW_VERSION": "4", "SHADOW_ROW_THRESHOLD": "0.96", "SHADOW_COL_THRESHOLD": "0.95",
             "SHADOW_BANK_THRESHOLD": "0.98"}

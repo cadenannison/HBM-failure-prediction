@@ -1,7 +1,8 @@
 # PANIC continuous delivery for the models (Lab 4): code push -> test -> build -> train -> evaluate -> register.
 # A change to the training code on main runs the tests, packages ml/train.py and ml/tracking.py, uploads them, and
-# runs the SageMaker pipeline: train every level, evaluate on held-out failure episodes, gate on lift >= 10, and
-# register passing models as PendingManualApproval (each run is also logged to the MLflow App).
+# runs the SageMaker pipeline: train every level, evaluate on held-out failure episodes, gate on lift >= 10 and
+# recall >= 0.30, and register passing models as PendingManualApproval (each run is also logged to the MLflow App).
+# Lineage: each version records the commit of the last `tf.ps1 apply`, so apply after merging changes to ml/.
 # A person still approves a version in the Model Registry and puts it in terraform.tfvars to deploy it.
 # AWS access: GitHub's OIDC token for the panic-github-deploy role (infra/terraform). No AWS keys are stored here.
 name: Train
@@ -25,8 +26,8 @@ concurrency:
 
 env:
   AWS_REGION: us-east-1
-  BUCKET: panic-dev-data-278634873542
-  DEPLOY_ROLE: arn:aws:iam::278634873542:role/panic-github-deploy
+  BUCKET: panic-dev-data-701145280839
+  DEPLOY_ROLE: arn:aws:iam::701145280839:role/panic-github-deploy
 
 jobs:
   test:

@@ -21,6 +21,7 @@ Local run on simulated data (pip install evidently==0.7.21 "pandas<3"):
     python sim/fleet_simulator.py --start 2026-12-01T00:00:00Z --hours 6 --out build/sim
     python glue/validate_and_ingest.py --local-root build/sim
     python monitoring/evidently_report.py --local-root build/sim --reference-root build/pool --now 2026-12-01T06:00:00Z
+Drift check (the end-to-end test, by hand): set TEMP_SHIFT=1.3 for the second command; temp must be listed as drifted.
 """
 import argparse
 import io
@@ -37,7 +38,7 @@ TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("--bucket", default=os.environ.get("BUCKET", "panic-dev-data-278634873542"))
+    p.add_argument("--bucket", default=os.environ.get("BUCKET", "panic-dev-data-701145280839"))
     p.add_argument("--region", default=os.environ.get("AWS_REGION", "us-east-1"))
     p.add_argument("--hours", type=int, default=24)
     p.add_argument("--now", default=None, help="end of the window, e.g. 2026-12-02T06:00:00Z (default: this hour)")

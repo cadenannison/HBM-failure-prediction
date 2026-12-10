@@ -13,11 +13,51 @@ variable "levels" {
   type = list(string)
 }
 
+variable "pool_dir" {
+  type        = string
+  description = "Replay pool written by `python sim/fleet_simulator.py --export-pool build/pool`."
+}
+
 locals {
   glue_job = jsondecode(file("${var.repo_root}/infra/glue/panic-validate-ingest.json"))
   feature_groups = {
     for level in var.levels :
     level => jsondecode(file("${var.repo_root}/infra/featurestore/panic-${level}-features.json"))
+  }
+}
+
+# ---- Data the system starts from (Lab 1: the dataset in S3) ----
+# Training tables for the pipeline (s3://<bucket>/processed/calchas/), straight from the repo's copy of Calchas.
+locals {
+  training_dir   = "${var.repo_root}/sources/03-dataset/calchas-data/processed_data"
+  training_files = fileset(local.training_dir, "*.csv")
+  pool_files     = fileset(var.pool_dir, "*/*.csv")
+}
+
+resource "aws_s3_object" "training_data" {
+  for_each     = local.training_files
+  bucket       = var.bucket
+  key          = "processed/calchas/${each.key}"
+  source       = "${local.training_dir}/${each.key}"
+  etag         = filemd5("${local.training_dir}/${each.key}")
+  content_type = "text/csv"
+}
+
+# Replay pool for the simulated fleet (s3://<bucket>/simulation/pool/<level>/): the held-out stretches the models
+# never trained on, generated from the same tables. Without it the hourly tick has nothing to replay.
+resource "aws_s3_object" "replay_pool" {
+  for_each     = local.pool_files
+  bucket       = var.bucket
+  key          = "simulation/pool/${each.key}"
+  source       = "${var.pool_dir}/${each.key}"
+  etag         = filemd5("${var.pool_dir}/${each.key}")
+  content_type = "text/csv"
+}
+
+check "replay_pool_present" {
+  assert {
+    condition     = length(local.pool_files) == 2 * length(var.levels)
+    error_message = "build/pool is missing or incomplete, so the fleet simulator would have nothing to replay. Run: python sim/fleet_simulator.py --export-pool build/pool, then plan again."
   }
 }
 

@@ -19,7 +19,7 @@ if ($LASTEXITCODE -ne 0) { Write-Host "Apply did not finish. Fix and rerun (it i
 
 if (-not $NoTestRun) {
   Write-Host "One hourly run by hand (about 2 minutes; first model calls are cold starts)"
-  $Hourly = "arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly"
+  $Hourly = "arn:aws:states:us-east-1:701145280839:stateMachine:panic-hourly"
   $exec = aws stepfunctions start-execution --state-machine-arn $Hourly --region us-east-1 --query executionArn --output text
   do {
     Start-Sleep 15

@@ -6,6 +6,11 @@
       "Name": "MinLift",
       "Type": "Float",
       "DefaultValue": 10.0
+    },
+    {
+      "Name": "MinRecall",
+      "Type": "Float",
+      "DefaultValue": 0.3
     }
   ],
   "Steps": [
@@ -17,10 +22,10 @@
           "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
           "TrainingInputMode": "File"
         },
-        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
         "HyperParameters": {
           "sagemaker_program": "train.py",
-          "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+          "sagemaker_submit_directory": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
           "sagemaker_region": "us-east-1",
           "level": "row"
         },
@@ -31,7 +36,7 @@
             "DataSource": {
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
-                "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+                "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -42,7 +47,7 @@
             "Std:Join": {
               "On": "/",
               "Values": [
-                "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                "s3://panic-dev-data-701145280839/artifacts/pipeline",
                 {
                   "Get": "Execution.PipelineExecutionId"
                 },
@@ -90,7 +95,7 @@
             "row"
           ]
         },
-        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
         "ProcessingInputs": [
           {
             "InputName": "model",
@@ -109,7 +114,7 @@
             "InputName": "code",
             "AppManaged": false,
             "S3Input": {
-              "S3Uri": "s3://panic-dev-data-278634873542/artifacts/code/evaluate.py",
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/evaluate.py",
               "LocalPath": "/opt/ml/processing/input/code",
               "S3DataType": "S3Prefix",
               "S3InputMode": "File",
@@ -127,7 +132,7 @@
                   "Std:Join": {
                     "On": "/",
                     "Values": [
-                      "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
                       {
                         "Get": "Execution.PipelineExecutionId"
                       },
@@ -171,6 +176,20 @@
             },
             "RightValue": {
               "Get": "Parameters.MinLift"
+            }
+          },
+          {
+            "Type": "GreaterThanOrEqualTo",
+            "LeftValue": {
+              "Std:JsonGet": {
+                "PropertyFile": {
+                  "Get": "Steps.EvaluateRow.PropertyFiles.EvaluationRow"
+                },
+                "Path": "recall"
+              }
+            },
+            "RightValue": {
+              "Get": "Parameters.MinRecall"
             }
           }
         ],
@@ -218,7 +237,10 @@
               },
               "CustomerMetadataProperties": {
                 "level": "row",
-                "project": "panic"
+                "project": "panic",
+                "git_commit": "__GIT_COMMIT__",
+                "training_data": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "definition_built_utc": "__DEFINITION_BUILT_UTC__"
               }
             }
           }
@@ -234,10 +256,10 @@
           "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
           "TrainingInputMode": "File"
         },
-        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
         "HyperParameters": {
           "sagemaker_program": "train.py",
-          "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+          "sagemaker_submit_directory": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
           "sagemaker_region": "us-east-1",
           "level": "col"
         },
@@ -248,7 +270,7 @@
             "DataSource": {
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
-                "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+                "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -259,7 +281,7 @@
             "Std:Join": {
               "On": "/",
               "Values": [
-                "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                "s3://panic-dev-data-701145280839/artifacts/pipeline",
                 {
                   "Get": "Execution.PipelineExecutionId"
                 },
@@ -307,7 +329,7 @@
             "col"
           ]
         },
-        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
         "ProcessingInputs": [
           {
             "InputName": "model",
@@ -326,7 +348,7 @@
             "InputName": "code",
             "AppManaged": false,
             "S3Input": {
-              "S3Uri": "s3://panic-dev-data-278634873542/artifacts/code/evaluate.py",
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/evaluate.py",
               "LocalPath": "/opt/ml/processing/input/code",
               "S3DataType": "S3Prefix",
               "S3InputMode": "File",
@@ -344,7 +366,7 @@
                   "Std:Join": {
                     "On": "/",
                     "Values": [
-                      "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
                       {
                         "Get": "Execution.PipelineExecutionId"
                       },
@@ -388,6 +410,20 @@
             },
             "RightValue": {
               "Get": "Parameters.MinLift"
+            }
+          },
+          {
+            "Type": "GreaterThanOrEqualTo",
+            "LeftValue": {
+              "Std:JsonGet": {
+                "PropertyFile": {
+                  "Get": "Steps.EvaluateCol.PropertyFiles.EvaluationCol"
+                },
+                "Path": "recall"
+              }
+            },
+            "RightValue": {
+              "Get": "Parameters.MinRecall"
             }
           }
         ],
@@ -435,7 +471,10 @@
               },
               "CustomerMetadataProperties": {
                 "level": "col",
-                "project": "panic"
+                "project": "panic",
+                "git_commit": "__GIT_COMMIT__",
+                "training_data": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "definition_built_utc": "__DEFINITION_BUILT_UTC__"
               }
             }
           }
@@ -451,10 +490,10 @@
           "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
           "TrainingInputMode": "File"
         },
-        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
         "HyperParameters": {
           "sagemaker_program": "train.py",
-          "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+          "sagemaker_submit_directory": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
           "sagemaker_region": "us-east-1",
           "level": "bank"
         },
@@ -465,7 +504,7 @@
             "DataSource": {
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
-                "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+                "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -476,7 +515,7 @@
             "Std:Join": {
               "On": "/",
               "Values": [
-                "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                "s3://panic-dev-data-701145280839/artifacts/pipeline",
                 {
                   "Get": "Execution.PipelineExecutionId"
                 },
@@ -524,7 +563,7 @@
             "bank"
           ]
         },
-        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
         "ProcessingInputs": [
           {
             "InputName": "model",
@@ -543,7 +582,7 @@
             "InputName": "code",
             "AppManaged": false,
             "S3Input": {
-              "S3Uri": "s3://panic-dev-data-278634873542/artifacts/code/evaluate.py",
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/evaluate.py",
               "LocalPath": "/opt/ml/processing/input/code",
               "S3DataType": "S3Prefix",
               "S3InputMode": "File",
@@ -561,7 +600,7 @@
                   "Std:Join": {
                     "On": "/",
                     "Values": [
-                      "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
                       {
                         "Get": "Execution.PipelineExecutionId"
                       },
@@ -605,6 +644,20 @@
             },
             "RightValue": {
               "Get": "Parameters.MinLift"
+            }
+          },
+          {
+            "Type": "GreaterThanOrEqualTo",
+            "LeftValue": {
+              "Std:JsonGet": {
+                "PropertyFile": {
+                  "Get": "Steps.EvaluateBank.PropertyFiles.EvaluationBank"
+                },
+                "Path": "recall"
+              }
+            },
+            "RightValue": {
+              "Get": "Parameters.MinRecall"
             }
           }
         ],
@@ -652,7 +705,10 @@
               },
               "CustomerMetadataProperties": {
                 "level": "bank",
-                "project": "panic"
+                "project": "panic",
+                "git_commit": "__GIT_COMMIT__",
+                "training_data": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "definition_built_utc": "__DEFINITION_BUILT_UTC__"
               }
             }
           }
@@ -668,10 +724,10 @@
           "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
           "TrainingInputMode": "File"
         },
-        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
         "HyperParameters": {
           "sagemaker_program": "train.py",
-          "sagemaker_submit_directory": "s3://panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
+          "sagemaker_submit_directory": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
           "sagemaker_region": "us-east-1",
           "level": "server"
         },
@@ -682,7 +738,7 @@
             "DataSource": {
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
-                "S3Uri": "s3://panic-dev-data-278634873542/processed/calchas/",
+                "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -693,7 +749,7 @@
             "Std:Join": {
               "On": "/",
               "Values": [
-                "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                "s3://panic-dev-data-701145280839/artifacts/pipeline",
                 {
                   "Get": "Execution.PipelineExecutionId"
                 },
@@ -741,7 +797,7 @@
             "server"
           ]
         },
-        "RoleArn": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
         "ProcessingInputs": [
           {
             "InputName": "model",
@@ -760,7 +816,7 @@
             "InputName": "code",
             "AppManaged": false,
             "S3Input": {
-              "S3Uri": "s3://panic-dev-data-278634873542/artifacts/code/evaluate.py",
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/evaluate.py",
               "LocalPath": "/opt/ml/processing/input/code",
               "S3DataType": "S3Prefix",
               "S3InputMode": "File",
@@ -778,7 +834,7 @@
                   "Std:Join": {
                     "On": "/",
                     "Values": [
-                      "s3://panic-dev-data-278634873542/artifacts/pipeline",
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
                       {
                         "Get": "Execution.PipelineExecutionId"
                       },
@@ -822,6 +878,20 @@
             },
             "RightValue": {
               "Get": "Parameters.MinLift"
+            }
+          },
+          {
+            "Type": "GreaterThanOrEqualTo",
+            "LeftValue": {
+              "Std:JsonGet": {
+                "PropertyFile": {
+                  "Get": "Steps.EvaluateServer.PropertyFiles.EvaluationServer"
+                },
+                "Path": "recall"
+              }
+            },
+            "RightValue": {
+              "Get": "Parameters.MinRecall"
             }
           }
         ],
@@ -869,7 +939,10 @@
               },
               "CustomerMetadataProperties": {
                 "level": "server",
-                "project": "panic"
+                "project": "panic",
+                "git_commit": "__GIT_COMMIT__",
+                "training_data": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "definition_built_utc": "__DEFINITION_BUILT_UTC__"
               }
             }
           }

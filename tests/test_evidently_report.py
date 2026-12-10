@@ -1,8 +1,8 @@
-"""The daily Evidently drift job (monitoring/evidently_report.py). Evidently itself is only needed for the last test."""
-import importlib.util
-from datetime import datetime, timezone
+"""The daily Evidently drift job (monitoring/evidently_report.py), without Evidently installed.
 
-import pytest
+The end-to-end run on simulated data (a 30% hotter fleet reported as temp drift) needs Evidently, so it is a hand
+test: see the top of monitoring/evidently_report.py."""
+from datetime import datetime, timezone
 
 from conftest import load
 
@@ -36,23 +36,3 @@ def test_psi_is_read_from_the_value_drift_metrics_only():
         {"config": {"type": "evidently:metric_v2:ValueDrift", "column": "ce_row", "method": "psi"}, "value": 0.07},
     ]}
     assert ev.psi_from_snapshot(snapshot) == {"temp": 9.47, "ce_row": 0.07}
-
-
-@pytest.mark.skipif(importlib.util.find_spec("evidently") is None, reason="evidently not installed")
-def test_a_hotter_fleet_is_reported_as_drift(tmp_path, pool):
-    """End to end on simulated data: a 30% temperature shift must show up as temp drift."""
-    import os
-    import subprocess
-    import sys
-
-    from conftest import ROOT
-    out = tmp_path / "sim"
-    env = {**os.environ, "TEMP_SHIFT": "1.3"}
-    subprocess.run([sys.executable, "sim/fleet_simulator.py", "--start", "2026-12-01T00:00:00Z", "--hours", "3",
-                    "--out", str(out)], cwd=ROOT, check=True, env=env, capture_output=True)
-    subprocess.run([sys.executable, "glue/validate_and_ingest.py", "--local-root", str(out)], cwd=ROOT, check=True,
-                   capture_output=True)
-    args = ev.parse_args(["--local-root", str(out), "--reference-root", str(pool), "--now", "2026-12-01T03:00:00Z",
-                          "--hours", "3", "--levels", "row"])
-    report = ev.run(args)
-    assert "temp" in report["levels"]["row"]["drifted"]

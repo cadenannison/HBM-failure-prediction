@@ -22,7 +22,7 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 
-ACCOUNT = "278634873542"
+ACCOUNT = "701145280839"
 REGION = "us-east-1"
 BUCKET = f"panic-dev-data-{ACCOUNT}"
 HOURLY_ARN = f"arn:aws:states:{REGION}:{ACCOUNT}:stateMachine:panic-hourly"

@@ -13,13 +13,15 @@ line in `sources/02-final-project/decisions-log.md`. Tests in `tests/` already p
 | Data and feature pipeline | Tom | `sim/`, `glue/`, `lambdas/sim_tick/`, `infra/featurestore/`, `infra/glue/`, IAM (Terraform on `iam-setup`) |
 | Models and evaluation | RJ | `ml/train.py`, `ml/evaluate.py`, `ml/evaluation_study.py`, `ml/baseline_metrics.json`, `docs/evaluation.md` |
 | MLOps and reliability | Caden | `ml/make_pipeline.py`, `infra/monitoring/`, `lambdas/monitor/`, `reliability/`, `.github/`, `docs/slo.md`, `docs/runbook.md`, `docs/contracts.md`, `docs/adr/`, agent tooling (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/`, `scripts/`, `coord/README.md`, `coord/templates/`) |
-| Actions, API and app | Joe | `lambdas/score_hour/`, `lambdas/decide/`, `lambdas/request_approval/`, `lambdas/api/`, `statemachine/`, `app/`, `infra/dynamodb/` |
+| Actions, API and app | Joe | `lambdas/score_hour/`, `lambdas/decide/`, `lambdas/request_approval/`, `lambdas/api/`, `lambdas/predict/`, `statemachine/`, `app/`, `infra/dynamodb/`, `infra/terraform/modules/predict/` |
 | Shared (rebuild and teardown) | Team | `infra/*.ps1`, `infra/rebuild.ps1`, `infra/teardown.ps1`, `README.md`, `requirements-dev.txt` |
 
 `infra/*.ps1`, `infra/rebuild.ps1` and `infra/teardown.ps1` are shared: the person who adds a resource adds it to
 both rebuild and teardown in the same pull request (`tests/test_ops_scripts.py` checks this).
 
-## Data in S3 (`s3://panic-dev-data-278634873542/`)
+## Data in S3 (`s3://panic-dev-data-701145280839/`)
+
+Host account `701145280839` since Dec 10 (was `278634873542`; same layout, `decisions-log.md`, Dec 10).
 
 Every hourly folder is `level={row|col|bank}/dt=YYYY-MM-DD/hour=HH/`. A writer finishes the data file first and the
 marker last; a reader trusts a folder only once its marker exists.
@@ -33,7 +35,7 @@ marker last; a reader trusts a folder only once its marker exists.
 | `scores/` | score_hour (Joe) | monitor, API | `scores.csv`, marker `_SCORED` | test_scorer, test_monitor |
 | `monitoring/drift/` | monitor (Caden) | dashboard, people | `drift.csv` (feature, psi, rows), marker `_DONE` | test_monitor |
 | `monitoring/live_quality/` | monitor (Caden) | `reliability/`, dashboard | `quality.csv`, marker `_DONE` | test_monitor, test_reliability |
-| `ops/paused-state.json` | teardown | rebuild | what teardown stopped, so rebuild restores it | test_ops_scripts |
+| `ops/paused-state.json` | retired Dec 9 | none | pause state is now `paused` in `infra/terraform/environments/dev/terraform.tfvars` | test_ops_scripts |
 
 `scores.csv` columns: `entity_id, event_time, server_id, score, threshold, alert, model_version`.
 
@@ -52,6 +54,8 @@ are empty when no challenger ran that hour.
 - Each package's `CustomerMetadataProperties` carry lineage: `git_commit`, `training_data`, `definition_built_utc`
   (`ml/make_pipeline.py`, `tests/test_pipeline_contract.py`).
 - Live endpoints: `panic-row`, `panic-col`, `panic-bank` (serverless). Shadow: `panic-{level}-shadow`.
+  Demo: `panic-bank-demo`, the live bank version for the app's `POST /predict` (`lambdas/predict/`, on with
+  `demo_endpoint = true`, paused or not; request contract in `app/README.md`).
   Request: `ContentType: text/csv`, one row per line, feature columns in the order the model was trained on, no header.
   Response: one probability per row, in order, separated by commas or newlines.
 - Precision floors (row and column 0.10, bank and server 0.20) live in `ml/train.py`; `reliability/` copies them and a

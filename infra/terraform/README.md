@@ -3,24 +3,29 @@
 PANIC was built by hand first, one AWS CLI runbook at a time (`infra/01` to `infra/11`, Dec 1 to 2), the way Lab 1
 Part A builds the platform in the console. This folder is Part B: the same system as Terraform code, with remote state,
 modules, and the class tools the hand-built version skipped (MLflow, Evidently, AWS Budgets, CD from GitHub).
-Terraform **adopts** the running system instead of rebuilding it, so data, models, the audit log, the API URL and
-history all stay.
+
+**Where it runs: RJ's AWS account `701145280839` (since Dec 10), built from an empty account by this code.** The
+hand-built copy in the old account (`278634873542`) stays paused; `imports.tf` can adopt it instead of building
+(`adopt_existing_stack = true`), which is how the code was first checked against it. The host account does not use that.
 
 ```
 infra/terraform/
   bootstrap/              S3 bucket for Terraform state (run once)
   environments/dev/       the PANIC stack: main.tf wires the modules; terraform.tfvars is the desired state
-    imports.tf            adopts the hand-built resources on the first apply
-    import-api-ids.ps1    one-time helper for imports.tf (also .sh for CloudShell)
+    imports.tf            adopts a hand-built copy instead of building (off: adopt_existing_stack = false)
+    import-api-ids.ps1    helper for imports.tf when adopting (also .sh for CloudShell)
   modules/
     storage/              data bucket (versioning, encryption, lifecycle) + DynamoDB audit log     never destroyed
     iam/                  one least-privilege role per component, from infra/iam/*.json
-    data/                 Glue data-contract job + Feature Store groups                             Lab 2
+    data/                 Glue job, Feature Store groups, training data + replay pool upload        Lab 2
     ml/                   MLflow App, training pipeline, Model Registry, serverless endpoints      Labs 3, 4, 5
     workflows/            six Lambdas, panic-hourly + panic-actions workflows, hourly schedule
-    api/                  IAM-signed operator API
-    monitoring/           SNS, six alarms, dashboard, daily Evidently drift report, AWS Budget     Labs 1, 6
-  tf.ps1                  runs terraform with your `aws login` credentials (Windows)
+    api/                  IAM-signed operator API, including the demo app's POST /predict
+    predict/              the demo app's on-demand bank prediction Lambda (was infra/prediction)
+    monitoring/           SNS + email, eight alarms, dashboard, Evidently drift report, Budget     Labs 1, 6
+  tf.ps1                  runs terraform with your `aws login` credentials (Windows); also `tf.ps1 iam ...`
+infra/iam/                IAM policy documents the stack reads; also Tom's team-users stack (not applied here)
+infra/train.ps1           one training run by hand: upload code, run the pipeline, print what to approve and set
 ```
 
 ## Where each class tool lives
@@ -35,7 +40,7 @@ infra/terraform/
 | Model Registry with human approval (Labs 3 to 5) | groups panic-row/col/bank/server | modules/ml |
 | CI/CD: push, test, build, evaluate, register (Lab 4) | GitHub Actions `CI` and `Train` (OIDC, no stored keys) | infra/ci/*.yml |
 | Controlled deployment (Lab 5) | shadow endpoints, promote and roll back by version number | terraform.tfvars |
-| CloudWatch alarms and dashboard (Lab 6) | six alarms, PANIC dashboard | modules/monitoring |
+| CloudWatch alarms and dashboard (Lab 6) | eight alarms, PANIC dashboard | modules/monitoring |
 | Evidently drift (Lab 6) | daily report over every feature, HTML in S3 | monitoring/evidently_report.py |
 
 Not used, on purpose: **a VPC with a NAT gateway (Labs 1, 2).** Every PANIC component is a managed serverless
@@ -44,49 +49,74 @@ $32 a month. With real fleet data, the next step would be a VPC with PrivateLink
 **A DynamoDB lock table for state.** Terraform 1.10+ locks state with a file in S3 (`use_lockfile`); the
 lock table Lab 1 used is deprecated.
 
-## One-time setup
+## Building PANIC in the host account (once)
 
-Terraform 1.10 or later. On Windows: `winget install Hashicorp.Terraform`, then open a new window. If Windows
-security blocks `terraform.exe`, use AWS CloudShell instead (see the end).
+You need: AWS CLI v2, Terraform 1.10 or later (`winget install Hashicorp.Terraform`, then a new window; if Windows
+security blocks `terraform.exe`, use AWS CloudShell, see the end), Python 3.12 with `pip install -r
+requirements-dev.txt`, and git. Run everything from the repo root.
 
-From the repo root, signed in (`aws login --profile panic`):
+**1. Team users (made by hand on Dec 10).** `PANIC-RJ`, `PANIC-CADEN`, `PANIC-JOE` and `PANIC-TOM` (path `/`),
+one per person, no shared logins. Each needs `AdministratorAccess`: IAM > User groups > Create group `panic-admins`
+with the AWS managed policy `AdministratorAccess`, and add all four (or attach it to each user directly). Each user
+turns on MFA at first sign-in; no access keys. Lock the root user away with MFA once this is done. Sign in to the CLI
+as `PANIC-RJ`: `aws configure set region us-east-1 --profile panic`, then `aws login --profile panic`, then
+`aws sts get-caller-identity --profile panic` (account `701145280839`, user `PANIC-RJ`).
+
+Tom's `infra/iam` stack is **not applied in this account**: it creates lowercase users (`panic-rj`) under
+`/panic-team/`, and IAM user names ignore case, so it would collide with the users above.
+
+**2. State bucket:** `powershell -ExecutionPolicy Bypass -File infra\terraform\tf.ps1 bootstrap apply`
+
+**3. Replay pool** the simulator reads (Terraform uploads it with the training data):
+`python sim/fleet_simulator.py --export-pool build/pool`
+
+**4. Who gets emails** (optional; git ignores this file):
+`copy infra\terraform\environments\dev\local.auto.tfvars.example infra\terraform\environments\dev\local.auto.tfvars`
+and fill in `alert_emails` and `budget_alert_emails`.
+
+**5. Look, then build.** A plan changes nothing:
 
 ```
-# 1. State bucket (one person, once)
-powershell -ExecutionPolicy Bypass -File infra\terraform\tf.ps1 bootstrap apply
-
-# 2. Ids of the hand-built API's routes, so Terraform adopts them (writes api-ids.auto.tfvars.json; commit it)
-powershell -ExecutionPolicy Bypass -File infra\terraform\environments\dev\import-api-ids.ps1
-
-# 3. Optional: budget emails (git ignores this file)
-copy infra\terraform\environments\dev\local.auto.tfvars.example infra\terraform\environments\dev\local.auto.tfvars
-
-# 4. Look before touching anything: a plan changes nothing
 powershell -ExecutionPolicy Bypass -File infra\terraform\tf.ps1 plan
-```
-
-What the first plan should say: about 90 resources **to import**, a dozen **to add** (MLflow App and its role, the
-GitHub OIDC provider and deploy role, bucket lifecycle rules, the drift-report schedule and its code, the Glue
-script upload, the budget, log-group retention), and **updates in place** (a `managed_by = terraform` tag on
-everything, Lambda code re-uploaded, the pipeline now logging to MLflow, the new IAM statements). It must say
-**0 to destroy**. Anything marked `must be replaced` or `destroy`: stop and look before applying.
-
-```
-# 5. Adopt. terraform.tfvars says paused = true, which matches what is running (paused since Dec 3).
 powershell -ExecutionPolicy Bypass -File infra\terraform\tf.ps1 apply
-
-# 6. Commit what Terraform wrote: the provider lock file and the API ids
-git add infra/terraform/environments/dev/.terraform.lock.hcl infra/terraform/environments/dev/api-ids.auto.tfvars.json
 ```
 
-After the first apply `imports.tf` does nothing (a resource already in state is not imported again).
+The plan should say about 100 resources **to add** and **0 to import, change or destroy** (everything is new).
+`terraform.tfvars` says `paused = true`: no endpoints yet, schedules off, nothing running. Each alert email
+address gets a "confirm subscription" email from AWS: click it. Commit
+`infra/terraform/environments/dev/.terraform.lock.hcl`, which the first run writes.
 
-If the first plan or apply stops with:
-- `EntityAlreadyExists` for the GitHub OIDC provider: the account already has one. Add
-  `create_github_oidc_provider = false` to `terraform.tfvars` and apply again.
-- `Cannot import non-existent remote object` for a log group: that Lambda never ran, so AWS never made its log group.
-  Set `existing_log_groups` in `imports.tf` to the list without that name; Terraform then creates the log group.
-- A warning about `api_import_ids`: run step 2 first, or Terraform will try to create routes that already exist.
+**6. Train:** `powershell -ExecutionPolicy Bypass -File infra\train.ps1` (15 to 25 minutes). It uploads the
+training code, runs `panic-training`, and prints each level's new version with its lift, recall and alert threshold,
+the `reliability/approve.py check` commands, and the exact `terraform.tfvars` block to set.
+
+**7. Approve:** the approver (Caden, decided Dec 8) runs those checks (`$env:AWS_PROFILE = "panic"` first) and the
+approve command they print. Nothing approves itself.
+
+**8. Start it:** put the printed `live_model_version` and `model_thresholds` in `terraform.tfvars`, then
+`powershell -ExecutionPolicy Bypass -File infra\rebuild.ps1` (unpauses, applies, does one hourly run). Commit
+`terraform.tfvars`.
+
+**9. GitHub:** copy `infra/ci/ci.yml` and `infra/ci/train.yml` to `.github/workflows/`. The `Train` workflow signs
+in through the `panic-github-deploy` role this stack created (`tf.ps1 output github_deploy_role_arn`).
+
+**10. The app:** the API URL is new: `tf.ps1 output api_url`. Requests are signed with the caller's IAM credentials
+in this account. For the demo app's live scoring, set `demo_endpoint = true` in `terraform.tfvars` and apply: it
+serves the live bank version on `panic-bank-demo` (paused or not) behind `tf.ps1 output prediction_url`
+(contract: `app/README.md`).
+
+### Troubleshooting a new account
+
+- `ResourceLimitExceeded` in a Train or Evaluate step: a new account's SageMaker quotas can be 0. Service Quotas >
+  Amazon SageMaker > request `ml.m5.large for spot training job usage` (4) and `ml.t3.medium for processing job
+  usage` (4), then rerun `infra\train.ps1`.
+- `ResourceLimitExceeded` creating endpoints: serverless concurrency can be capped at 10 per account.
+  `endpoint_max_concurrency = 2` (in `terraform.tfvars`) fits 3 live endpoints plus the demo endpoint; a shadow
+  version needs the quota raised (`Maximum total concurrency that can be allocated across all serverless endpoints`).
+- `The live version has no real alert thresholds`: set `model_thresholds` for the live version from
+  `infra\train.ps1`'s output (needed for `paused = false` and for `demo_endpoint = true`).
+- Warning `replay_pool_present`: step 3 was skipped. Run it and plan again.
+- `AccessDenied` on the state bucket: you are signed in to another account. `aws sts get-caller-identity --profile panic`.
 
 ## Day to day
 
@@ -102,8 +132,9 @@ what should be running; the S3 state is the record of what is.
 | Promote it | `live_model_version = N`, `shadow_model_version = null`, `retained_model_versions = [old]` |
 | Roll back | `live_model_version = old` (its endpoint config is still there) |
 | Drift drill | `sim_drill = { TEMP_SHIFT = "1.05" }`, apply; `sim_drill = {}` to end it |
+| Demo app scoring | `demo_endpoint = true`, apply (`panic-bank-demo` follows `live_model_version`); `false` to remove it |
 | Change a Lambda or the Glue job | edit the code, apply (the plan shows the new code going up) |
-| Retrain | push a change to `ml/train.py` (GitHub `Train` workflow) or run it by hand (Actions, Train, Run workflow) |
+| Retrain | `infra\train.ps1`, or push a change to `ml/train.py` (GitHub `Train` workflow) |
 
 `tf.ps1` is plain `terraform` in `environments/dev` with your credentials; CloudShell runs `terraform -chdir=...`
 directly.
@@ -125,7 +156,7 @@ This is the serverless MLflow App (no charge), not the MLflow Tracking Server ($
 Every day at 06:30 UTC (while not paused) EventBridge Scheduler starts a SageMaker Processing job on ml.t3.medium
 (about 2 minutes) that compares the last 24 hours of accepted features with the held-out data the models were
 tested on, for every feature, with PSI (drift above 0.25, the same rule as the hourly alarm). Reports:
-`s3://panic-dev-data-278634873542/monitoring/evidently/dt=<day>/<level>-report.html`, plus `summary.json`, plus two
+`s3://panic-dev-data-701145280839/monitoring/evidently/dt=<day>/<level>-report.html`, plus `summary.json`, plus two
 widgets on the PANIC dashboard. Run it locally on simulated data: see the top of `monitoring/evidently_report.py`.
 
 ## CI/CD
@@ -136,8 +167,8 @@ them can't write to `.github/`).
 - **CI** (every push and pull request): lint, the full test suite with AWS faked, `terraform fmt -check` and
   `terraform validate`. Never touches AWS.
 - **Train** (a push to `ml/train.py`, `ml/tracking.py` or `ml/evaluate.py` on main, or by hand): tests, then
-  packages and uploads the training code and runs the pipeline (train, evaluate, gate on lift, register as
-  PendingManualApproval). It signs in to AWS with GitHub's OIDC token for the `panic-github-deploy` role, which
+  packages and uploads the training code and runs the pipeline (train, evaluate, gate on lift and recall, register as
+  PendingManualApproval). `infra/train.ps1` does the same from a laptop. It signs in to AWS with GitHub's OIDC token for the `panic-github-deploy` role, which
   can only upload the two code files and start and watch `panic-training`.
 
 ## Cost of what Terraform adds

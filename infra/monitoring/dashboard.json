@@ -19,14 +19,14 @@
       "properties": {
         "title": "Alarms",
         "alarms": [
-          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-alert-storm",
-          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-hourly-failed",
-          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-hourly-missed",
-          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-hourly-slow",
-          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-actions-failed",
-          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-data-quality",
-          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-live-recall",
-          "arn:aws:cloudwatch:us-east-1:278634873542:alarm:panic-drift"
+          "arn:aws:cloudwatch:us-east-1:701145280839:alarm:panic-alert-storm",
+          "arn:aws:cloudwatch:us-east-1:701145280839:alarm:panic-hourly-failed",
+          "arn:aws:cloudwatch:us-east-1:701145280839:alarm:panic-hourly-missed",
+          "arn:aws:cloudwatch:us-east-1:701145280839:alarm:panic-hourly-slow",
+          "arn:aws:cloudwatch:us-east-1:701145280839:alarm:panic-actions-failed",
+          "arn:aws:cloudwatch:us-east-1:701145280839:alarm:panic-data-quality",
+          "arn:aws:cloudwatch:us-east-1:701145280839:alarm:panic-live-recall",
+          "arn:aws:cloudwatch:us-east-1:701145280839:alarm:panic-drift"
         ]
       }
     },
@@ -45,7 +45,7 @@
             "AWS/States",
             "ExecutionsSucceeded",
             "StateMachineArn",
-            "arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly",
+            "arn:aws:states:us-east-1:701145280839:stateMachine:panic-hourly",
             {
               "label": "Succeeded",
               "color": "#2ca02c"
@@ -560,7 +560,7 @@
             "AWS/States",
             "ExecutionsStarted",
             "StateMachineArn",
-            "arn:aws:states:us-east-1:278634873542:stateMachine:panic-actions",
+            "arn:aws:states:us-east-1:701145280839:stateMachine:panic-actions",
             {
               "label": "Started"
             }

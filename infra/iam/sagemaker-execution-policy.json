@@ -8,7 +8,7 @@
         "s3:ListBucket",
         "s3:GetBucketLocation"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839"
     },
     {
       "Sid": "ReadAnyPanicData",
@@ -16,7 +16,7 @@
       "Action": [
         "s3:GetObject"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/*"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839/*"
     },
     {
       "Sid": "WriteOutputsNeverRaw",
@@ -26,10 +26,10 @@
         "s3:AbortMultipartUpload"
       ],
       "Resource": [
-        "arn:aws:s3:::panic-dev-data-278634873542/features/*",
-        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/*",
-        "arn:aws:s3:::panic-dev-data-278634873542/models/*",
-        "arn:aws:s3:::panic-dev-data-278634873542/monitoring/*"
+        "arn:aws:s3:::panic-dev-data-701145280839/features/*",
+        "arn:aws:s3:::panic-dev-data-701145280839/artifacts/*",
+        "arn:aws:s3:::panic-dev-data-701145280839/models/*",
+        "arn:aws:s3:::panic-dev-data-701145280839/monitoring/*"
       ]
     },
     {
@@ -39,7 +39,7 @@
         "s3:PutObject",
         "s3:PutObjectAcl"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/feature-store/*"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839/feature-store/*"
     },
     {
       "Sid": "FeatureStoreBucketAcl",
@@ -47,7 +47,7 @@
       "Action": [
         "s3:GetBucketAcl"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839"
     },
     {
       "Sid": "SageMakerJobLogs",
@@ -58,7 +58,7 @@
         "logs:PutLogEvents",
         "logs:DescribeLogStreams"
       ],
-      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/sagemaker/*"
+      "Resource": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/sagemaker/*"
     },
     {
       "Sid": "SageMakerMetrics",
@@ -104,13 +104,13 @@
         "sagemaker:AddTags",
         "sagemaker:ListTags"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:*"
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:*"
     },
     {
       "Sid": "PassOnlyThisRoleToSageMaker",
       "Effect": "Allow",
       "Action": "iam:PassRole",
-      "Resource": "arn:aws:iam::278634873542:role/panic-sagemaker-execution",
+      "Resource": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
       "Condition": {
         "StringEquals": {
           "iam:PassedToService": "sagemaker.amazonaws.com"
@@ -139,7 +139,7 @@
         "sagemaker-mlflow:GetMetricHistory",
         "sagemaker-mlflow:ListArtifacts"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:mlflow-app/*"
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:mlflow-app/*"
     },
     {
       "Sid": "DriftReportMetrics",

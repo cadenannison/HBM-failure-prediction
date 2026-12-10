@@ -4,9 +4,10 @@
 #   data        Glue data contract + Feature Store                   (Lab 2)
 #   ml          MLflow App, training pipeline, registry, endpoints   (Labs 3, 4, 5)
 #   workflows   Lambdas, hourly + action workflows, schedule
-#   api         IAM-signed operator API
+#   api         IAM-signed operator API (and POST /predict for the demo app)
+#   predict     the demo app's on-demand bank prediction Lambda
 #   monitoring  SNS, alarms, dashboard, Evidently drift, budget      (Labs 1, 6)
-# How to run it, adopt the hand-built resources, pause, promote and roll back: ../../README.md
+# Hosted in RJ's account 701145280839. How to deploy it there, pause, promote and roll back: ../../README.md
 
 locals {
   repo_root = abspath("${path.root}/../../../..")
@@ -24,6 +25,7 @@ locals {
     "panic-stepfunctions"       = { trust = "states-trust.json", policy = "states-policy.json" }
     "panic-hourly-states"       = { trust = "states-trust.json", policy = "hourly-states-policy.json" }
     "panic-scheduler"           = { trust = "scheduler-trust.json", policy = "scheduler-policy.json" }
+    "panic-lambda-predict"      = { trust = "lambda-trust.json", policy = "lambda-predict-policy.json" }
     # new with Terraform
     "panic-mlflow"        = { trust = "sagemaker-trust.json", policy = "mlflow-artifacts-policy.json", description = "PANIC MLflow App: read and write its artifact store", policy_description = "MLflow artifact store under artifacts/mlflow/ only" }
     "panic-github-deploy" = { trust = "github-deploy-trust.json", policy = "github-deploy-policy.json", description = "GitHub Actions on main: upload training code, run the training pipeline", policy_description = "Upload training code and run the PANIC training pipeline" }
@@ -48,6 +50,7 @@ module "data" {
   repo_root = local.repo_root
   bucket    = module.storage.bucket
   levels    = local.levels
+  pool_dir  = "${local.repo_root}/build/pool"
 
   depends_on = [module.iam]
 }
@@ -66,8 +69,11 @@ module "ml" {
   shadow_model_version     = var.shadow_model_version
   retained_model_versions  = var.retained_model_versions
   paused                   = var.paused
+  demo_endpoint            = var.demo_endpoint
   endpoint_memory_mb       = var.endpoint_memory_mb
   endpoint_max_concurrency = var.endpoint_max_concurrency
+  git_commit               = var.git_commit
+  git_commit_time          = var.git_commit_time
 
   depends_on = [module.iam] # roles must have their policies before SageMaker uses them
 }
@@ -83,7 +89,10 @@ module "monitoring" {
   scheduler_role_arn  = module.iam.role_arns["panic-scheduler"]
   budget_limit_usd    = var.budget_limit_usd
   budget_alert_emails = var.budget_alert_emails
+  alert_emails        = var.alert_emails
   evidently           = var.evidently
+
+  depends_on = [module.iam]
 }
 
 module "workflows" {
@@ -102,12 +111,27 @@ module "workflows" {
   dedup_hours          = var.dedup_hours
   sim_drill            = var.sim_drill
   log_retention_days   = var.log_retention_days
+
+  depends_on = [module.iam] # a new role can't be used until its policy is attached
+}
+
+module "predict" {
+  source             = "../../modules/predict"
+  repo_root          = local.repo_root
+  role_arn           = module.iam.role_arns["panic-lambda-predict"]
+  endpoint_name      = module.ml.demo_endpoint_name
+  model_version      = var.live_model_version
+  threshold          = var.model_thresholds[tostring(var.live_model_version)].bank
+  log_retention_days = var.log_retention_days
+
+  depends_on = [module.iam]
 }
 
 module "api" {
-  source              = "../../modules/api"
-  read_function_arn   = module.workflows.function_arns["panic-api"]
-  decide_function_arn = module.workflows.function_arns["panic-decide"]
+  source               = "../../modules/api"
+  read_function_arn    = module.workflows.function_arns["panic-api"]
+  decide_function_arn  = module.workflows.function_arns["panic-decide"]
+  predict_function_arn = module.predict.function_arn
 }
 
 # ---- CI/CD: GitHub Actions signs in with short-lived OIDC tokens (no AWS keys stored in GitHub) ----
@@ -119,7 +143,7 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 check "api_import_ids" {
   assert {
-    condition     = length(var.api_route_ids) == 4 && length(var.api_integration_ids) == 2
+    condition     = !var.adopt_existing_stack || (length(var.api_route_ids) == 4 && length(var.api_integration_ids) == 2)
     error_message = "api-ids.auto.tfvars.json is missing or incomplete. Before the first apply, run import-api-ids.ps1 so Terraform adopts the existing API routes instead of trying to create duplicates."
   }
 }

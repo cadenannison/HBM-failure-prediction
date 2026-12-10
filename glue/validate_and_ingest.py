@@ -32,7 +32,7 @@ PART = re.compile(r"level=(\w+)/dt=(\d{4}-\d{2}-\d{2})/hour=(\d{2})/")
 
 
 def get_args():
-    defaults = {"bucket": "panic-dev-data-278634873542", "region": "us-east-1",
+    defaults = {"bucket": "panic-dev-data-701145280839", "region": "us-east-1",
                 "max_bad_share": "0.2", "local_root": "", "feature_list": ""}
     if "--local-root" in sys.argv:
         args = dict(defaults)

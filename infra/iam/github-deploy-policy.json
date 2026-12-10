@@ -8,8 +8,8 @@
         "s3:PutObject"
       ],
       "Resource": [
-        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/code/sourcedir.tar.gz",
-        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/code/evaluate.py"
+        "arn:aws:s3:::panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
+        "arn:aws:s3:::panic-dev-data-701145280839/artifacts/code/evaluate.py"
       ]
     },
     {
@@ -18,7 +18,7 @@
       "Action": [
         "sagemaker:StartPipelineExecution"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:pipeline/panic-training"
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:pipeline/panic-training"
     },
     {
       "Sid": "WatchTrainingPipeline",
@@ -27,7 +27,7 @@
         "sagemaker:DescribePipelineExecution",
         "sagemaker:ListPipelineExecutionSteps"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:pipeline/panic-training/execution/*"
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:pipeline/panic-training/execution/*"
     },
     {
       "Sid": "ReadRegisteredVersions",
@@ -35,7 +35,7 @@
       "Action": [
         "sagemaker:DescribeModelPackage"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:model-package/panic-*"
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-*"
     }
   ]
 }

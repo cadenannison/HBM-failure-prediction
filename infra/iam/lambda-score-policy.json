@@ -9,7 +9,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/lambda/panic-*"
+      "Resource": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
     },
     {
       "Sid": "ListBucket",
@@ -17,7 +17,7 @@
       "Action": [
         "s3:ListBucket"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839"
     },
     {
       "Sid": "ReadValidatedFeatures",
@@ -25,7 +25,7 @@
       "Action": [
         "s3:GetObject"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/features/*"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839/features/*"
     },
     {
       "Sid": "WriteScoresLiveAndShadow",
@@ -34,8 +34,8 @@
         "s3:PutObject"
       ],
       "Resource": [
-        "arn:aws:s3:::panic-dev-data-278634873542/scores/*",
-        "arn:aws:s3:::panic-dev-data-278634873542/shadow/scores/*"
+        "arn:aws:s3:::panic-dev-data-701145280839/scores/*",
+        "arn:aws:s3:::panic-dev-data-701145280839/shadow/scores/*"
       ]
     },
     {
@@ -45,7 +45,7 @@
         "sagemaker:GetRecord",
         "sagemaker:BatchGetRecord"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:feature-group/panic-*"
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:feature-group/panic-*"
     },
     {
       "Sid": "CallPanicEndpoints",
@@ -53,7 +53,7 @@
       "Action": [
         "sagemaker:InvokeEndpoint"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:endpoint/panic-*"
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-*"
     },
     {
       "Sid": "StartActionWorkflow",
@@ -61,7 +61,7 @@
       "Action": [
         "states:StartExecution"
       ],
-      "Resource": "arn:aws:states:us-east-1:278634873542:stateMachine:panic-actions"
+      "Resource": "arn:aws:states:us-east-1:701145280839:stateMachine:panic-actions"
     },
     {
       "Sid": "DedupAgainstAuditLog",
@@ -69,7 +69,7 @@
       "Action": [
         "dynamodb:Query"
       ],
-      "Resource": "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit"
+      "Resource": "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit"
     },
     {
       "Sid": "ScoringMetrics",

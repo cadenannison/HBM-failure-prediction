@@ -64,7 +64,7 @@ The course's own design recipe (`sources/05-diagrams/html-sources/recipe.html`) 
 
 ## Guide: How far along the build is
 
-Everything below runs live in account 278634873542 (us-east-1), built in ten commits on Dec 1 to 3. `main` (962fc99) passes 97 tests; with the patch, 134.
+Everything below ran live in account 278634873542 (us-east-1), built in ten commits on Dec 1 to 3. Since Dec 10 it is hosted in RJ's account 701145280839, built by Terraform (`infra/terraform`). `main` (962fc99) passes 97 tests; with the patch, 134.
 
 | Part | State | Where |
 |---|---|---|
@@ -224,7 +224,7 @@ Write infra/12-drills.ps1, a PowerShell 5.1 script a person runs by hand, one dr
 3. refused-hour: set BAD_SHARE=0.30, expect panic-hourly-failed on the next run.
 4. missed-hour: disable the panic-hourly schedule for 2 hours, expect panic-hourly-missed. Copy the full
    update-schedule line from infra/teardown.ps1 and infra/rebuild.ps1, every flag.
-The sim-tick environment is replaced as a whole, so BUCKET=panic-dev-data-278634873542 must stay in every update.
+Since Dec 9 the drill settings go through `sim_drill` in `infra/terraform/environments/dev/terraform.tfvars` (Terraform keeps BUCKET=panic-dev-data-701145280839 in the sim-tick environment).
 Each drill prints the alarm state before, polls describe-alarms every 5 minutes up to its limit, saves
 describe-alarm-history output to docs/evidence/drill-<name>-<yyyyMMdd-HHmm>.txt, and always restores the
 environment or schedule in a finally block. `-Restore` puts everything back without running a drill.

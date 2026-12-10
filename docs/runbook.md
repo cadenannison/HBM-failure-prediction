@@ -2,11 +2,13 @@
 
 What to do when an alarm emails `panic-alerts`, and the routine operations (pause, promote, roll back, stop
 actions). Every alarm description starts with its tier and links to its section here. Owner: Caden (MLOps and
-reliability). Targets and budgets: [slo.md](slo.md). How each piece was built: `infra/01-...ps1` to
-`infra/11-...ps1`.
+reliability). Targets and budgets: [slo.md](slo.md). The system is Terraform (`infra/terraform`, README there);
+`infra/01-...ps1` to `infra/11-...ps1` are the history of how it was first built by hand.
 
-Before any command below: AWS CLI v2, region `us-east-1`, a profile signed in to account `278634873542`
-(`aws login --profile panic`), and `AWS_PROFILE=panic` set in your shell. Say in the team chat before you change
+Before any command below: AWS CLI v2, region `us-east-1`, a profile signed in to the host account `701145280839`
+(`aws login --profile panic`), and `AWS_PROFILE=panic` set in your shell. Lasting changes go through
+`infra/terraform/environments/dev/terraform.tfvars` and `tf.ps1 apply`: a change made by hand is undone by the next
+apply. Say in the team chat before you change
 anything live, and say when you are done.
 
 ## Alert tiers and escalation
@@ -34,8 +36,8 @@ server types), or the shadow model's scores reaching the action path.
 
 ### Suppression rules
 
-1. **Planned pause (built).** `infra/teardown.ps1` mutes every `panic-*` alarm's actions while the system is paused
-   and `infra/rebuild.ps1` turns them back on after a clean test run. Without it, `panic-hourly-missed` would email
+1. **Planned pause (built).** `paused = true` (`infra/teardown.ps1`) mutes every `panic-*` alarm's actions while the
+   system is paused and `infra/rebuild.ps1` turns them back on with the same apply that restarts it. Without it, `panic-hourly-missed` would email
    every hour of every pause.
 2. **One cause, one page (designed, not yet deployed).** While `panic-hourly-failed` is in ALARM,
    `panic-hourly-missed` stays quiet: both fire for the same broken run. The mechanism is a CloudWatch composite
@@ -122,7 +124,7 @@ breaching). Secondary: the Step Functions history shows no executions, or only f
 3. Executions exist but all fail: follow [panic-hourly-failed](#panic-hourly-failed).
 
 **Containment options.**
-- A: re-enable the schedule (copy the full line from `infra/rebuild.ps1`); the next run catches up.
+- A: `tf.ps1 apply`: Terraform puts the schedule back to what `terraform.tfvars` says; the next run catches up.
 - B: if the schedule cannot be fixed this session, leave it paused and run in [degraded mode](#graceful-degradation).
 
 **Escalation.** Schedule or scheduler role broken: Tom. SLA 60 minutes.
@@ -211,7 +213,7 @@ Secondary: `quarantine/` objects for the hour, and the dashboard's "Telemetry ro
 **Triage (< 5 minutes).**
 1. Is a drill running? `aws lambda get-function-configuration --function-name panic-sim-tick --query Environment`.
    `BAD_SHARE` set means someone is running the broken-telemetry drill: check the team chat before undoing it.
-2. Otherwise read `s3://panic-dev-data-278634873542/quarantine/` for the hour: the `reason` column says which rule
+2. Otherwise read `s3://panic-dev-data-701145280839/quarantine/` for the hour: the `reason` column says which rule
    rejected the rows. A new reason on many rows usually means a schema change upstream (Tom).
 
 **Containment options.**
@@ -298,28 +300,30 @@ regression and, when every rule passes, the exact `update-model-package` command
 1. Approve the new version for each level ([above](#approve-a-model-version)). `promote.py plan` refuses a version
    that is not Approved.
 2. `python reliability/promote.py check --days 3` must pass for every level (gate in [slo.md](slo.md)).
-3. `python reliability/promote.py plan --version 4` writes `build/rollout-v4.json` plus two env files and prints
-   the promote and rollback commands. Read the before and after scorer settings in the record.
-4. Tell the team, run the promote commands from the repo root, then watch the next hourly run: all four steps
-   green, alerts per hour within 2x of the shadow's, no endpoint errors. `panic-alert-storm` is the rollback trigger.
-5. Leave the shadow endpoints in place. Once `SHADOW_VERSION` is gone from the scorer nothing calls them, a
-   serverless endpoint costs nothing idle, and `teardown.ps1` and `rebuild.ps1` expect them (a test checks).
+3. `python reliability/promote.py plan --version 4` writes `build/rollout-v4.json` and prints the
+   `terraform.tfvars` change to promote and to roll back. Read the before and after scorer settings in the record.
+4. Tell the team, make the change in `infra/terraform/environments/dev/terraform.tfvars`, run `tf.ps1 plan` (it
+   shows the endpoints and scorer settings that change) and `tf.ps1 apply`, then watch the next hourly run: all four
+   steps green, alerts per hour within 2x of the shadow's, no endpoint errors. `panic-alert-storm` is the rollback
+   trigger. Commit `terraform.tfvars`.
+5. The shadow endpoints go away with `shadow_model_version = null`; the old live version stays deployable through
+   `retained_model_versions`.
 6. Commit `build/rollout-v4.json` as `docs/rollouts/rollout-v4.json`: it is PRR evidence.
 
 ### Roll back a model
 
-Run the `rollback_commands` from the rollout record (`build/rollout-v<version>.json`). They restore the endpoint
-configs and the full scorer environment exactly as they were before the promotion, shadow settings included.
-Endpoint configs are never deleted by teardown, so the previous version is always restorable. Target: under 10
-minutes, most of it `wait endpoint-in-service`. Trigger: `panic-alert-storm`, or `panic-live-recall` within a day
+Set `live_model_version` back to the previous version in `terraform.tfvars` (the rollout record's
+`terraform.rollback` lines), `tf.ps1 apply`, and commit. Its endpoint configs still exist while it is in
+`retained_model_versions`, and its thresholds are still in `model_thresholds`, so the apply only repoints the
+endpoints and resets the scorer settings. Target: under 10 minutes, most of it waiting for the endpoints. Trigger: `panic-alert-storm`, or `panic-live-recall` within a day
 of a promotion.
 
 ### Stop all actions fast
 
 There is no actions-off switch in the scorer yet (requested from Joe: `ACTIONS_ENABLED`). Until it exists:
 
-- Fastest, under a minute, stops everything: `aws scheduler update-schedule` with `--state DISABLED` (copy the
-  full line from `infra/teardown.ps1`, step 1; it needs every flag, not just the state).
+- Fastest, stops everything: `powershell -ExecutionPolicy Bypass -File infra\teardown.ps1` (`paused = true`;
+  review the plan and type yes, a few minutes). It turns off the schedule and removes the endpoints.
 - Waiting bank approvals: reject them in the dashboard, or let them expire after 24 hours.
 
 ### Run the failure drills

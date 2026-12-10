@@ -9,7 +9,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/lambda/panic-*"
+      "Resource": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
     },
     {
       "Sid": "ReadAuditTable",
@@ -20,8 +20,8 @@
         "dynamodb:GetItem"
       ],
       "Resource": [
-        "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit",
-        "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit/index/*"
+        "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit",
+        "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit/index/*"
       ]
     },
     {
@@ -30,7 +30,7 @@
       "Action": [
         "s3:ListBucket"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542",
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839",
       "Condition": {
         "StringLike": {
           "s3:prefix": [
@@ -45,7 +45,7 @@
       "Action": [
         "s3:GetObject"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/scores/*"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839/scores/*"
     }
   ]
 }

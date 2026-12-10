@@ -3,9 +3,11 @@
   Since Dec 9 this is Terraform: it sets `paused = true` in infra/terraform/environments/dev/terraform.tfvars and
   runs `terraform apply`. You see the plan and type yes.
 
-  Turns off   the hourly schedule, the daily drift report, the six SageMaker endpoints (live and shadow), alarm emails.
-  Keeps       everything that holds data or history (S3, Model Registry, endpoint configs, audit log, Feature Store,
-              MLflow App, the operator API and its URL, SNS subscriptions, alarms, dashboard). Terraform refuses to
+  Turns off   the hourly schedule, the daily drift report, alarm emails, and removes the SageMaker endpoints
+              (live and shadow) with their models and endpoint configs (rebuilt from the Model Registry).
+              The demo app's panic-bank-demo endpoint follows demo_endpoint in terraform.tfvars, not this switch.
+  Keeps       everything that holds data or history (S3, Model Registry, audit log, Feature Store, MLflow App,
+              the operator API and its URL, SNS subscriptions, alarms, dashboard). Terraform refuses to
               destroy the data stores (prevent_destroy). Cost while paused: about zero.
 
   Run:   powershell -ExecutionPolicy Bypass -File infra\teardown.ps1

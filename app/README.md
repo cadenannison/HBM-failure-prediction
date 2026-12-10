@@ -22,4 +22,37 @@ This build starts with mock scoring. The Flask `/api/score` route returns script
 
 For a Vercel preview, set the repository project's Root Directory to `app` and use the Flask framework preset. The Python entry point is `app.py`, and browser assets are under `public/`.
 
-The AWS integration still needs an on-demand scoring route that accepts actual model features and returns an observed score with its threshold and model version. Replay truth should stay local to the simulator, and the browser should advance after the score returns. The existing AWS API serves saved scores and supports decisions on alerts the AWS workflow has created. Send demo bank approvals to it once scoring can create a corresponding pending AWS action. AWS credentials and request signing belong on the server, with operator authentication in front of action routes.
+The on-demand scoring route is `POST /predict` on the PANIC operator API, built by the main Terraform stack (`infra/terraform`, module `predict`) in the host account `701145280839`. It scores one bank snapshot through the `panic-bank-demo` serverless endpoint, which serves the live bank version even while the hourly fleet is paused, and creates no workflow executions or audit records. Turn it on with `demo_endpoint = true` in `infra/terraform/environments/dev/terraform.tfvars` once the live version has real thresholds, then `tf.ps1 apply`. Get the URL with `tf.ps1 output prediction_url`.
+
+Replay truth should stay local to the simulator, and the browser should advance after the score returns. The existing AWS API serves saved scores and supports decisions on alerts the AWS workflow has created. Send demo bank approvals to it once scoring can create a corresponding pending AWS action. AWS credentials and request signing belong on the server, with operator authentication in front of action routes.
+
+### POST /predict request contract
+
+Send an IAM SigV4-signed JSON `POST` to the `prediction_url` output. Use the `execute-api` signing service and `us-east-1` region. The caller needs `execute-api:Invoke` on the `prediction_route_arn` output. The simulator's Flask backend still needs to make and sign this request.
+
+```json
+{
+  "level": "bank",
+  "features": {
+    "peak_power": 1.036,
+    "aver_power": 1.035,
+    "temp": 0.993,
+    "ce_row": 1,
+    "ce_col": 1,
+    "ce_cell": 3,
+    "uer_row": 0,
+    "uer_col": 0,
+    "uer_cell": 0,
+    "ueo_row": 0,
+    "ueo_col": 0,
+    "ueo_cell": 0,
+    "all_row": 1,
+    "all_col": 1,
+    "all_cell": 3,
+    "sid_0": 1,
+    "sid_1": 0
+  }
+}
+```
+
+The response includes `level`, `score`, `threshold`, `alert`, and `model_version`; the threshold and version are the live ones from `terraform.tfvars`. Feature values are finite JSON numbers. Replay labels stay in the simulator. If a cold endpoint exceeds the request budget, the app can retry the same snapshot after a `503`. The route also returns `503` while `demo_endpoint = false`.

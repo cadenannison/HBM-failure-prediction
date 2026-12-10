@@ -2,7 +2,7 @@
   "AlarmName": "panic-data-quality",
   "ActionsEnabled": true,
   "AlarmActions": [
-    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+    "arn:aws:sns:us-east-1:701145280839:panic-alerts"
   ],
   "Tags": [
     {
@@ -14,7 +14,7 @@
       "Value": "cs401r"
     }
   ],
-  "AlarmDescription": "P3. Over 5% of incoming telemetry rows broke the data contract in the last hour (normal is about 1%). Look in s3://panic-dev-data-278634873542/quarantine/ for the reasons. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-data-quality",
+  "AlarmDescription": "P3. Over 5% of incoming telemetry rows broke the data contract in the last hour (normal is about 1%). Look in s3://panic-dev-data-701145280839/quarantine/ for the reasons. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-data-quality",
   "Metrics": [
     {
       "Id": "share",

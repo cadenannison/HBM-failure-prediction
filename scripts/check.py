@@ -18,9 +18,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LINT_PATHS = ["app", "glue", "lambdas", "ml", "sim", "reliability", "tests", "scripts"]
+LINT_PATHS = ["app", "glue", "lambdas", "ml", "monitoring", "sim", "reliability", "tests", "scripts"]
 RUFF_RULES = "E9,F63,F7,F82,F401,F811,F841"
-BANDIT_PATHS = ["app", "glue", "lambdas", "ml", "sim", "reliability"]
+BANDIT_PATHS = ["app", "glue", "lambdas", "ml", "monitoring", "sim", "reliability"]
 
 
 def run(name: str, cmd: list[str], env: dict | None = None) -> bool:

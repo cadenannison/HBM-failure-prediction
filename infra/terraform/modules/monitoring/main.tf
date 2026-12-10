@@ -41,6 +41,10 @@ variable "budget_alert_emails" {
   type = list(string)
 }
 
+variable "alert_emails" {
+  type = list(string)
+}
+
 variable "evidently" {
   type = object({
     schedule      = string
@@ -65,6 +69,15 @@ resource "aws_sns_topic" "alerts" {
   }
 }
 
+# Who the alarms and action requests email. AWS emails each address a link to confirm first; until it is clicked
+# the subscription is "pending confirmation" and gets nothing.
+resource "aws_sns_topic_subscription" "alerts" {
+  for_each  = toset(var.alert_emails)
+  topic_arn = aws_sns_topic.alerts.arn
+  protocol  = "email"
+  endpoint  = each.value
+}
+
 resource "aws_cloudwatch_metric_alarm" "this" {
   for_each            = local.alarms
   alarm_name          = each.value.AlarmName
@@ -81,6 +94,8 @@ resource "aws_cloudwatch_metric_alarm" "this" {
   statistic           = try(each.value.Statistic, null)
   period              = try(each.value.Period, null)
   dimensions          = length(try(each.value.Dimensions, [])) > 0 ? { for d in each.value.Dimensions : d.Name => d.Value } : null
+  unit                = try(each.value.Unit, null)
+  depends_on          = [aws_sns_topic.alerts] # the alarm files name the topic by ARN
 
   dynamic "metric_query" {
     for_each = try(each.value.Metrics, [])

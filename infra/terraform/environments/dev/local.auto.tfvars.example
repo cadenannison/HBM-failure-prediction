@@ -1,3 +1,4 @@
 # Copy to local.auto.tfvars (git ignores it) and fill in. Personal settings that do not belong in the repo.
 budget_alert_emails = ["you@example.com"]
+alert_emails        = ["you@example.com"] # alarms and action requests from panic-alerts
 budget_limit_usd    = 25

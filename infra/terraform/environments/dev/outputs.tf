@@ -7,6 +7,16 @@ output "api_url" {
   value       = module.api.url
 }
 
+output "prediction_url" {
+  description = "The demo app's IAM-signed POST /predict (request contract: app/README.md)."
+  value       = "${module.api.url}/predict"
+}
+
+output "prediction_route_arn" {
+  description = "Scope the demo app's execute-api:Invoke to this route."
+  value       = module.api.predict_route_arn
+}
+
 output "mlflow_app_arn" {
   description = "MLFLOW_TRACKING_URI for laptop runs (pip install -r requirements-mlflow.txt)."
   value       = module.ml.mlflow_app_arn

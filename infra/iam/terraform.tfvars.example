@@ -1,8 +1,8 @@
 # EXAMPLE ONLY. Copy to terraform.tfvars, replace every example value, and review
 # a saved plan before apply. Teammate users are created in the hosting account.
-host_account_id  = "278634873542"
+host_account_id  = "701145280839"
 region           = "us-east-1"
-data_bucket_name = "panic-data-278634873542"
+data_bucket_name = "panic-dev-data-701145280839" # the bucket infra/terraform creates
 
 teammate_user_names = {
   lead_ml = "panic-rj"
@@ -12,7 +12,9 @@ teammate_user_names = {
 
 # All teammate users above also receive AdministratorAccess. Include existing
 # team users here without taking ownership of their credentials or user resource.
-existing_admin_user_names = ["tesplin"]
+# Not applied in the host account 701145280839: its users were made by hand (infra/iam/README.md, top), and this
+# stack's lowercase users would collide with them. Example names only; tesplin was Tom's user in the old account.
+existing_admin_user_names = ["rj-admin", "panic-tom"]
 
 # Add only after platform Terraform creates APIs, service roles, and attaches
 # their approved permission boundaries. The stack verifies actual role state.
@@ -41,20 +43,20 @@ additional_image_repository_arns = []
 # execution_roles = {
 #   training = {
 #     owner   = "mlops"
-#     arn     = "arn:aws:iam::278634873542:role/panic-execution/training"
+#     arn     = "arn:aws:iam::701145280839:role/panic-execution/training"
 #     service = "sagemaker.amazonaws.com"
-#     permissions_boundary_arn = "arn:aws:iam::278634873542:policy/panic-boundaries/mlops"
+#     permissions_boundary_arn = "arn:aws:iam::701145280839:policy/panic-boundaries/mlops"
 #   }
 #   scoring = {
 #     owner   = "app"
-#     arn     = "arn:aws:iam::278634873542:role/panic-execution/scoring"
+#     arn     = "arn:aws:iam::701145280839:role/panic-execution/scoring"
 #     service = "lambda.amazonaws.com"
-#     permissions_boundary_arn = "arn:aws:iam::278634873542:policy/panic-boundaries/app"
+#     permissions_boundary_arn = "arn:aws:iam::701145280839:policy/panic-boundaries/app"
 #   }
 #   rj_training = {
 #     owner = "lead_ml"
-#     arn = "arn:aws:iam::278634873542:role/panic-execution/rj-training"
+#     arn = "arn:aws:iam::701145280839:role/panic-execution/rj-training"
 #     service = "sagemaker.amazonaws.com"
-#     permissions_boundary_arn = "arn:aws:iam::278634873542:policy/panic-boundaries/lead-ml"
+#     permissions_boundary_arn = "arn:aws:iam::701145280839:policy/panic-boundaries/lead-ml"
 #   }
 # }

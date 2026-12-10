@@ -20,7 +20,7 @@ import argparse
 import json
 import sys
 
-ACCOUNT = "278634873542"
+ACCOUNT = "701145280839"
 REGION = "us-east-1"
 MIN_LIFT = 10.0
 MIN_RECALL = 0.30       # recall floor, same default as the pipeline parameter MinRecall

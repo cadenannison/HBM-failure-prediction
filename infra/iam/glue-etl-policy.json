@@ -8,7 +8,7 @@
         "s3:ListBucket",
         "s3:GetBucketLocation"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839"
     },
     {
       "Sid": "ReadLandingAndJobCode",
@@ -17,8 +17,8 @@
         "s3:GetObject"
       ],
       "Resource": [
-        "arn:aws:s3:::panic-dev-data-278634873542/landing/*",
-        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/code/*"
+        "arn:aws:s3:::panic-dev-data-701145280839/landing/*",
+        "arn:aws:s3:::panic-dev-data-701145280839/artifacts/code/*"
       ]
     },
     {
@@ -29,9 +29,9 @@
         "s3:AbortMultipartUpload"
       ],
       "Resource": [
-        "arn:aws:s3:::panic-dev-data-278634873542/features/*",
-        "arn:aws:s3:::panic-dev-data-278634873542/quarantine/*",
-        "arn:aws:s3:::panic-dev-data-278634873542/artifacts/glue-temp/*"
+        "arn:aws:s3:::panic-dev-data-701145280839/features/*",
+        "arn:aws:s3:::panic-dev-data-701145280839/quarantine/*",
+        "arn:aws:s3:::panic-dev-data-701145280839/artifacts/glue-temp/*"
       ]
     },
     {
@@ -40,7 +40,7 @@
       "Action": [
         "sagemaker:PutRecord"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:278634873542:feature-group/panic-*"
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:feature-group/panic-*"
     },
     {
       "Sid": "DataQualityMetrics",
@@ -63,7 +63,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws-glue/*"
+      "Resource": "arn:aws:logs:us-east-1:701145280839:log-group:/aws-glue/*"
     }
   ]
 }

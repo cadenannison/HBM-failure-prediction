@@ -9,9 +9,9 @@ The scoped project bundles and optional roles described below remain configured,
 Apply a fresh plan from `infra/iam` with `terraform plan "-out=admin-access.tfplan"` and `terraform apply admin-access.tfplan`. Check `terraform output administrator_users` after apply. The group includes all configured `teammate_user_names` plus `existing_admin_user_names` (default: `tesplin`); additional existing users are not created by this stack. The group membership is managed exclusively here. Do not apply an older saved plan to deploy this change.
 
 
-Decision (updated December 1, 2026): each teammate signs in to their own IAM username in account `278634873542` using password and MFA and receives their assigned project permissions directly. The same managed project policies remain attached to the corresponding optional role, so scopes stay synchronized. Role switching is no longer required for console or local CLI work. Teammates never use the account root identity; platform provisions access and the hosting account receives charges.
+Decision (updated December 1, 2026): each teammate signs in to their own IAM username in account `701145280839` using password and MFA and receives their assigned project permissions directly. The same managed project policies remain attached to the corresponding optional role, so scopes stay synchronized. Role switching is no longer required for console or local CLI work. Teammates never use the account root identity; platform provisions access and the hosting account receives charges.
 
-The IAM stack is deployed in account `278634873542`, Region `us-east-1`. The platform administrator identity is `arn:aws:iam::278634873542:user/tesplin`. Workload identifiers, Studio/API assignments, and execution-role delegation must still be populated when the platform creates those resources.
+The IAM stack is deployed in account `701145280839`, Region `us-east-1`. The platform administrator identity is `arn:aws:iam::701145280839:user/tesplin`. Workload identifiers, Studio/API assignments, and execution-role delegation must still be populated when the platform creates those resources.
 
 The [Terraform IAM stack](../../../infra/iam/README.md) manages the three users, credential self-service and CLI sign-in permissions, shared project policies attached directly to usernames and optional roles, MFA-protected role trust, and execution-role boundaries. Passwords, access keys, and MFA seeds are not generated or stored in Terraform.
 
@@ -63,13 +63,13 @@ No external account IDs, IAM user ARNs, passwords, or MFA codes are needed from 
 5. Sign out and sign back in with MFA. The assigned project scope is now active directly on the username. No Switch Role step is required. Without MFA, only self-scoped credential onboarding remains available.
 6. Test their assigned-role access, a representative project task, and denial of another teammate's role or credential management. Lost MFA is recovered by the administrator after identifying the teammate. Deactivation of enrolled MFA and access-key management require an MFA-authenticated user session.
 
-Account sign-in URL: <https://278634873542.signin.aws.amazon.com/console/>
+Account sign-in URL: <https://701145280839.signin.aws.amazon.com/console/>
 
 Optional legacy Switch Role links (not required for normal use):
 
-- RJ: <https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-lead-ml&displayName=PANIC-ML>
-- Caden: <https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-mlops&displayName=PANIC-MLOps>
-- Joe: <https://signin.aws.amazon.com/switchrole?account=278634873542&roleName=panic-app&displayName=PANIC-App>
+- RJ: <https://signin.aws.amazon.com/switchrole?account=701145280839&roleName=panic-lead-ml&displayName=PANIC-ML>
+- Caden: <https://signin.aws.amazon.com/switchrole?account=701145280839&roleName=panic-mlops&displayName=PANIC-MLOps>
+- Joe: <https://signin.aws.amazon.com/switchrole?account=701145280839&roleName=panic-app&displayName=PANIC-App>
 
 Self-service password/MFA enrollment remains available before MFA. A user inline deny blocks project requests when MFA is false or absent, including requests signed with raw long-lived keys. CLI OAuth authorization requires MFA, while the following token exchange/refresh is allowed for the AWS public-client ARNs. Optional role assumption still requires MFA. No account-wide password policy is changed.
 
@@ -83,9 +83,9 @@ aws sts get-caller-identity --profile panic
 $env:AWS_PROFILE = 'panic'
 ```
 
-Sign in as the assigned IAM username with password and MFA. Expect the hosting account and `arn:aws:iam::278634873542:user/panic-team/<username>` in the identity response. No role switch or access key is required. To use another browser or device, add `--remote` to the login command and follow its instructions. Existing static credentials in the same profile can override login credentials; use a clean login profile when migrating.
+Sign in as the assigned IAM username with password and MFA. Expect the hosting account and `arn:aws:iam::701145280839:user/panic-team/<username>` in the identity response. No role switch or access key is required. To use another browser or device, add `--remote` to the login command and follow its instructions. Existing static credentials in the same profile can override login credentials; use a clean login profile when migrating.
 
-Component Terraform uses `AWS_PROFILE=panic` and `allowed_account_ids = ["278634873542"]`; configure backend restrictions separately. CI uses separate deployment roles, not a teammate's credentials. Optional MFA-protected role profiles remain supported for compatibility.
+Component Terraform uses `AWS_PROFILE=panic` and `allowed_account_ids = ["701145280839"]`; configure backend restrictions separately. CI uses separate deployment roles, not a teammate's credentials. Optional MFA-protected role profiles remain supported for compatibility.
 
 ## Permission changes and offboarding
 

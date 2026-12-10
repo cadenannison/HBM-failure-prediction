@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 
 import boto3
 
-BUCKET = os.environ.get("BUCKET", "panic-dev-data-278634873542")
+BUCKET = os.environ.get("BUCKET", "panic-dev-data-701145280839")
 TABLE = os.environ.get("TABLE", "panic-audit")
 LEVELS = ["row", "col", "bank"]
 PART = re.compile(r"level=(\w+)/dt=(\d{4}-\d{2}-\d{2})/hour=(\d{2})/scores\.csv$")

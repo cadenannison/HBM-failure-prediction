@@ -28,7 +28,7 @@ from datetime import datetime, timedelta
 import boto3
 from botocore.exceptions import ClientError
 
-BUCKET = os.environ.get("BUCKET", "panic-dev-data-278634873542")
+BUCKET = os.environ.get("BUCKET", "panic-dev-data-701145280839")
 STATE_MACHINE_ARN = os.environ.get("STATE_MACHINE_ARN", "")
 MODEL_VERSION = os.environ.get("MODEL_VERSION", "3")
 THRESHOLDS = {

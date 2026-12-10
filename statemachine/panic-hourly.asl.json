@@ -7,7 +7,7 @@
       "Comment": "Write telemetry (and hidden truth) for every ended hour not yet landed",
       "Resource": "arn:aws:states:::lambda:invoke",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-1:278634873542:function:panic-sim-tick",
+        "FunctionName": "arn:aws:lambda:us-east-1:701145280839:function:panic-sim-tick",
         "Payload.$": "$"
       },
       "ResultSelector": {
@@ -64,7 +64,7 @@
       "Comment": "Score every validated hour not yet scored; alerts start panic-actions",
       "Resource": "arn:aws:states:::lambda:invoke",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-1:278634873542:function:panic-score-hour",
+        "FunctionName": "arn:aws:lambda:us-east-1:701145280839:function:panic-score-hour",
         "Payload": {}
       },
       "ResultSelector": {
@@ -94,7 +94,7 @@
       "Comment": "Feature drift (PSI) for new hours; live precision and recall for hours whose truth is now known",
       "Resource": "arn:aws:states:::lambda:invoke",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-1:278634873542:function:panic-monitor",
+        "FunctionName": "arn:aws:lambda:us-east-1:701145280839:function:panic-monitor",
         "Payload": {}
       },
       "ResultSelector": {

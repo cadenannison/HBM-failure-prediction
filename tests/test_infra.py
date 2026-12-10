@@ -64,7 +64,7 @@ def test_workflow_transitions_exist_and_every_state_is_reachable(name):
 def test_workflow_role_may_invoke_every_lambda_it_calls(name, policy):
     names = {s["Parameters"]["FunctionName"] for s in asl(name)["States"].values()
              if s.get("Type") == "Task" and "lambda:invoke" in s["Resource"]}
-    called = {n if n.startswith("arn:") else f"arn:aws:lambda:us-east-1:278634873542:function:{n}" for n in names}
+    called = {n if n.startswith("arn:") else f"arn:aws:lambda:us-east-1:701145280839:function:{n}" for n in names}
     allowed = {r for st in statements(ROOT / "infra" / "iam" / f"{policy}.json")
                if "lambda:InvokeFunction" in as_list(st["Action"]) for r in as_list(st["Resource"])}
     assert called and called <= allowed
@@ -83,4 +83,4 @@ def test_every_alarm_emails_the_team_and_is_on_the_dashboard():
     shown = {a.rsplit(":", 1)[1] for w in dashboard["widgets"] if w["type"] == "alarm" for a in w["properties"]["alarms"]}
     assert alarms and shown == set(alarms)
     for name, a in alarms.items():
-        assert a["AlarmName"] == name and a["AlarmActions"] == ["arn:aws:sns:us-east-1:278634873542:panic-alerts"]
+        assert a["AlarmName"] == name and a["AlarmActions"] == ["arn:aws:sns:us-east-1:701145280839:panic-alerts"]

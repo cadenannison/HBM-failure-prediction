@@ -10,6 +10,11 @@ Writes build/pipeline.json for:  aws sagemaker create-pipeline --pipeline-defini
 
     python ml/make_pipeline.py                 # all four levels train at once
     python ml/make_pipeline.py --one-at-a-time # trainings take turns (low quota)
+    python ml/make_pipeline.py --terraform     # ml/pipeline.json, the copy Terraform deploys (keep it committed)
+
+infra/terraform owns the deployed pipeline: aws_sagemaker_pipeline reads ml/pipeline.json and fills in the MLflow
+App ARN, the git commit and its time (infra/terraform/tf.ps1 reads them from the checkout). A CI test fails if
+ml/pipeline.json is out of date with this file.
 """
 import argparse
 import json
@@ -17,7 +22,7 @@ import os
 import subprocess
 from datetime import datetime, timezone
 
-ACCOUNT = "278634873542"
+ACCOUNT = "701145280839"
 REGION = "us-east-1"
 BUCKET = f"panic-dev-data-{ACCOUNT}"
 ROLE = f"arn:aws:iam::{ACCOUNT}:role/panic-sagemaker-execution"
@@ -25,6 +30,14 @@ IMAGE = "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1"
 LEVELS = ["row", "col", "bank", "server"]
 CODE = f"s3://{BUCKET}/artifacts/code"
 TRAIN_DATA = f"s3://{BUCKET}/processed/calchas/"
+# Terraform swaps these for the MLflow App ARN, the commit and its UTC time (infra/terraform, module ml).
+# Left as is, MLflow tracking stays off (ml/tracking.py) and approve.py refuses the unknown lineage.
+MLFLOW_PLACEHOLDER = "__MLFLOW_TRACKING_URI__"
+COMMIT_PLACEHOLDER = "__GIT_COMMIT__"
+BUILT_PLACEHOLDER = "__DEFINITION_BUILT_UTC__"
+# The definition Terraform deploys: regenerate with `python ml/make_pipeline.py --terraform` after editing this file
+TERRAFORM_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pipeline.json")
+TERRAFORM_PROCESSING_INSTANCE = "ml.t3.medium"  # burstable: in the default processing quota of a fresh account
 
 
 def git_commit():
@@ -43,7 +56,7 @@ def run_path(*parts):
                                                {"Get": "Execution.PipelineExecutionId"}, *parts]}}
 
 
-def steps_for(level, after, processing_instance, lineage):
+def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLACEHOLDER):
     L = level.capitalize()
     model_uri = {"Get": f"Steps.Train{L}.ModelArtifacts.S3ModelArtifacts"}
     train = {
@@ -61,6 +74,8 @@ def steps_for(level, after, processing_instance, lineage):
             "ResourceConfig": {"InstanceType": "ml.m5.large", "InstanceCount": 1, "VolumeSizeInGB": 5},
             "StoppingCondition": {"MaxRuntimeInSeconds": 1800, "MaxWaitTimeInSeconds": 3600},
             "EnableManagedSpotTraining": True,
+            # ml/tracking.py logs the run to MLflow; Terraform fills in the MLflow App ARN (placeholder = off)
+            "Environment": {"MLFLOW_TRACKING_URI": mlflow_uri, "MLFLOW_EXPERIMENT_NAME": "panic-training"},
         },
     }
     if after:
@@ -132,12 +147,23 @@ def main():
     p.add_argument("--processing-instance", default="ml.m5.large")
     p.add_argument("--out", default=os.path.join("build", "pipeline.json"))
     p.add_argument("--commit", default=None, help="git commit to record (default: this checkout's HEAD)")
+    p.add_argument("--mlflow-uri", default=MLFLOW_PLACEHOLDER,
+                   help="MLflow App ARN for training runs (default: a placeholder Terraform fills in)")
+    p.add_argument("--terraform", action="store_true",
+                   help=f"write the definition Terraform deploys: {TERRAFORM_OUT}, evaluation on "
+                        f"{TERRAFORM_PROCESSING_INSTANCE}, placeholders for MLflow and lineage")
     a = p.parse_args()
-    lineage = {"git_commit": a.commit or git_commit(), "training_data": TRAIN_DATA,
-               "definition_built_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if a.terraform:
+        # Placeholders keep the committed file identical on every machine; Terraform fills them at apply time
+        a.out, a.processing_instance, a.mlflow_uri = TERRAFORM_OUT, TERRAFORM_PROCESSING_INSTANCE, MLFLOW_PLACEHOLDER
+        lineage = {"git_commit": COMMIT_PLACEHOLDER, "training_data": TRAIN_DATA,
+                   "definition_built_utc": BUILT_PLACEHOLDER}
+    else:
+        lineage = {"git_commit": a.commit or git_commit(), "training_data": TRAIN_DATA,
+                   "definition_built_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     steps, after = [], None
     for level in LEVELS:
-        steps += steps_for(level, after, a.processing_instance, lineage)
+        steps += steps_for(level, after, a.processing_instance, lineage, a.mlflow_uri)
         if a.one_at_a_time:
             after = f"Train{level.capitalize()}"
     definition = {"Version": "2020-12-01", "Metadata": {},

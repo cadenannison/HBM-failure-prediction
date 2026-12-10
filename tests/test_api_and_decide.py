@@ -51,7 +51,7 @@ class FakeStepFunctions:
 def test_approver_is_the_signed_caller_not_what_the_request_claims(table):
     decide = load("lambdas/decide/app.py", "decide_app")
     decide.stepfunctions = FakeStepFunctions()
-    event = {"requestContext": {"authorizer": {"iam": {"userArn": "arn:aws:iam::278634873542:user/panic-rj"}}},
+    event = {"requestContext": {"authorizer": {"iam": {"userArn": "arn:aws:iam::701145280839:user/panic-rj"}}},
              "body": json.dumps({"entity_id": "bank-1", "event_time": "2026-12-02T03:00:00Z",
                                  "decision": "approve", "approver": "someone-else"})}
     res = decide.handler(event, None)

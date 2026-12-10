@@ -9,7 +9,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/lambda/panic-*"
+      "Resource": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
     },
     {
       "Sid": "SeeWhichHoursLanded",
@@ -17,7 +17,7 @@
       "Action": [
         "s3:ListBucket"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542",
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839",
       "Condition": {
         "StringLike": {
           "s3:prefix": [
@@ -32,7 +32,7 @@
       "Action": [
         "s3:GetObject"
       ],
-      "Resource": "arn:aws:s3:::panic-dev-data-278634873542/simulation/pool/*"
+      "Resource": "arn:aws:s3:::panic-dev-data-701145280839/simulation/pool/*"
     },
     {
       "Sid": "WriteTelemetryAndTruth",
@@ -41,8 +41,8 @@
         "s3:PutObject"
       ],
       "Resource": [
-        "arn:aws:s3:::panic-dev-data-278634873542/landing/telemetry/*",
-        "arn:aws:s3:::panic-dev-data-278634873542/simulation/truth/*"
+        "arn:aws:s3:::panic-dev-data-701145280839/landing/telemetry/*",
+        "arn:aws:s3:::panic-dev-data-701145280839/simulation/truth/*"
       ]
     }
   ]

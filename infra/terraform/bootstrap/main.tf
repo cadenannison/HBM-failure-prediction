@@ -17,14 +17,14 @@ terraform {
 
 provider "aws" {
   region              = "us-east-1"
-  allowed_account_ids = ["278634873542"]
+  allowed_account_ids = ["701145280839"]
   default_tags {
     tags = { project = "panic", course = "cs401r", managed_by = "terraform" }
   }
 }
 
 resource "aws_s3_bucket" "state" {
-  bucket = "panic-tfstate-278634873542"
+  bucket = "panic-tfstate-701145280839"
 
   lifecycle {
     prevent_destroy = true

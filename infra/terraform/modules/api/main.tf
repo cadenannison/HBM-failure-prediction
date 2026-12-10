@@ -1,6 +1,7 @@
 # PANIC operator API: an HTTP API where every route needs an IAM-signed request (SigV4). Unsigned callers get 403,
 # and panic-decide records the signed caller as the approver, so a decision can't be made under someone else's name.
 #   GET /summary, /alerts, /scores -> panic-api (read-only)      POST /decisions -> panic-decide
+#   POST /predict -> panic-predict (one bank snapshot through the demo endpoint, for the demo app; module predict)
 
 variable "read_function_arn" {
   type = string
@@ -10,13 +11,18 @@ variable "decide_function_arn" {
   type = string
 }
 
+variable "predict_function_arn" {
+  type = string
+}
+
 locals {
-  functions = { read = var.read_function_arn, decide = var.decide_function_arn }
+  functions = { read = var.read_function_arn, decide = var.decide_function_arn, predict = var.predict_function_arn }
   routes = {
     "GET /summary"    = "read"
     "GET /alerts"     = "read"
     "GET /scores"     = "read"
     "POST /decisions" = "decide"
+    "POST /predict"   = "predict"
   }
   function_names = { for k, arn in local.functions : k => element(split(":", arn), length(split(":", arn)) - 1) }
 }
@@ -50,7 +56,7 @@ resource "aws_apigatewayv2_stage" "default" {
   auto_deploy = true
 }
 
-# Only this API may invoke the two Lambdas
+# Only this API may invoke its Lambdas
 resource "aws_lambda_permission" "invoke" {
   for_each      = local.function_names
   function_name = each.value
@@ -66,4 +72,9 @@ output "api_id" {
 
 output "url" {
   value = aws_apigatewayv2_api.this.api_endpoint
+}
+
+output "predict_route_arn" {
+  description = "Scope the demo app's execute-api:Invoke to this route."
+  value       = "${aws_apigatewayv2_api.this.execution_arn}/$default/POST/predict"
 }

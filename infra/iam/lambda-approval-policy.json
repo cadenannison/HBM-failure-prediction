@@ -9,7 +9,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "arn:aws:logs:us-east-1:278634873542:log-group:/aws/lambda/panic-*"
+      "Resource": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
     },
     {
       "Sid": "AuditTable",
@@ -20,8 +20,8 @@
         "dynamodb:Query"
       ],
       "Resource": [
-        "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit",
-        "arn:aws:dynamodb:us-east-1:278634873542:table/panic-audit/index/*"
+        "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit",
+        "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit/index/*"
       ]
     },
     {
@@ -30,7 +30,7 @@
       "Action": [
         "sns:Publish"
       ],
-      "Resource": "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+      "Resource": "arn:aws:sns:us-east-1:701145280839:panic-alerts"
     },
     {
       "Sid": "ResumeWaitingWorkflow",

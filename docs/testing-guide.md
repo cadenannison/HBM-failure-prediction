@@ -55,7 +55,7 @@ Say so in the team chat before you pause it, in case someone is mid-drill.
 
 ## Level 2: look at the live system (AWS console, read-only)
 
-Proves: the system runs by itself every hour, end to end. Sign in to account `278634873542` with your own user
+Proves: the system runs by itself every hour, end to end. Sign in to account `701145280839` with your own user
 (everyone on the team has admin access). Region: **US East (N. Virginia), us-east-1**.
 
 | Where in the console | What to look for |
@@ -66,7 +66,7 @@ Proves: the system runs by itself every hour, end to end. Sign in to account `27
 | SageMaker AI, Model registry | `panic-row`, `panic-col`, `panic-bank`: versions 1 to 4, approval notes, evaluation metrics. There is no server model: the gate blocked it. |
 | SageMaker AI, Inference, Endpoints | `panic-<level>` (live, v3) and `panic-<level>-shadow` (v4, scored but never acted on) |
 | SageMaker AI, Feature Store | `panic-row-features`, `panic-col-features`, `panic-bank-features` |
-| S3, `panic-dev-data-278634873542` | `landing/` (raw), `quarantine/` (rejected with reasons), `features/` (validated), `scores/`, `shadow/`, `monitoring/`, `simulation/truth/` (what really happened; scoring never reads it) |
+| S3, `panic-dev-data-701145280839` | `landing/` (raw), `quarantine/` (rejected with reasons), `features/` (validated), `scores/`, `shadow/`, `monitoring/`, `simulation/truth/` (what really happened; scoring never reads it) |
 | DynamoDB, `panic-audit`, Explore items | Every action: status, score, who decided, the note |
 | Glue, ETL jobs, `panic-validate-ingest` | One run an hour, about 20 seconds each |
 | EventBridge, Scheduler, `panic-hourly` | `cron(5 * * * ? *)`: the clock that drives it all |
@@ -81,11 +81,12 @@ Needs: AWS CLI v2 and Python 3.10 or newer. Your admin access already lets you c
 ```
 aws configure set region us-east-1 --profile panic
 aws login --profile panic                       # opens the browser; sign in as yourself
-aws sts get-caller-identity --profile panic     # must show account 278634873542 and your username
+aws sts get-caller-identity --profile panic     # must show account 701145280839 and your username
 
 python -m pip install streamlit requests boto3 "botocore[crt]"
-# PowerShell:  $env:PANIC_API_URL = "https://o4ej27ytq7.execute-api.us-east-1.amazonaws.com"
-# bash/zsh:    export PANIC_API_URL=https://o4ej27ytq7.execute-api.us-east-1.amazonaws.com
+# The API URL is new in the host account; get it from Terraform:
+# PowerShell:  $env:PANIC_API_URL = (powershell -ExecutionPolicy Bypass -File infra\terraform\tf.ps1 output -raw api_url)
+# bash/zsh:    export PANIC_API_URL=$(terraform -chdir=infra/terraform/environments/dev output -raw api_url)
 python -m streamlit run app/dashboard.py
 ```
 
@@ -95,7 +96,7 @@ list, and the audit log at the bottom shows your username as `decided_by`.
 Also worth seeing: the API refuses anyone who is not signed in.
 
 ```
-curl -s https://o4ej27ytq7.execute-api.us-east-1.amazonaws.com/summary    # {"message":"Forbidden"}
+curl -s "$PANIC_API_URL/summary"    # {"message":"Forbidden"}
 ```
 
 ## Level 4: break it on purpose (coordinate first)

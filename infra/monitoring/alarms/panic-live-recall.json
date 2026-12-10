@@ -2,7 +2,7 @@
   "AlarmName": "panic-live-recall",
   "ActionsEnabled": true,
   "AlarmActions": [
-    "arn:aws:sns:us-east-1:278634873542:panic-alerts"
+    "arn:aws:sns:us-east-1:701145280839:panic-alerts"
   ],
   "Tags": [
     {

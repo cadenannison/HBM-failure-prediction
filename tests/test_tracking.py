@@ -9,7 +9,7 @@ import pytest
 from conftest import ROOT, load
 
 tracking = load("ml/tracking.py", "panic_tracking")
-APP = "arn:aws:sagemaker:us-east-1:278634873542:mlflow-app/app-TEST"
+APP = "arn:aws:sagemaker:us-east-1:701145280839:mlflow-app/app-TEST"
 METADATA = {
     "level": "row", "recipe": "v4", "features": ["a", "b", "c"], "alert_threshold": 0.96,
     "threshold_rule": "most failures caught with precision >= aim (cross-validated)", "precision_floor": 0.1,

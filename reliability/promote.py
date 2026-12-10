@@ -1,14 +1,18 @@
 """PANIC promotion gate and rollback plan: is the shadow model ready to go live, and how do we undo it if not?
 
 Read-only. It never changes AWS. It checks the gate, then writes a rollout record (what is live now, what would be
-live after, the exact commands for both directions) and prints the commands for a person to run.
+live after, the change for both directions) and prints the terraform.tfvars change for a person to apply.
+Since Dec 9 Terraform owns the endpoints and the scorer settings (infra/terraform): promotion and rollback are edits
+to infra/terraform/environments/dev/terraform.tfvars, then `tf.ps1 plan` and `tf.ps1 apply`. The record still lists
+the equivalent AWS CLI changes as evidence of what the apply changes; running them by hand would be undone by the
+next apply.
 
     python reliability/promote.py check --days 3
         Gate verdict per level from the monitor's live-quality files (shadow columns).
     python reliability/promote.py plan --version 4 --out build/rollout-v4.json
         Reads the live scorer settings, the endpoint configs and the new version's thresholds from the Model
-        Registry, checks the gate, and prints the promote and rollback commands. Exit 1 if the gate fails
-        (add --force-plan to print the commands anyway, e.g. for a rehearsal).
+        Registry, checks the gate, and prints the terraform.tfvars change to promote and to roll back. Exit 1 if the
+        gate fails (add --force-plan to print the change anyway, e.g. for a rehearsal).
 
 Gate (docs/slo.md, "Promotion gate"), per level, over the window, shadow model only:
   - at least MIN_HOURS graded hours with shadow scores
@@ -29,7 +33,7 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 
-ACCOUNT = "278634873542"
+ACCOUNT = "701145280839"
 REGION = "us-east-1"
 BUCKET = f"panic-dev-data-{ACCOUNT}"
 SCORER = "panic-score-hour"
@@ -99,6 +103,20 @@ def commands(endpoint_configs, env_file):
     return lines
 
 
+def terraform_change(live_version, version, thresholds):
+    """terraform.tfvars lines that promote version, keeping live_version deployable for an instant rollback, and the
+    lines that roll back. Thresholds go into model_thresholds next to the existing entries."""
+    t = {lv: f"{float(thresholds[lv]):.4g}" for lv in LEVELS}
+    promote = [f"live_model_version      = {version}",
+               "shadow_model_version    = null",
+               f"retained_model_versions = [{live_version}]",
+               f'model_thresholds: add  "{version}" = {{ row = {t["row"]}, col = {t["col"]}, bank = {t["bank"]} }}']
+    rollback = [f"live_model_version      = {live_version}",
+                "shadow_model_version    = null",
+                f"retained_model_versions = [{version}]"]
+    return {"promote": promote, "rollback": rollback}
+
+
 def plan_record(current_env, current_configs, version, thresholds, verdicts, passed, out_dir="build", now=None):
     """Everything a promotion needs, and its undo. The two env files are written next to the record."""
     new_configs = {lv: f"panic-{lv}-v{version}" for lv in LEVELS}
@@ -113,6 +131,8 @@ def plan_record(current_env, current_configs, version, thresholds, verdicts, pas
         "before": {"endpoint_configs": current_configs, "scorer_environment": current_env},
         "after": {"endpoint_configs": new_configs, "scorer_environment": after},
         "env_files": {promote_env: env_document(after), rollback_env: env_document(current_env)},
+        "terraform": terraform_change(current_env.get("MODEL_VERSION", "?"), version, thresholds),
+        # The same change as AWS CLI lines, for the record. Don't run them: Terraform owns these resources.
         "promote_commands": commands(new_configs, promote_env),
         "rollback_commands": commands(current_configs, rollback_env),
     }
@@ -213,11 +233,14 @@ def main(argv=None):
             json.dump(doc, f, indent=2)
     with open(out, "w") as f:
         json.dump(record, f, indent=2)
+    tfvars = "infra/terraform/environments/dev/terraform.tfvars"
     print(f"\nRollout record: {out}  (commit it as evidence after the promotion)")
-    print("\nPromote (run from the repo root with your panic profile, one person, tell the team first):")
-    print("\n".join(record["promote_commands"]))
-    print("\nRollback (same commands with what is live now):")
-    print("\n".join(record["rollback_commands"]))
+    print(f"\nPromote (one person, tell the team first): in {tfvars} set")
+    print("\n".join("  " + line for line in record["terraform"]["promote"]))
+    print("then: powershell -ExecutionPolicy Bypass -File infra\\terraform\\tf.ps1 plan, read it, then tf.ps1 apply")
+    print(f"\nRollback: in {tfvars} set")
+    print("\n".join("  " + line for line in record["terraform"]["rollback"]))
+    print("then tf.ps1 apply (the old version's endpoint configs are still there while it is retained)")
     return 0 if passed else 1
 
 

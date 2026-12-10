@@ -15,7 +15,7 @@ Your username receives your assigned project permissions directly after signing 
 
 ## 1. Sign in
 
-Open the [team AWS sign-in page](https://278634873542.signin.aws.amazon.com/console/) and use your assigned username and temporary password.
+Open the [team AWS sign-in page](https://701145280839.signin.aws.amazon.com/console/) and use your assigned username and temporary password.
 
 | Person | Username |
 |---|---|
@@ -23,7 +23,7 @@ Open the [team AWS sign-in page](https://278634873542.signin.aws.amazon.com/cons
 | Caden | `panic-caden` |
 | Joe | `panic-joe` |
 
-If AWS asks for an account ID, enter **`278634873542`**. Use **IAM user** sign-in. If your browser is already signed into another AWS identity, use a private/incognito window for setup.
+If AWS asks for an account ID, enter **`701145280839`**. Use **IAM user** sign-in. If your browser is already signed into another AWS identity, use a private/incognito window for setup.
 
 ## 2. Change your temporary password
 
@@ -64,11 +64,11 @@ These names match the permissions configured for your user. Keep your MFA app en
 ## 5. Sign out and sign back in with MFA
 
 1. Sign out of AWS.
-2. Return to the [team sign-in page](https://278634873542.signin.aws.amazon.com/console/).
+2. Return to the [team sign-in page](https://701145280839.signin.aws.amazon.com/console/).
 3. Sign in with your username and new password.
 4. When prompted, enter the current code from your authenticator app.
 
-Signing back in is required so your session includes MFA authentication. Your assigned project permissions are now available directly under your username. Use account **`278634873542`** and Region **US East (N. Virginia), `us-east-1`** for project services.
+Signing back in is required so your session includes MFA authentication. Your assigned project permissions are now available directly under your username. Use account **`701145280839`** and Region **US East (N. Virginia), `us-east-1`** for project services.
 
 ## 6. Install the AWS CLI
 
@@ -90,7 +90,7 @@ Run:
 aws login --profile panic --region us-east-1
 ```
 
-Complete authentication in the browser using your assigned IAM username, password, and MFA. Select account `278634873542` if asked. You do not need to switch roles.
+Complete authentication in the browser using your assigned IAM username, password, and MFA. Select account `701145280839` if asked. You do not need to switch roles.
 
 Return to your terminal when login completes. The profile name `panic` is a local label for your credentials; it is the same label each teammate can use on their own computer.
 
@@ -110,13 +110,13 @@ Run:
 aws sts get-caller-identity --profile panic
 ```
 
-The account must be **`278634873542`**. Your ARN should match your username:
+The account must be **`701145280839`**. Your ARN should match your username:
 
 | Person | Expected ARN |
 |---|---|
-| RJ | `arn:aws:iam::278634873542:user/panic-team/panic-rj` |
-| Caden | `arn:aws:iam::278634873542:user/panic-team/panic-caden` |
-| Joe | `arn:aws:iam::278634873542:user/panic-team/panic-joe` |
+| RJ | `arn:aws:iam::701145280839:user/panic-team/panic-rj` |
+| Caden | `arn:aws:iam::701145280839:user/panic-team/panic-caden` |
+| Joe | `arn:aws:iam::701145280839:user/panic-team/panic-joe` |
 
 ## 9. Run project commands locally
 
