@@ -15,6 +15,106 @@
   ],
   "Steps": [
     {
+      "Name": "PrepRow",
+      "Type": "Processing",
+      "Arguments": {
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "/opt/ml/processing/input/code/prep.py"
+          ],
+          "ContainerArguments": [
+            "--level",
+            "row"
+          ]
+        },
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
+        "ProcessingInputs": [
+          {
+            "InputName": "data",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/data_for_row-level_prediction.csv",
+              "LocalPath": "/opt/ml/processing/input/data",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/prep.py",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "train",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep",
+                      "row",
+                      "train"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/train",
+                "S3UploadMode": "EndOfJob"
+              }
+            },
+            {
+              "OutputName": "report",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep",
+                      "row",
+                      "report"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/report",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
+      }
+    },
+    {
       "Name": "TrainRow",
       "Type": "Training",
       "Arguments": {
@@ -36,7 +136,9 @@
             "DataSource": {
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
-                "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "S3Uri": {
+                  "Get": "Steps.PrepRow.ProcessingOutputConfig.Outputs['train'].S3Output.S3Uri"
+                },
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -233,6 +335,22 @@
                       }
                     }
                   }
+                },
+                "ModelDataQuality": {
+                  "Statistics": {
+                    "ContentType": "application/json",
+                    "S3Uri": {
+                      "Std:Join": {
+                        "On": "/",
+                        "Values": [
+                          {
+                            "Get": "Steps.PrepRow.ProcessingOutputConfig.Outputs['report'].S3Output.S3Uri"
+                          },
+                          "prep.json"
+                        ]
+                      }
+                    }
+                  }
                 }
               },
               "CustomerMetadataProperties": {
@@ -246,6 +364,106 @@
           }
         ],
         "ElseSteps": []
+      }
+    },
+    {
+      "Name": "PrepCol",
+      "Type": "Processing",
+      "Arguments": {
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "/opt/ml/processing/input/code/prep.py"
+          ],
+          "ContainerArguments": [
+            "--level",
+            "col"
+          ]
+        },
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
+        "ProcessingInputs": [
+          {
+            "InputName": "data",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/data_for_col-level_prediction.csv",
+              "LocalPath": "/opt/ml/processing/input/data",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/prep.py",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "train",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep",
+                      "col",
+                      "train"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/train",
+                "S3UploadMode": "EndOfJob"
+              }
+            },
+            {
+              "OutputName": "report",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep",
+                      "col",
+                      "report"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/report",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
       }
     },
     {
@@ -270,7 +488,9 @@
             "DataSource": {
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
-                "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "S3Uri": {
+                  "Get": "Steps.PrepCol.ProcessingOutputConfig.Outputs['train'].S3Output.S3Uri"
+                },
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -467,6 +687,22 @@
                       }
                     }
                   }
+                },
+                "ModelDataQuality": {
+                  "Statistics": {
+                    "ContentType": "application/json",
+                    "S3Uri": {
+                      "Std:Join": {
+                        "On": "/",
+                        "Values": [
+                          {
+                            "Get": "Steps.PrepCol.ProcessingOutputConfig.Outputs['report'].S3Output.S3Uri"
+                          },
+                          "prep.json"
+                        ]
+                      }
+                    }
+                  }
                 }
               },
               "CustomerMetadataProperties": {
@@ -480,6 +716,106 @@
           }
         ],
         "ElseSteps": []
+      }
+    },
+    {
+      "Name": "PrepBank",
+      "Type": "Processing",
+      "Arguments": {
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "/opt/ml/processing/input/code/prep.py"
+          ],
+          "ContainerArguments": [
+            "--level",
+            "bank"
+          ]
+        },
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
+        "ProcessingInputs": [
+          {
+            "InputName": "data",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/data_for_bank-level_prediction.csv",
+              "LocalPath": "/opt/ml/processing/input/data",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/prep.py",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "train",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep",
+                      "bank",
+                      "train"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/train",
+                "S3UploadMode": "EndOfJob"
+              }
+            },
+            {
+              "OutputName": "report",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep",
+                      "bank",
+                      "report"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/report",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
       }
     },
     {
@@ -504,7 +840,9 @@
             "DataSource": {
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
-                "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "S3Uri": {
+                  "Get": "Steps.PrepBank.ProcessingOutputConfig.Outputs['train'].S3Output.S3Uri"
+                },
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -701,6 +1039,22 @@
                       }
                     }
                   }
+                },
+                "ModelDataQuality": {
+                  "Statistics": {
+                    "ContentType": "application/json",
+                    "S3Uri": {
+                      "Std:Join": {
+                        "On": "/",
+                        "Values": [
+                          {
+                            "Get": "Steps.PrepBank.ProcessingOutputConfig.Outputs['report'].S3Output.S3Uri"
+                          },
+                          "prep.json"
+                        ]
+                      }
+                    }
+                  }
                 }
               },
               "CustomerMetadataProperties": {
@@ -714,6 +1068,106 @@
           }
         ],
         "ElseSteps": []
+      }
+    },
+    {
+      "Name": "PrepServer",
+      "Type": "Processing",
+      "Arguments": {
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "/opt/ml/processing/input/code/prep.py"
+          ],
+          "ContainerArguments": [
+            "--level",
+            "server"
+          ]
+        },
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
+        "ProcessingInputs": [
+          {
+            "InputName": "data",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/data_for_server-level_prediction.csv",
+              "LocalPath": "/opt/ml/processing/input/data",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/prep.py",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "train",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep",
+                      "server",
+                      "train"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/train",
+                "S3UploadMode": "EndOfJob"
+              }
+            },
+            {
+              "OutputName": "report",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep",
+                      "server",
+                      "report"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/report",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
       }
     },
     {
@@ -738,7 +1192,9 @@
             "DataSource": {
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
-                "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "S3Uri": {
+                  "Get": "Steps.PrepServer.ProcessingOutputConfig.Outputs['train'].S3Output.S3Uri"
+                },
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -931,6 +1387,22 @@
                             "Get": "Steps.EvaluateServer.ProcessingOutputConfig.Outputs['evaluation'].S3Output.S3Uri"
                           },
                           "evaluation.json"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "ModelDataQuality": {
+                  "Statistics": {
+                    "ContentType": "application/json",
+                    "S3Uri": {
+                      "Std:Join": {
+                        "On": "/",
+                        "Values": [
+                          {
+                            "Get": "Steps.PrepServer.ProcessingOutputConfig.Outputs['report'].S3Output.S3Uri"
+                          },
+                          "prep.json"
                         ]
                       }
                     }

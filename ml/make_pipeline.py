@@ -1,6 +1,8 @@
 """Build the PANIC SageMaker Pipeline definition (no SageMaker SDK needed).
 
-For each level: Train -> Evaluate -> Check (lift >= MinLift and recall >= MinRecall) -> Register (pending approval).
+For each level: Prep -> Train -> Evaluate -> Check (lift >= MinLift and recall >= MinRecall) -> Register (pending
+approval). Prep (ml/prep.py) checks the level's Calchas table and fails the run before a bad one is trained on; Train
+reads Prep's copy, and prep.json (row count, failure count, columns, SHA-256) is registered as ModelDataQuality.
 MinRecall is the recall floor the build plan names: a model that misses most failures never reaches the registry.
 Every registered version carries its lineage in CustomerMetadataProperties: the git commit this definition was built
 from, the training data URI and when the definition was built (the model artifact path adds the execution id).
@@ -9,7 +11,7 @@ model ranks real failures. Threshold-free, so it stays stable with few failure e
 Writes build/pipeline.json for:  aws sagemaker create-pipeline --pipeline-definition file://build/pipeline.json
 
     python ml/make_pipeline.py                 # all four levels train at once
-    python ml/make_pipeline.py --one-at-a-time # trainings take turns (low quota)
+    python ml/make_pipeline.py --one-at-a-time # levels take turns (low quota)
     python ml/make_pipeline.py --terraform     # ml/pipeline.json, the copy Terraform deploys (keep it committed)
 
 infra/terraform owns the deployed pipeline: aws_sagemaker_pipeline reads ml/pipeline.json and fills in the MLflow
@@ -59,6 +61,34 @@ def run_path(*parts):
 def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLACEHOLDER):
     L = level.capitalize()
     model_uri = {"Get": f"Steps.Train{L}.ModelArtifacts.S3ModelArtifacts"}
+    prep_outputs = f"Steps.Prep{L}.ProcessingOutputConfig.Outputs"
+    prep = {
+        "Name": f"Prep{L}", "Type": "Processing",
+        "Arguments": {
+            "ProcessingResources": {"ClusterConfig": {"InstanceType": processing_instance,
+                                                      "InstanceCount": 1, "VolumeSizeInGB": 5}},
+            "AppSpecification": {"ImageUri": IMAGE,
+                                 "ContainerEntrypoint": ["python3", "/opt/ml/processing/input/code/prep.py"],
+                                 "ContainerArguments": ["--level", level]},
+            "RoleArn": ROLE,
+            "ProcessingInputs": [
+                {"InputName": "data", "AppManaged": False, "S3Input": {
+                    "S3Uri": f"{TRAIN_DATA}data_for_{level}-level_prediction.csv",
+                    "LocalPath": "/opt/ml/processing/input/data", "S3DataType": "S3Prefix",
+                    "S3InputMode": "File", "S3DataDistributionType": "FullyReplicated"}},
+                {"InputName": "code", "AppManaged": False, "S3Input": {
+                    "S3Uri": f"{CODE}/prep.py", "LocalPath": "/opt/ml/processing/input/code", "S3DataType": "S3Prefix",
+                    "S3InputMode": "File", "S3DataDistributionType": "FullyReplicated"}},
+            ],
+            "ProcessingOutputConfig": {"Outputs": [
+                {"OutputName": name, "AppManaged": False, "S3Output": {
+                    "S3Uri": run_path("prep", level, name), "LocalPath": f"/opt/ml/processing/{name}",
+                    "S3UploadMode": "EndOfJob"}} for name in ("train", "report")]},
+            "StoppingCondition": {"MaxRuntimeInSeconds": 900},
+        },
+    }
+    if after:
+        prep["DependsOn"] = [after]
     train = {
         "Name": f"Train{L}", "Type": "Training",
         "Arguments": {
@@ -68,7 +98,7 @@ def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLAC
                                 "sagemaker_submit_directory": f"{CODE}/sourcedir.tar.gz",
                                 "sagemaker_region": REGION, "level": level},
             "InputDataConfig": [{"ChannelName": "train", "InputMode": "File", "DataSource": {"S3DataSource": {
-                "S3DataType": "S3Prefix", "S3Uri": TRAIN_DATA,
+                "S3DataType": "S3Prefix", "S3Uri": {"Get": f"{prep_outputs}['train'].S3Output.S3Uri"},
                 "S3DataDistributionType": "FullyReplicated"}}}],
             "OutputDataConfig": {"S3OutputPath": run_path("training", level)},
             "ResourceConfig": {"InstanceType": "ml.m5.large", "InstanceCount": 1, "VolumeSizeInGB": 5},
@@ -78,8 +108,6 @@ def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLAC
             "Environment": {"MLFLOW_TRACKING_URI": mlflow_uri, "MLFLOW_EXPERIMENT_NAME": "panic-training"},
         },
     }
-    if after:
-        train["DependsOn"] = [after]
     evaluate = {
         "Name": f"Evaluate{L}", "Type": "Processing",
         "Arguments": {
@@ -119,7 +147,10 @@ def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLAC
             "ModelMetrics": {"ModelQuality": {"Statistics": {"ContentType": "application/json", "S3Uri": {
                 "Std:Join": {"On": "/", "Values": [
                     {"Get": f"Steps.Evaluate{L}.ProcessingOutputConfig.Outputs['evaluation'].S3Output.S3Uri"},
-                    "evaluation.json"]}}}}},
+                    "evaluation.json"]}}}},
+                             "ModelDataQuality": {"Statistics": {"ContentType": "application/json", "S3Uri": {
+                                 "Std:Join": {"On": "/", "Values": [
+                                     {"Get": f"{prep_outputs}['report'].S3Output.S3Uri"}, "prep.json"]}}}}},
             "CustomerMetadataProperties": {"level": level, "project": "panic", **lineage},
         },
     }
@@ -138,19 +169,19 @@ def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLAC
             "ElseSteps": [],
         },
     }
-    return [train, evaluate, check]
+    return [prep, train, evaluate, check]
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--one-at-a-time", action="store_true", help="trainings take turns instead of running together")
+    p.add_argument("--one-at-a-time", action="store_true", help="levels take turns instead of running together")
     p.add_argument("--processing-instance", default="ml.m5.large")
     p.add_argument("--out", default=os.path.join("build", "pipeline.json"))
     p.add_argument("--commit", default=None, help="git commit to record (default: this checkout's HEAD)")
     p.add_argument("--mlflow-uri", default=MLFLOW_PLACEHOLDER,
                    help="MLflow App ARN for training runs (default: a placeholder Terraform fills in)")
     p.add_argument("--terraform", action="store_true",
-                   help=f"write the definition Terraform deploys: {TERRAFORM_OUT}, evaluation on "
+                   help=f"write the definition Terraform deploys: {TERRAFORM_OUT}, prep and evaluation on "
                         f"{TERRAFORM_PROCESSING_INSTANCE}, placeholders for MLflow and lineage")
     a = p.parse_args()
     if a.terraform:
@@ -174,7 +205,7 @@ def main():
     with open(a.out, "w") as f:
         json.dump(definition, f, indent=2)
     print(f"Wrote {a.out}: {len(steps)} top-level steps, {len(LEVELS)} levels, "
-          f"{'one at a time' if a.one_at_a_time else 'in parallel'}, evaluation on {a.processing_instance}, "
+          f"{'one at a time' if a.one_at_a_time else 'in parallel'}, prep and evaluation on {a.processing_instance}, "
           f"commit {lineage['git_commit']}")
 
 

@@ -36,8 +36,9 @@ $Tar = Join-Path $Build "sourcedir.tar.gz"
 tar -czf $Tar -C (Join-Path $RepoRoot "ml") train.py tracking.py
 if ($LASTEXITCODE -ne 0) { throw "tar failed (Windows 10 and later include tar.exe)" }
 Invoke-Aws s3 cp $Tar "s3://$Bucket/artifacts/code/sourcedir.tar.gz" | Out-Null
+Invoke-Aws s3 cp (Join-Path $RepoRoot "ml\prep.py") "s3://$Bucket/artifacts/code/prep.py" | Out-Null
 Invoke-Aws s3 cp (Join-Path $RepoRoot "ml\evaluate.py") "s3://$Bucket/artifacts/code/evaluate.py" | Out-Null
-Write-Host "Uploaded ml/train.py, ml/tracking.py and ml/evaluate.py to s3://$Bucket/artifacts/code/"
+Write-Host "Uploaded ml/train.py, ml/tracking.py, ml/prep.py and ml/evaluate.py to s3://$Bucket/artifacts/code/"
 
 # 2. Run the pipeline and wait
 $sha = (git -C $RepoRoot rev-parse --short HEAD 2>$null)

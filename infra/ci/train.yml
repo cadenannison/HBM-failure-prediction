@@ -13,6 +13,7 @@ on:
     paths:
       - ml/train.py
       - ml/tracking.py
+      - ml/prep.py
       - ml/evaluate.py
   workflow_dispatch:
 
@@ -62,6 +63,7 @@ jobs:
         run: |
           tar -czf sourcedir.tar.gz -C ml train.py tracking.py
           aws s3 cp sourcedir.tar.gz "s3://$BUCKET/artifacts/code/sourcedir.tar.gz"
+          aws s3 cp ml/prep.py "s3://$BUCKET/artifacts/code/prep.py"
           aws s3 cp ml/evaluate.py "s3://$BUCKET/artifacts/code/evaluate.py"
 
       - name: Run the pipeline (train, evaluate, gate, register)

@@ -9,6 +9,7 @@
       ],
       "Resource": [
         "arn:aws:s3:::panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
+        "arn:aws:s3:::panic-dev-data-701145280839/artifacts/code/prep.py",
         "arn:aws:s3:::panic-dev-data-701145280839/artifacts/code/evaluate.py"
       ]
     },
