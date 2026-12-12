@@ -22,3 +22,6 @@ paths:
 - docs/adr/2026-12-12-joe-bank-demo-integration.md
 - tests/test_demo_bank_approval.py
 - requirements-dev.txt
+- lambdas/decide/app.py
+- lambdas/demo_action/app.py
+- tests/test_demo_action.py
