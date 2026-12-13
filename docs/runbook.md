@@ -268,13 +268,16 @@ Postmortem required: no, unless model quality fell with it.
 | `temp` | PSI, 10 quantile bins | 0.1 watch, 0.25 drift | Built (`panic-monitor`) |
 | `peak_power` | PSI, 10 quantile bins | 0.1 watch, 0.25 drift | Built |
 | `aver_power` | PSI, 10 quantile bins | 0.1 watch, 0.25 drift | Built |
-| Correctable-error count per part | PSI, 10 quantile bins | 0.25 drift | Owed (promised in the proposal) |
+| Correctable-error count per part (`ce_row_cell_number`, `ce_col_cell_number`, bank `ce_cell`) | PSI, 10 quantile bins | 0.25 drift | Built (hourly, monitor Lambda) |
 | Prediction mix (share of parts alerting, per level) | PSI on the score distribution | 0.25 drift | Owed |
-| Same features, weekly | Evidently report (KS for numeric: drift when p-value under 0.05) | per Evidently preset | Owed (Evidently job) |
+| Every model feature, daily | Evidently report, PSI | 0.25 drift | Built (daily Evidently job, RJ) |
+
+A drift alarm driven only by bank's `ce_cell` (it peaked at 0.23 on unshifted simulated data) is weak evidence: check
+row and col first.
 
 **Concept drift proxy.** Labels arrive late: a failure is only known once the next hour has passed, and PANIC
 grades hour H at H+2. Two proxies come sooner:
-- Score distribution shift (the prediction-mix PSI): available the same hour, lag zero. A rise in alerts with no
+- Score distribution shift (the prediction-mix PSI): available the same hour (not built yet), lag zero. A rise in alerts with no
   rise in input drift points to concept drift or a bad model.
 - Warning lead time ("Average warning time" on the dashboard): available at H+2. Falling lead time with stable
   recall means failures are arriving with less warning than the model learned.

@@ -29,6 +29,7 @@ What we decided and why, in order.
 | 2026-12-10 | PANIC hosted in RJ's account `701145280839`, built from empty by Terraform; data bucket `panic-dev-data-701145280839` (contract layout unchanged); adoption kept behind `adopt_existing_stack` (RJ). ADR: [host account](../../docs/adr/2026-12-10-rj-host-account-terraform.md). | RJ hosts the project; one apply from an empty account proves the code is the system |
 | 2026-12-10 | Joe's `POST /predict` demo route and `panic-bank-demo` endpoint folded into the main Terraform stack (module `predict`, `demo_endpoint` switch); `infra/prediction` removed; serverless max concurrency 2 (RJ). | It named the old account's API and v4 config; one stack builds it in the host account, with the live version and threshold |
 | 2026-12-10 | Host-account team users made by hand: `PANIC-RJ`, `PANIC-CADEN`, `PANIC-JOE`, `PANIC-TOM`, all administrators with MFA; Tom's `infra/iam` stack not applied there (RJ). | They already existed; IAM names ignore case, so the stack's lowercase users would collide |
+| 2026-12-10 | `monitoring/drift/drift.csv` gains a correctable-error count row per level; columns and metrics unchanged (Caden). | The proposal promises drift on the correctable-error count |
 
 ## Model choices
 

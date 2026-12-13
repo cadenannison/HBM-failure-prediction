@@ -4,6 +4,7 @@ import io
 import random
 
 import boto3
+import pytest
 
 from conftest import load, read_csv, upload_dir
 
@@ -103,3 +104,42 @@ def test_drift_fires_when_temperature_shifts(aws, monkeypatch, pool):
     s3, rows, monitor = setup(monkeypatch, pool, "monitor_app_hot")
     put_hour(s3, rows, 3, ["tn"] * 150, temp_scale=1.05)
     assert monitor.handler({"now": "2026-12-02T04:07:00Z"}, None)["worst_psi"] > 1.0
+
+
+CE_COUNT = {"row": "ce_row_cell_number", "col": "ce_col_cell_number", "bank": "ce_cell"}
+
+
+def ce_drift(s3, monitor, pool, level, change=lambda v: v):
+    """Score one hour of `level` with its correctable-error count changed; return drift.csv as {feature: psi}."""
+    column = CE_COUNT[level]
+    rows = random.Random(0).sample(read_csv(pool / level / "sequence.csv"), 150)
+    where = f"level={level}/dt=2026-12-02/hour=03/"
+    put_csv(s3, f"features/{where}validated.csv", [dict(r, **{column: str(change(int(r[column])))}) for r in rows])
+    s3.put_object(Bucket=BUCKET, Key=f"scores/{where}_SCORED", Body=b"")
+    result = monitor.handler({"now": "2026-12-02T04:07:00Z"}, None)
+    body = s3.get_object(Bucket=BUCKET, Key=f"monitoring/drift/{where}drift.csv")["Body"].read().decode()
+    psi = {r["feature"]: float(r["psi"]) for r in csv.DictReader(io.StringIO(body))}
+    assert result["worst_psi"] == max(psi.values())  # the CE row feeds the same DriftPSI the alarm reads
+    return psi
+
+
+@pytest.mark.parametrize("level", ["row", "col", "bank"])
+def test_unshifted_correctable_error_count_is_quiet(aws, monkeypatch, pool, level):
+    monkeypatch.delenv("WATCHED_FEATURES", raising=False)
+    s3, _, monitor = setup(monkeypatch, pool, f"monitor_app_ce_quiet_{level}")
+    psi = ce_drift(s3, monitor, pool, level)
+    assert set(psi) == {"temp", "peak_power", "aver_power", CE_COUNT[level]}
+    assert psi[CE_COUNT[level]] < 0.1
+
+
+@pytest.mark.parametrize("level, change", [("row", lambda v: v + 1), ("col", lambda v: v + 1), ("bank", lambda v: v * 3)])
+def test_correctable_error_count_shifted_up_is_drift(aws, monkeypatch, pool, level, change):
+    monkeypatch.delenv("WATCHED_FEATURES", raising=False)
+    s3, _, monitor = setup(monkeypatch, pool, f"monitor_app_ce_up_{level}")
+    assert ce_drift(s3, monitor, pool, level, change)[CE_COUNT[level]] > 0.25
+
+
+def test_watched_features_override_replaces_the_default(aws, monkeypatch, pool):
+    monkeypatch.setenv("WATCHED_FEATURES", "temp")
+    s3, _, monitor = setup(monkeypatch, pool, "monitor_app_override")
+    assert set(ce_drift(s3, monitor, pool, "row")) == {"temp"}
