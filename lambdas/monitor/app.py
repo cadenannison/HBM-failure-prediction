@@ -3,6 +3,7 @@
 1. Drift, right away. For each newly scored level-hour, the Population Stability Index (PSI) of the watched features in
    features/.../validated.csv against a reference: the held-out stretches in simulation/pool/<level>/sequence.csv
    (the distribution the models were tested on). PSI under 0.1 is stable, 0.1 to 0.25 is worth a look, over 0.25 means the inputs moved.
+   Watched: temp, peak_power, aver_power and the level's correctable-error count (CE_COUNT).
 2. Live quality, once the truth is knowable. A part's label is "fails in the next hour", so telemetry hour H can only
    be graded at H+2. Joins scores/.../scores.csv with simulation/truth/.../truth.csv and counts true and false
    positives and negatives at the alert threshold. Failing parts whose row was quarantined are counted separately.
@@ -33,7 +34,9 @@ from datetime import datetime, timedelta, timezone
 import boto3
 
 BUCKET = os.environ["BUCKET"]
-WATCHED = os.environ.get("WATCHED_FEATURES", "temp,peak_power,aver_power").split(",")
+WATCHED = os.environ.get("WATCHED_FEATURES", "")  # comma-separated; replaces the default list for every level
+# The part's own correctable-error count: cells with a correctable error in the row, in the column, or in the bank.
+CE_COUNT = {"row": "ce_row_cell_number", "col": "ce_col_cell_number", "bank": "ce_cell"}
 BINS = int(os.environ.get("PSI_BINS", "10"))
 MAX_PARTS = int(os.environ.get("MAX_PARTS", "200"))
 WARNING_WINDOW = int(os.environ.get("WARNING_WINDOW", "24"))
@@ -89,12 +92,16 @@ def bin_counts(values, edges):
     return counts
 
 
+def watched(level):
+    return WATCHED.split(",") if WATCHED else ["temp", "peak_power", "aver_power", CE_COUNT[level]]
+
+
 def reference(level):
     """Per watched feature: quantile bin edges of the reference rows and the share of reference rows in each bin."""
     if level not in _reference:  # an empty reference would silently report no drift, so fail loudly instead
         rows = read_rows(f"simulation/pool/{level}/sequence.csv") or []
         ref = {}
-        for feature in WATCHED:
+        for feature in watched(level):
             values = sorted(numbers(rows, feature))
             if not values:
                 continue
