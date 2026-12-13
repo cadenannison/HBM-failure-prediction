@@ -21,6 +21,17 @@ variable "demo_endpoint" {
   description = "true: panic-bank-demo serves the live bank version for the demo app's POST /predict, paused or not. Serverless, so it costs nothing between requests."
 }
 
+variable "demo_actions_enabled" {
+  type        = bool
+  default     = false
+  description = "Enable the IAM-signed demo action route and Lambda. Requires the demo bank endpoint."
+
+  validation {
+    condition     = !var.demo_actions_enabled || var.demo_endpoint
+    error_message = "Demo actions require demo_endpoint = true and the live model's real thresholds."
+  }
+}
+
 variable "live_model_version" {
   type        = number
   description = "Registry version the scorer acts on (an Approved version in panic-row/col/bank)."

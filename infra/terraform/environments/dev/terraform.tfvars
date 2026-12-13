@@ -9,6 +9,9 @@ paused = true
 # once the live version has real thresholds below.
 demo_endpoint = false
 
+# The optional signed demo action route is off until explicitly enabled; pausing turns it off again.
+demo_actions_enabled = false
+
 # Registry versions (Model Registry: panic-row / panic-col / panic-bank). In a new account the first pipeline run
 # registers version 1. Later: shadow a new version with shadow_model_version = N; promote with live_model_version = N,
 # shadow_model_version = null, retained_model_versions = [old] (instant rollback).

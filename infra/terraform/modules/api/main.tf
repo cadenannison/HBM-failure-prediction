@@ -15,15 +15,30 @@ variable "predict_function_arn" {
   type = string
 }
 
+variable "demo_actions_enabled" {
+  type = bool
+}
+
+variable "demo_action_function_arn" {
+  type     = string
+  nullable = true
+}
+
 locals {
-  functions = { read = var.read_function_arn, decide = var.decide_function_arn, predict = var.predict_function_arn }
-  routes = {
-    "GET /summary"    = "read"
-    "GET /alerts"     = "read"
-    "GET /scores"     = "read"
-    "POST /decisions" = "decide"
-    "POST /predict"   = "predict"
-  }
+  functions = merge(
+    { read = var.read_function_arn, decide = var.decide_function_arn, predict = var.predict_function_arn },
+    var.demo_actions_enabled ? { demo_action = var.demo_action_function_arn } : {},
+  )
+  routes = merge(
+    {
+      "GET /summary"    = "read"
+      "GET /alerts"     = "read"
+      "GET /scores"     = "read"
+      "POST /decisions" = "decide"
+      "POST /predict"   = "predict"
+    },
+    var.demo_actions_enabled ? { "POST /demo/actions" = "demo_action" } : {},
+  )
   function_names = { for k, arn in local.functions : k => element(split(":", arn), length(split(":", arn)) - 1) }
 }
 
@@ -63,7 +78,7 @@ resource "aws_lambda_permission" "invoke" {
   statement_id  = "apigw-${aws_apigatewayv2_api.this.id}"
   action        = "lambda:InvokeFunction"
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/*"
+  source_arn    = each.key == "demo_action" ? "${aws_apigatewayv2_api.this.execution_arn}/$default/POST/demo/actions" : "${aws_apigatewayv2_api.this.execution_arn}/*/*"
 }
 
 output "api_id" {

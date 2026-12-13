@@ -14,7 +14,7 @@ locals {
   bucket    = "panic-dev-data-${var.account_id}"
   levels    = ["row", "col", "bank"] # levels with a deployed model; the server model never passed the gate
 
-  roles = {
+  roles = merge({
     "panic-sagemaker-execution" = { trust = "sagemaker-trust.json", policy = "sagemaker-execution-policy.json", description = "PANIC SageMaker jobs: read the PANIC bucket, write outputs", policy_description = "Least-privilege access for PANIC SageMaker jobs" }
     "panic-glue-etl"            = { trust = "glue-trust.json", policy = "glue-etl-policy.json", description = "PANIC Glue job: check incoming telemetry, load Feature Store", policy_description = "Least-privilege access for the PANIC Glue job" }
     "panic-lambda-sim"          = { trust = "lambda-trust.json", policy = "lambda-sim-policy.json" }
@@ -29,7 +29,9 @@ locals {
     # new with Terraform
     "panic-mlflow"        = { trust = "sagemaker-trust.json", policy = "mlflow-artifacts-policy.json", description = "PANIC MLflow App: read and write its artifact store", policy_description = "MLflow artifact store under artifacts/mlflow/ only" }
     "panic-github-deploy" = { trust = "github-deploy-trust.json", policy = "github-deploy-policy.json", description = "GitHub Actions on main: upload training code, run the training pipeline", policy_description = "Upload training code and run the PANIC training pipeline" }
-  }
+    }, var.demo_actions_enabled ? {
+    "panic-lambda-demo-action" = { trust = "lambda-demo-action-trust.json", policy = "lambda-demo-action-policy.json" }
+  } : {})
 }
 
 module "storage" {
@@ -124,14 +126,20 @@ module "predict" {
   threshold          = var.model_thresholds[tostring(var.live_model_version)].bank
   log_retention_days = var.log_retention_days
 
+  demo_actions_enabled     = var.demo_actions_enabled
+  demo_action_role_arn     = var.demo_actions_enabled ? module.iam.role_arns["panic-lambda-demo-action"] : null
+  action_state_machine_arn = module.workflows.state_machine_arns["actions"]
+
   depends_on = [module.iam]
 }
 
 module "api" {
-  source               = "../../modules/api"
-  read_function_arn    = module.workflows.function_arns["panic-api"]
-  decide_function_arn  = module.workflows.function_arns["panic-decide"]
-  predict_function_arn = module.predict.function_arn
+  source                   = "../../modules/api"
+  read_function_arn        = module.workflows.function_arns["panic-api"]
+  decide_function_arn      = module.workflows.function_arns["panic-decide"]
+  predict_function_arn     = module.predict.function_arn
+  demo_actions_enabled     = var.demo_actions_enabled
+  demo_action_function_arn = module.predict.demo_action_function_arn
 }
 
 # ---- CI/CD: GitHub Actions signs in with short-lived OIDC tokens (no AWS keys stored in GitHub) ----

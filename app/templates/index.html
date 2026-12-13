@@ -50,6 +50,23 @@
       </section>
 
       <aside aria-label="Simulation controls and events">
+        <section class="panel inject" aria-labelledby="bank-score-heading">
+          <h2 id="bank-score-heading">Bank snapshot scoring</h2>
+          <p class="hint">Send one bank feature snapshot for model scoring. This does not create an approval or action.</p>
+          <form id="bank-score-form">
+            <label for="bank-features">Bank features (JSON)</label>
+            <textarea id="bank-features" rows="9" spellcheck="false" style="width:100%; font: .75rem monospace; background:#101923; color:#e7eff8; border:1px solid #26394b; border-radius:7px; padding:8px;">{
+  "peak_power": 1.036, "aver_power": 1.035, "temp": 0.993,
+  "ce_row": 1, "ce_col": 1, "ce_cell": 3,
+  "uer_row": 0, "uer_col": 0, "uer_cell": 0,
+  "ueo_row": 0, "ueo_col": 0, "ueo_cell": 0,
+  "all_row": 1, "all_col": 1, "all_cell": 3,
+  "sid_0": 1, "sid_1": 0
+}</textarea>
+            <button type="submit" class="secondary">Score bank snapshot</button>
+            <p id="bank-score-result" class="hint" role="status" aria-live="polite"></p>
+          </form>
+        </section>
         <section class="panel inject" aria-labelledby="inject-heading">
           <h2 id="inject-heading">Inject a failure</h2>
           <form id="inject-form">

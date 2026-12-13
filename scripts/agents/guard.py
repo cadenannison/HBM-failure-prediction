@@ -132,6 +132,9 @@ def repo_path(raw: str, cwd: str, root: Path) -> str | None:
 def outside_ok(raw: str, cwd: str) -> bool:
     p = Path(os.path.realpath(str(Path(cwd) / os.path.expanduser(raw))))
     tmp = Path(os.path.realpath(tempfile.gettempdir()))
+    if os.name == "nt" and raw.startswith("/tmp/"):
+        slash_tmp = Path(os.path.realpath(str(Path(cwd) / "/tmp")))
+        return slash_tmp in p.parents
     return p == tmp or tmp in p.parents or str(p).startswith(("/tmp/", "/private/tmp/", "/var/folders/"))
 
 

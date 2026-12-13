@@ -28,7 +28,9 @@ def handler(event, context):
     req = json.loads(event.get("body") or "{}") if api else event
     # Behind API Gateway with IAM auth, the approver is whoever signed the request, not what the body claims
     caller = (event.get("requestContext", {}).get("authorizer", {}).get("iam", {}) or {}).get("userArn")
-    if api and caller:
+    if api:
+        if not isinstance(caller, str) or not caller or not caller.split("/")[-1]:
+            return respond(True, 403, {"error": "authenticated AWS caller required"})
         req["approver"] = caller.split("/")[-1]
     missing = [k for k in ("entity_id", "event_time", "decision", "approver") if not req.get(k)]
     if missing or req["decision"] not in ("approve", "reject"):

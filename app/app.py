@@ -2,6 +2,11 @@
 
 from flask import Flask, jsonify, render_template, request
 
+if __package__:
+    from .bank_scoring import InvalidPrediction, api_transport, score_bank
+else:
+    from bank_scoring import InvalidPrediction, api_transport, score_bank
+
 
 app = Flask(__name__, static_folder="public/assets", static_url_path="/assets")
 
@@ -19,6 +24,22 @@ THRESHOLDS = {"bank": 0.98, "row": 0.96, "column": 0.95}
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.post("/api/bank-score")
+def bank_score():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="Send bank features as JSON."), 400
+    transport = app.config.get("BANK_PREDICTOR", api_transport)
+    try:
+        return jsonify(score_bank(body.get("features"), transport))
+    except InvalidPrediction:
+        return jsonify(error="Prediction service returned an invalid response."), 502
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    except (ConnectionError, TimeoutError):
+        return jsonify(error="Prediction service is unavailable; retry the same snapshot."), 503
 
 
 @app.post("/api/score")

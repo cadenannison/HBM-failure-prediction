@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteDemoActionLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-demo-action:*"
+    },
+    {
+      "Sid": "ScoreDemoBank",
+      "Effect": "Allow",
+      "Action": "sagemaker:InvokeEndpoint",
+      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-bank-demo"
+    },
+    {
+      "Sid": "StartExistingActionWorkflow",
+      "Effect": "Allow",
+      "Action": "states:StartExecution",
+      "Resource": "arn:aws:states:us-east-1:701145280839:stateMachine:panic-actions"
+    }
+  ]
+}

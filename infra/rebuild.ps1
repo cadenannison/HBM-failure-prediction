@@ -6,13 +6,18 @@
   Then it does one hourly run by hand to prove the chain works: simulate, Glue data contract, score, monitor.
 
   The fleet resumes at the current hour. The first run backfills the last 6 hours; older paused hours stay a gap.
+  The optional -EnableDemoActions switch also enables the demo action Lambda and route. Set demo_endpoint = true
+  and the approved model thresholds first. Without the switch, rebuild leaves the demo-action setting unchanged.
 
   Run:   powershell -ExecutionPolicy Bypass -File infra\rebuild.ps1        (add -NoTestRun to skip the test run)
   Then commit terraform.tfvars, so the repo says the system is running.
 #>
-param([switch]$NoTestRun)
+param([switch]$NoTestRun, [switch]$EnableDemoActions)
 $TfVars = Join-Path $PSScriptRoot "terraform\environments\dev\terraform.tfvars"
 (Get-Content $TfVars) -replace '^paused\s*=.*$', 'paused = false' | Set-Content $TfVars -Encoding ascii
+if ($EnableDemoActions) {
+  (Get-Content $TfVars) -replace '^demo_actions_enabled\s*=.*$', 'demo_actions_enabled = true' | Set-Content $TfVars -Encoding ascii
+}
 Write-Host "terraform.tfvars: paused = false. Review the plan: endpoints created, schedules enabled, alarms on."
 & (Join-Path $PSScriptRoot "terraform\tf.ps1") apply
 if ($LASTEXITCODE -ne 0) { Write-Host "Apply did not finish. Fix and rerun (it is safe to run twice)."; exit 1 }
