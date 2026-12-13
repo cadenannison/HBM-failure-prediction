@@ -136,6 +136,14 @@ what should be running; the S3 state is the record of what is.
 | Change a Lambda or the Glue job | edit the code, apply (the plan shows the new code going up) |
 | Retrain | `infra\train.ps1`, or push a change to `ml/train.py` (GitHub `Train` workflow) |
 
+### Optional demo bank actions
+
+The signed `POST /demo/actions` route and its dedicated Lambda and IAM role are defined in Terraform but disabled by default with `demo_actions_enabled = false`. Enabling them also requires `demo_endpoint = true` and the live model version's real row, column and bank thresholds. The route accepts demo-only bank and server identifiers and re-scores the submitted features before starting `panic-actions`. It never accepts a caller-supplied score or approval. A high score can cause the existing SNS topic to notify its confirmed subscribers, even if `paused = true`; agree on recipients before enabling it. The response means that an execution started, not that a notification has arrived or an approval is already pending.
+
+The separate Streamlit dashboard exposes the demo form only when `PANIC_DEMO_ACTIONS=1` and uses the operator's own signed AWS identity. Its existing approvals section remains the decision interface. The form is not a production telemetry interface: its component identifiers and input snapshots are for demonstration.
+
+The pause script sets `demo_actions_enabled = false` and applies Terraform, removing the optional Lambda, API route, role and policy. Existing pending executions are not stopped; audit records, SNS and the demo action log group remain. The independent `demo_endpoint` setting is not changed by pause and can leave the demo model available. Rebuild leaves demo actions disabled unless a person explicitly passes `-EnableDemoActions`; that switch also unpauses the full hourly fleet and requires the demo endpoint and approved thresholds, so it is not necessary for a bank-only demo. Review every Terraform plan and account for ongoing storage and monitoring charges.
+
 `tf.ps1` is plain `terraform` in `environments/dev` with your credentials; CloudShell runs `terraform -chdir=...`
 directly.
 

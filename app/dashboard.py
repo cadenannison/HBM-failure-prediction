@@ -10,11 +10,14 @@ see the fleet or approve an action, and the audit log records who approved.
 """
 import json
 import os
+from datetime import datetime, timezone
 from urllib.parse import urlencode
 
 import pandas as pd
 import requests
 import streamlit as st
+
+from demo_action_client import submit_demo_action
 
 API = os.environ.get("PANIC_API_URL", "").rstrip("/")
 PROFILE = os.environ.get("PANIC_PROFILE", "panic")
@@ -84,6 +87,38 @@ if SIGN and (problem := signing_problem()):
         st.info(f"Check that `aws sts get-caller-identity --profile {PROFILE}` works in a terminal. "
                 "If your sign-in expired, sign in again, then press Refresh.")
     st.stop()
+
+if os.environ.get("PANIC_DEMO_ACTIONS") == "1":
+    with st.expander("Demo bank action (experimental)"):
+        st.caption("This uses your AWS login. If configured, a high score starts an approval and can send an SNS notification.")
+        st.caption("Only demo bank and server identifiers are accepted. Retrying the same bank and time will not start a second action.")
+        example = {"peak_power": 1.036, "aver_power": 1.035, "temp": 0.993,
+                   "ce_row": 1, "ce_col": 1, "ce_cell": 3,
+                   "uer_row": 0, "uer_col": 0, "uer_cell": 0,
+                   "ueo_row": 0, "ueo_col": 0, "ueo_cell": 0,
+                   "all_row": 1, "all_col": 1, "all_cell": 3, "sid_0": 1, "sid_1": 0}
+        with st.form("demo-bank-action"):
+            bank_id = st.text_input("Demo bank", value="demo-bank-01")
+            server_id = st.text_input("Demo server", value="demo-server-01")
+            default_time = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+            event_time = st.text_input("Observation time (UTC)", value=default_time.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            raw_features = st.text_area("Bank features (JSON)", value=json.dumps(example, indent=2), height=250)
+            submitted = st.form_submit_button("Score and request demo action", disabled=not SIGN)
+        if not SIGN:
+            st.warning("Demo actions require an individually signed AWS request.")
+        if submitted:
+            try:
+                code, result = submit_demo_action(call, signed=SIGN, entity_id=bank_id, server_id=server_id,
+                                                  event_time=event_time, features=json.loads(raw_features))
+                if code == 202:
+                    st.success("Action started. Refresh the pending approvals list after the workflow records it.")
+                    st.cache_data.clear()
+                elif code == 200 and result.get("alert") is False:
+                    st.info("The bank score was below the threshold; no action was started.")
+                else:
+                    st.error(f"Demo action failed ({code}): {result.get('error', 'unknown error')}")
+            except (ValueError, requests.RequestException) as error:
+                st.error(f"Demo action could not be submitted: {error}")
 
 code, summary = get("/summary", hours=24)
 if code != 200:

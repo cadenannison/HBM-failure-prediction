@@ -277,6 +277,33 @@ byId('inject-form').addEventListener('submit', (event) => {
 });
 
 targets.addEventListener('change', () => selectServer(Number(targets.value)));
+byId('bank-score-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const result = byId('bank-score-result');
+  const button = event.currentTarget.querySelector('button');
+  let features;
+  try {
+    features = JSON.parse(byId('bank-features').value);
+  } catch {
+    result.textContent = 'Enter a valid JSON object of bank features.';
+    return;
+  }
+  button.disabled = true;
+  result.textContent = 'Scoring snapshot...';
+  try {
+    const response = await fetch('/api/bank-score', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ features }),
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || 'Bank scoring is unavailable.');
+    result.textContent = `Model v${body.model_version} · score ${scores(body.score)} · threshold ${scores(body.threshold)} · ${body.alert ? 'alert' : 'no alert'}. No action was started.`;
+  } catch (error) {
+    result.textContent = error.message || 'Bank scoring is unavailable.';
+  } finally {
+    button.disabled = false;
+  }
+});
 for (const button of speedButtons) button.addEventListener('click', () => setSpeed(Number(button.dataset.speed)));
 byId('step').addEventListener('click', advance);
 byId('reset').addEventListener('click', reset);
