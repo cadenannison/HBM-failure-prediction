@@ -2,35 +2,20 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "FindArtifactStore",
+      "Sid": "ArtifactStoreBucket",
       "Effect": "Allow",
       "Action": [
-        "s3:GetBucketLocation"
+        "s3:Get*",
+        "s3:List*"
       ],
       "Resource": "arn:aws:s3:::panic-dev-data-701145280839"
     },
     {
-      "Sid": "ListArtifactStore",
+      "Sid": "ArtifactStoreObjects",
       "Effect": "Allow",
       "Action": [
-        "s3:ListBucket"
-      ],
-      "Resource": "arn:aws:s3:::panic-dev-data-701145280839",
-      "Condition": {
-        "StringLike": {
-          "s3:prefix": [
-            "artifacts/mlflow/*",
-            "artifacts/mlflow"
-          ]
-        }
-      }
-    },
-    {
-      "Sid": "ReadWriteArtifacts",
-      "Effect": "Allow",
-      "Action": [
-        "s3:GetObject",
-        "s3:PutObject",
+        "s3:Get*",
+        "s3:Put*",
         "s3:DeleteObject"
       ],
       "Resource": "arn:aws:s3:::panic-dev-data-701145280839/artifacts/mlflow/*"

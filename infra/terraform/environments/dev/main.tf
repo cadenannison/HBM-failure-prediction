@@ -58,6 +58,16 @@ module "data" {
   depends_on = [module.iam]
 }
 
+# A new IAM role takes a few seconds to work everywhere. On Dec 12 the first apply created panic-mlflow's role and,
+# within 5 seconds, the MLflow App: SageMaker could not assume the role yet (CloudTrail: 4x "unable to perform
+# sts:AssumeRole"), and the app ended CreateFailed. This waits once, when the roles are new; later applies skip it.
+resource "time_sleep" "iam_propagation" {
+  create_duration = "30s"
+  triggers = {
+    roles = join(",", sort(values(module.iam.role_arns)))
+  }
+}
+
 module "ml" {
   source                   = "../../modules/ml"
   region                   = var.region
@@ -78,7 +88,7 @@ module "ml" {
   git_commit               = var.git_commit
   git_commit_time          = var.git_commit_time
 
-  depends_on = [module.iam] # roles must have their policies before SageMaker uses them
+  depends_on = [module.iam, time_sleep.iam_propagation] # roles must exist, have their policies, and work everywhere
 }
 
 module "monitoring" {

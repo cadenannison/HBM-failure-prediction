@@ -120,6 +120,10 @@ serves the live bank version on `panic-bank-demo` (paused or not) behind `tf.ps1
   `infra\train.ps1`'s output (needed for `paused = false` and for `demo_endpoint = true`).
 - Warning `replay_pool_present`: step 3 was skipped. Run it and plan again.
 - `AccessDenied` on the state bucket: you are signed in to another account. `aws sts get-caller-identity --profile panic`.
+- MLflow App `panic-mlflow` stuck in `CreateFailed` (Dec 12, first apply): SageMaker could not assume the brand-new
+  role yet. Fixed by the `time_sleep` before the ML module. To recreate a failed app:
+  `infra\terraform\tf.ps1 apply '-replace=module.ml.aws_sagemaker_mlflow_app.this'` (keep the quotes: Windows
+  PowerShell splits unquoted arguments at the dot). Until the app exists, `panic-training` cannot be created.
 
 ## Day to day
 
