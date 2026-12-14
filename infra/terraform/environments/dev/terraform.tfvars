@@ -22,7 +22,7 @@ retained_model_versions = []
 # Alert thresholds, from each version's evaluation.json (alert_threshold). 0 = not trained yet: Terraform refuses to
 # unpause until the live version has real values. infra/train.ps1 prints this block after training.
 model_thresholds = {
-  "1" = { row = 0, col = 0, bank = 0 }
+  "1" = { row = 0.96, col = 0.95, bank = 0.98 } # v1, trained Dec 13 (execution mh14t1hpsks5, commit 55e5cd2)
 }
 
 # Serverless endpoint size. A new account may cap concurrency at 10 in total across all serverless endpoints, so
