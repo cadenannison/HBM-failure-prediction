@@ -38,9 +38,12 @@ infra/train.ps1           one training run by hand: upload code, run the pipelin
 | Glue + Feature Store (Lab 2) | data contract job, online + offline feature groups | modules/data |
 | MLflow App (Lab 3) | every training run and evaluation-study result tracked | modules/ml, ml/tracking.py |
 | Model Registry with human approval (Labs 3 to 5) | groups panic-row/col/bank/server | modules/ml |
-| CI/CD: push, test, build, evaluate, register (Lab 4) | GitHub Actions `CI` and `Train` (OIDC, no stored keys) | infra/ci/*.yml |
+| CI on every push and pull request (Lab 4) | GitHub Actions `CI` (tests, lint, secret scan, Terraform validate) | infra/ci/ci.yml |
+| CD: CodePipeline + CodeBuild + manual approval, pytest model gates (Lab 4) | stack `panic-cicd`: push to model code, test, train, gate, auto-reject, approve | modules/cicd, pipeline.yaml, buildspec.yml, tests/gates |
+| Local validation with LocalStack (Labs 1, 2) | storage + IAM modules applied to the emulator | environments/local, docker-compose.yml, scripts/validate-local.ps1 |
+| Verify and teardown evidence (all labs) | PASS/FAIL per check, saved under docs/evidence | scripts/verify.py |
 | Controlled deployment (Lab 5) | shadow endpoints, promote and roll back by version number | terraform.tfvars |
-| CloudWatch alarms and dashboard (Lab 6) | eight alarms, PANIC dashboard | modules/monitoring |
+| CloudWatch alarms and dashboard (Lab 6) | eight alarms, PANIC dashboard (plus the CI build-failure alarm in panic-cicd) | modules/monitoring |
 | Evidently drift (Lab 6) | daily report over every feature, HTML in S3 | monitoring/evidently_report.py |
 
 Not used, on purpose: **a VPC with a NAT gateway (Labs 1, 2).** Every PANIC component is a managed serverless
@@ -179,10 +182,28 @@ them can't write to `.github/`).
   PendingManualApproval). `infra/train.ps1` does the same from a laptop. It signs in to AWS with GitHub's OIDC token for the `panic-github-deploy` role, which
   can only upload the two code files and start and watch `panic-training`.
 
+### CodePipeline (Lab 4), since Dec 13
+
+`tf.ps1 apply` also builds the `panic-cicd` CloudFormation stack from the repo-root `pipeline.yaml`, the class's
+template layout: CodeBuild project `panic-ci` (runs `buildspec.yml`), pipeline `panic-cicd` (Source, Build,
+ManualApproval), approvals topic `panic-model-approvals` (alert_emails are subscribed) and the
+`panic-ci-build-failure` alarm. A push to `main` that changes the model code (`ml/train.py`, `ml/tracking.py`,
+`ml/evaluate.py`, `reliability/approve.py`, `tests/gates/`, `scripts/ci_collect.py`, `buildspec.yml`) runs it.
+
+**Once, by a person:** the GitHub connection `panic-github` is created PENDING. Someone with admin rights on the
+GitHub repository (Caden, its owner) opens Developer Tools > Settings > Connections > `panic-github` > Update pending
+connection, and installs the AWS Connector for GitHub app on the repository. `tf.ps1 output cicd` shows
+`connection_status`; it must read AVAILABLE. Then CodePipeline > `panic-cicd` > Release change runs it once.
+
+The build trains with the pipeline Terraform deployed; it never creates or changes the pipeline definition. The
+GitHub Actions `Train` workflow does the same job without the gates and is kept as a fallback (not in
+`.github/workflows`). Approving a run: [runbook](../../docs/runbook.md#approve-a-model-version).
+
 ## Cost of what Terraform adds
 
 MLflow App: no charge. Evidently job: about 2 minutes of ml.t3.medium a day, under 10 cents a month. Point-in-time
 recovery on the audit table and S3 lifecycle rules: cents. AWS Budgets: the first two budgets are free.
+CodePipeline + CodeBuild: about $1.80 a month at eight model-code pushes (line items: `docs/cost-model.csv`).
 
 ## Final teardown (after Dec 17)
 

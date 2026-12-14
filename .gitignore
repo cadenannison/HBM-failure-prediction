@@ -33,3 +33,6 @@ __pycache__/
 CLAUDE.local.md
 .claude/worktrees/
 .DS_Store
+
+# LocalStack scratch (scripts/validate-local.ps1)
+.localstack/

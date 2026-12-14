@@ -43,3 +43,15 @@ output "github_deploy_role_arn" {
 output "alarms" {
   value = module.monitoring.alarm_names
 }
+
+output "cicd" {
+  description = "CodePipeline (Lab 4). The GitHub connection is PENDING until authorized once in the console."
+  value = {
+    pipeline            = module.cicd.pipeline_name
+    codebuild_project   = module.cicd.codebuild_project
+    github_connection   = module.cicd.connection_arn
+    connection_status   = module.cicd.connection_status
+    approvals_topic     = module.cicd.approvals_topic_arn
+    build_failure_alarm = module.cicd.build_failure_alarm
+  }
+}

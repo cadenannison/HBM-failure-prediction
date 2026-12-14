@@ -7,6 +7,7 @@
 #   api         IAM-signed operator API (and POST /predict for the demo app)
 #   predict     the demo app's on-demand bank prediction Lambda
 #   monitoring  SNS, alarms, dashboard, Evidently drift, budget      (Labs 1, 6)
+#   cicd        CodePipeline + CodeBuild + manual approval (pipeline.yaml, buildspec.yml)  (Lab 4)
 # Hosted in RJ's account 701145280839. How to deploy it there, pause, promote and roll back: ../../README.md
 
 locals {
@@ -140,6 +141,17 @@ module "api" {
   predict_function_arn     = module.predict.function_arn
   demo_actions_enabled     = var.demo_actions_enabled
   demo_action_function_arn = module.predict.demo_action_function_arn
+}
+
+# ---- CI/CD (Lab 4): a push that changes the model code tests, trains, gates and asks for approval ----
+module "cicd" {
+  source            = "../../modules/cicd"
+  account_id        = var.account_id
+  github_repository = var.github_repository
+  template_file     = "${local.repo_root}/pipeline.yaml"
+  data_bucket       = module.storage.bucket
+  training_pipeline = "panic-training" # by name, not module.ml: CI/CD can be built while the ML module is still failing
+  notify_emails     = var.alert_emails
 }
 
 # ---- CI/CD: GitHub Actions signs in with short-lived OIDC tokens (no AWS keys stored in GitHub) ----

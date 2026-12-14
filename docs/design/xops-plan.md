@@ -23,6 +23,7 @@ flowchart LR
 | Stage | Service | Proof |
 |---|---|---|
 | CI on every pull request: secret scan, lint, security lint, tests (134 pass) | GitHub Actions | `.github/workflows/ci.yml` |
+| CD on a push to `main` that changes the model code (Dec 13, Lab 4): tests, train every level, pytest model gates on what was trained, auto-reject on a red build, then ManualApproval | CodePipeline `panic-cicd`, CodeBuild `panic-ci` | `pipeline.yaml`, `buildspec.yml`, `tests/gates/` |
 | Train, Evaluate, Check, Register per level (12 top-level steps) | SageMaker Pipelines | `ml/make_pipeline.py` |
 | Gate: lift at least 10 (`MinLift`) and recall at least 0.30 (`MinRecall`) | Condition step | `ml/make_pipeline.py` |
 | Register as `PendingManualApproval` only | Model Registry, groups `panic-row`, `panic-col`, `panic-bank`, `panic-server` | `docs/contracts.md` |
@@ -49,10 +50,11 @@ It prints the approve command with the evidence in the approval description. It 
 | Scheduled | Weekly EventBridge Scheduler starting the pipeline, created disabled | Designed, not built. Owner Caden (`docs/lanes/mlops-reliability-plan.md`, prompt 6) |
 | Performance | `panic-drift` or `panic-live-recall` in ALARM starts the pipeline | Designed, not built. Same owner |
 | Manual today | The `panic-drift` and `panic-live-recall` runbook sections tell Caden when to ask RJ to retrain | Built (`docs/runbook.md`) |
+| Code change | A push that changes `ml/train.py`, `ml/evaluate.py`, the gates or the buildspec retrains and gates every level | Built Dec 13 (`pipeline.yaml` trigger file paths) |
 
 ## 4. Lineage
 
-Every registered version carries `git_commit`, `training_data` (the S3 URI) and `definition_built_utc` in its metadata. The execution id is in the model artifact path (`ml/make_pipeline.py`). `approve.py` fails a version with a missing or `-dirty` commit, and v4, registered before lineage existed, fails that line (`reliability/approve.py`). A content hash of the training data is not recorded (gap, owner Caden, with the Prep step).
+Every registered version carries `git_commit`, `training_data` (the S3 URI) and `definition_built_utc` in its metadata; a CodePipeline run adds `ci_commit`, `ci_build` and `pipeline_execution` (`scripts/ci_collect.py`, the class's lab4-lineage step). The execution id is in the model artifact path (`ml/make_pipeline.py`). `approve.py` fails a version with a missing or `-dirty` commit, and v4, registered before lineage existed, fails that line (`reliability/approve.py`). A content hash of the training data is not recorded (gap, owner Caden, with the Prep step).
 
 ## 5. XOps maturity (course Levels 0 to 4)
 
@@ -71,6 +73,7 @@ I rate these levels from the evidence; the team should confirm them.
 | Metric | Today |
 |---|---|
 | Deployment frequency | Not yet measured: infra scripts leave no deploy log. Git shows 10 build commits on Dec 1 to 3 |
+| From Dec 13 | CodePipeline keeps every run (`aws codepipeline list-pipeline-executions --pipeline-name panic-cicd`): runs per week, commit-to-approval time and failed-run share come from it |
 | Lead time for changes | Not yet measured: needs pull request timestamps |
 | Change failure rate | Not yet measured: no incident notes exist (`docs/incidents/` is not created) |
 | Mean time to restore | Not yet measured: the drills produce the first value |

@@ -127,6 +127,12 @@ variable "evidently" {
 
 # ---- CI/CD (GitHub Actions deploys training code and runs the pipeline through OIDC, no stored keys) ----
 
+variable "github_repository" {
+  type        = string
+  default     = "cadenannison/HBM-failure-prediction"
+  description = "owner/repo the CodePipeline source stage pulls (modules/cicd)"
+}
+
 variable "create_github_oidc_provider" {
   type        = bool
   default     = true
