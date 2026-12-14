@@ -77,9 +77,18 @@ def test_a_paused_or_untrained_stack_has_no_models_to_point_at():
         body = re.search(rf'resource "{resource}" "this" \{{(.*?)\n\}}', ml, re.S).group(1)
         assert "for_each" in body and "local.serving" in body, resource
     tfvars = text(DEV / "terraform.tfvars")
-    assert re.search(r"(?m)^paused\s*=\s*true", tfvars)  # nothing serves until a person approves a model
     assert "(var.paused && !var.demo_endpoint) || alltrue" in text(DEV / "variables.tf")  # serving needs thresholds
-    assert re.search(r"(?m)^demo_endpoint\s*=\s*false", tfvars)  # the demo endpoint waits for a trained model too
+    # The committed state follows the same rule (it used to pin the Dec 10 state, paused with the demo off, which
+    # broke as soon as v1 was trained and approved): whatever serves, unpaused or the demo endpoint, serves the live
+    # version on its real thresholds from training. Paused with the demo off, nothing serves.
+    def on(name):
+        return re.search(rf"(?m)^{name}\s*=\s*(true|false)\s*$", tfvars).group(1) == "true"
+    live = re.search(r"(?m)^live_model_version\s*=\s*(\d+)", tfvars).group(1)
+    block = re.search(rf'(?m)^\s*"{live}"\s*=\s*\{{([^}}]*)\}}', tfvars)
+    thresholds = {k: float(v) for k, v in re.findall(r"(\w+)\s*=\s*([\d.]+)", block.group(1))} if block else {}
+    if not on("paused") or on("demo_endpoint"):
+        assert set(thresholds) == {"row", "col", "bank"}, f"version {live} serves without thresholds: {thresholds}"
+        assert all(0 < t < 1 for t in thresholds.values()), f"version {live} serves on placeholder thresholds: {thresholds}"
 
 
 def test_terraform_uploads_what_a_fresh_account_is_missing():
