@@ -7,7 +7,7 @@ paused = true
 
 # The demo app's POST /predict endpoint (panic-bank-demo): the live bank version, on even while paused. Turn it on
 # once the live version has real thresholds below.
-demo_endpoint = false
+demo_endpoint = true
 
 # The optional signed demo action route is off until explicitly enabled; pausing turns it off again.
 demo_actions_enabled = false
