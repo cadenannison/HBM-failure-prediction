@@ -3,7 +3,7 @@
 
 # Paused = no hourly runs, no endpoints, alarm emails muted, data kept. infra/teardown.ps1 / infra/rebuild.ps1 flip it.
 # Stays true until the first training run is approved (infra/train.ps1 prints what to set below).
-paused = true
+paused = false
 
 # The demo app's POST /predict endpoint (panic-bank-demo): the live bank version, on even while paused. Turn it on
 # once the live version has real thresholds below.
