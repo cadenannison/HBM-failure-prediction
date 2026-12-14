@@ -7,6 +7,7 @@
 #   api         IAM-signed operator API (and POST /predict for the demo app)
 #   predict     the demo app's on-demand bank prediction Lambda
 #   monitoring  SNS, alarms, dashboard, Evidently drift, budget      (Labs 1, 6)
+#   retraining  weekly and drift triggers for the training pipeline
 # Hosted in RJ's account 701145280839. How to deploy it there, pause, promote and roll back: ../../README.md
 
 locals {
@@ -26,6 +27,7 @@ locals {
     "panic-hourly-states"       = { trust = "states-trust.json", policy = "hourly-states-policy.json" }
     "panic-scheduler"           = { trust = "scheduler-trust.json", policy = "scheduler-policy.json" }
     "panic-lambda-predict"      = { trust = "lambda-trust.json", policy = "lambda-predict-policy.json" }
+    "panic-retrain-trigger"     = { trust = "retrain-trigger-trust.json", policy = "retrain-trigger-policy.json" }
     # new with Terraform
     "panic-mlflow"        = { trust = "sagemaker-trust.json", policy = "mlflow-artifacts-policy.json", description = "PANIC MLflow App: read and write its artifact store", policy_description = "MLflow artifact store under artifacts/mlflow/ only" }
     "panic-github-deploy" = { trust = "github-deploy-trust.json", policy = "github-deploy-policy.json", description = "GitHub Actions on main: upload training code, run the training pipeline", policy_description = "Upload training code and run the PANIC training pipeline" }
@@ -93,6 +95,21 @@ module "monitoring" {
   budget_alert_emails = var.budget_alert_emails
   alert_emails        = var.alert_emails
   evidently           = var.evidently
+
+  depends_on = [module.iam]
+}
+
+# Retraining triggers: they only start the pipeline, and a person still approves what it registers.
+module "retraining" {
+  source         = "../../modules/retraining"
+  paused         = var.paused
+  weekly_enabled = var.retraining.weekly_enabled
+  drift_enabled  = var.retraining.drift_enabled
+  schedule       = "cron(0 6 ? * SUN *)"
+  timezone       = "America/Denver"
+  pipeline_name  = module.ml.pipeline_name
+  pipeline_arn   = "arn:aws:sagemaker:${var.region}:${var.account_id}:pipeline/${module.ml.pipeline_name}"
+  role_arn       = module.iam.role_arns["panic-retrain-trigger"]
 
   depends_on = [module.iam]
 }

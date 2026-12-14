@@ -185,6 +185,8 @@ Postmortem required: yes if a part failed while its action was stuck.
 recall under 0.5, all levels, graded at H+2). Secondary: "Live precision" and "Failures flagged before they
 happened" on the dashboard.
 
+When this alarm enters ALARM it also starts a `panic-training` run (unless the system is paused or `drift_enabled` is false); the new versions still wait for Caden's approval.
+
 **Triage (< 5 minutes).**
 1. PANIC dashboard > "Live recall": which level, and since when?
 2. Check for drift first ([panic-drift](#panic-drift)): moved inputs are the usual cause.
@@ -233,6 +235,8 @@ Postmortem required: no, unless the hour was refused (over 20%).
 
 **Detection.** P3. Telemetry moved away from what the models were tested on: worst feature PSI over 0.25 for three
 hours in a row. Secondary: `monitoring/drift/` in S3 and the dashboard's "Feature drift".
+
+When this alarm enters ALARM it also starts a `panic-training` run (unless the system is paused or `drift_enabled` is false); the new versions still wait for Caden's approval.
 
 **Triage (< 5 minutes).**
 1. `monitoring/drift/` in S3: which level and feature. PSI under 0.1 stable, 0.1 to 0.25 watch, over 0.25 moved.

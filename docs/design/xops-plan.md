@@ -2,7 +2,7 @@
 
 Owner: Caden Annison (MLOps and reliability). Draft for the design document, Dec 8. Every claim names the file that proves it.
 
-**Bottom line.** A model reaches production only by passing three checks in order: the pipeline's lift and recall gate, Caden's approval after a champion comparison, and a 24-hour shadow gate. Nothing is approved by a machine, and rollback is one set of saved commands. Retraining triggers, MLflow, Evidently and a Prep step are not built yet; each is listed as a gap with an owner.
+**Bottom line.** A model reaches production only by passing three checks in order: the pipeline's lift and recall gate, Caden's approval after a champion comparison, and a 24-hour shadow gate. Nothing is approved by a machine, and rollback is one set of saved commands. MLflow, Evidently and a Prep step are not built yet; each is listed as a gap with an owner.
 
 ```mermaid
 flowchart LR
@@ -46,8 +46,8 @@ It prints the approve command with the evidence in the approval description. It 
 
 | Trigger | Design | State |
 |---|---|---|
-| Scheduled | Weekly EventBridge Scheduler starting the pipeline, created disabled | Designed, not built. Owner Caden (`docs/lanes/mlops-reliability-plan.md`, prompt 6) |
-| Performance | `panic-drift` or `panic-live-recall` in ALARM starts the pipeline | Designed, not built. Same owner |
+| Scheduled | Weekly EventBridge Scheduler starting the pipeline, created disabled | Built (Terraform, modules/retraining), weekly off by default |
+| Performance | `panic-drift` or `panic-live-recall` in ALARM starts the pipeline | Built (Terraform, modules/retraining), weekly off by default |
 | Manual today | The `panic-drift` and `panic-live-recall` runbook sections tell Caden when to ask RJ to retrain | Built (`docs/runbook.md`) |
 
 ## 4. Lineage

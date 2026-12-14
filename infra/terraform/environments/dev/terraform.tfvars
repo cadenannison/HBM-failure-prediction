@@ -30,3 +30,12 @@ model_thresholds = {
 # "Maximum total concurrency that can be allocated across all serverless endpoints" in Service Quotas (SageMaker),
 # or set this to 1 while shadowing. The scorer and the demo call one request at a time, so 1 or 2 is plenty.
 endpoint_max_concurrency = 2
+
+# Retraining triggers. Each only starts panic-training; versions wait for Caden's approval. Both are off while paused.
+#   drift_enabled   a run when panic-drift or panic-live-recall enters ALARM
+#   weekly_enabled  a run every Sunday 06:00 Mountain time. Turning it on costs about $0.02 a run (docs/cost.md),
+#                   about $0.09 a month, and adds versions to the registry that someone has to review or ignore.
+retraining = {
+  weekly_enabled = false
+  drift_enabled  = true
+}

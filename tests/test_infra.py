@@ -1,5 +1,6 @@
 """Static checks on the infrastructure files: valid JSON, least-privilege IAM, workflows wired correctly."""
 import json
+import re
 
 import pytest
 
@@ -84,3 +85,56 @@ def test_every_alarm_emails_the_team_and_is_on_the_dashboard():
     assert alarms and shown == set(alarms)
     for name, a in alarms.items():
         assert a["AlarmName"] == name and a["AlarmActions"] == ["arn:aws:sns:us-east-1:701145280839:panic-alerts"]
+
+
+RETRAINING = (ROOT / "infra" / "terraform" / "modules" / "retraining" / "main.tf").read_text(encoding="utf-8")
+DEV = ROOT / "infra" / "terraform" / "environments" / "dev"
+
+
+def test_retrain_trigger_may_only_start_the_training_pipeline():
+    (s,) = statements(ROOT / "infra" / "iam" / "retrain-trigger-policy.json")
+    assert as_list(s["Action"]) == ["sagemaker:StartPipelineExecution"]
+    assert as_list(s["Resource"]) == ["arn:aws:sagemaker:us-east-1:701145280839:pipeline/panic-training"]
+
+
+def test_only_scheduler_and_events_may_assume_the_retrain_trigger_role():
+    (s,) = statements(ROOT / "infra" / "iam" / "retrain-trigger-trust.json")
+    assert s["Action"] == "sts:AssumeRole" and set(s["Principal"]) == {"Service"}
+    assert sorted(as_list(s["Principal"]["Service"])) == ["events.amazonaws.com", "scheduler.amazonaws.com"]
+    main = (DEV / "main.tf").read_text(encoding="utf-8")
+    assert re.search(r'"panic-retrain-trigger"\s+= \{ trust = "retrain-trigger-trust.json", '
+                     r'policy = "retrain-trigger-policy.json" \}', main)
+
+
+def test_drift_rule_fires_only_when_one_of_the_two_alarms_enters_alarm():
+    assert re.search(r'source\s+= \["aws.cloudwatch"\]', RETRAINING)
+    assert re.search(r'"detail-type"\s+= \["CloudWatch Alarm State Change"\]', RETRAINING)
+    names = json.loads(re.search(r"alarmName\s+= (\[.*?\])", RETRAINING).group(1))
+    assert sorted(names) == ["panic-drift", "panic-live-recall"]
+    for name in names:
+        assert (ROOT / "infra" / "monitoring" / "alarms" / f"{name}.json").exists()
+    assert re.findall(r"state\s+= \{ value = (\[.*?\]) \}", RETRAINING) == ['["ALARM"]']
+
+
+def test_pausing_disables_both_retraining_triggers():
+    for switch in ("weekly_enabled", "drift_enabled"):
+        assert re.search(rf'state\s+= !var.paused && var.{switch} \? "ENABLED" : "DISABLED"', RETRAINING), switch
+
+
+def test_weekly_schedule_sends_the_fields_the_api_requires():
+    assert re.search(r"PipelineName\s+= var.pipeline_name", RETRAINING)
+    assert '"panic-retrain-weekly-<aws.scheduler.execution-id>"' in RETRAINING
+
+
+def test_weekly_retraining_is_off_by_default():
+    for name in ("terraform.tfvars", "variables.tf"):
+        text = (DEV / name).read_text(encoding="utf-8")
+        assert re.findall(r"(?m)^\s*weekly_enabled\s*=\s*(\w+)$", text)[-1] == "false", name
+
+
+def test_weekly_request_token_is_new_on_every_run_and_long_enough():
+    (prefix,) = re.findall(r'ClientRequestToken\s+= "([^"<]*)<aws\.scheduler\.execution-id>"', RETRAINING)
+    example_id = "d32c5kddcf5bb8c3"  # the execution-id example in the Scheduler user guide
+    assert 32 <= len(prefix + example_id) <= 128
+    # jsonencode escapes < and >; Scheduler only fills in the literal form
+    assert r'"\\u003c", "<"), "\\u003e", ">")' in RETRAINING
