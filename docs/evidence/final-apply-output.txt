@@ -1,0 +1,1215 @@
+aws_iam_openid_connect_provider.github[0]: Refreshing state... [id=arn:aws:iam::701145280839:oidc-provider/token.actions.githubusercontent.com]
+module.api.aws_apigatewayv2_api.this: Refreshing state... [id=voglyl9mih]
+module.storage.aws_s3_bucket.data: Refreshing state... [id=panic-dev-data-701145280839]
+module.storage.aws_dynamodb_table.audit: Refreshing state... [id=panic-audit]
+module.api.aws_apigatewayv2_stage.default: Refreshing state... [id=$default]
+module.iam.aws_iam_role.this["panic-sagemaker-execution"]: Refreshing state... [id=panic-sagemaker-execution]
+module.iam.aws_iam_role.this["panic-lambda-approval"]: Refreshing state... [id=panic-lambda-approval]
+module.iam.aws_iam_role.this["panic-lambda-api"]: Refreshing state... [id=panic-lambda-api]
+module.iam.aws_iam_role.this["panic-lambda-monitor"]: Refreshing state... [id=panic-lambda-monitor]
+module.iam.aws_iam_role.this["panic-lambda-sim"]: Refreshing state... [id=panic-lambda-sim]
+module.iam.aws_iam_role.this["panic-scheduler"]: Refreshing state... [id=panic-scheduler]
+module.iam.aws_iam_role.this["panic-github-deploy"]: Refreshing state... [id=panic-github-deploy]
+module.iam.aws_iam_role.this["panic-hourly-states"]: Refreshing state... [id=panic-hourly-states]
+module.iam.aws_iam_role.this["panic-glue-etl"]: Refreshing state... [id=panic-glue-etl]
+module.iam.aws_iam_role.this["panic-lambda-score"]: Refreshing state... [id=panic-lambda-score]
+module.iam.aws_iam_role.this["panic-stepfunctions"]: Refreshing state... [id=panic-stepfunctions]
+module.iam.aws_iam_role.this["panic-lambda-predict"]: Refreshing state... [id=panic-lambda-predict]
+module.iam.aws_iam_role.this["panic-mlflow"]: Refreshing state... [id=panic-mlflow]
+module.iam.aws_iam_policy.this["panic-lambda-sim"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-lambda-sim]
+module.iam.aws_iam_policy.this["panic-mlflow"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-mlflow]
+module.iam.aws_iam_policy.this["panic-lambda-predict"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-lambda-predict]
+module.iam.aws_iam_policy.this["panic-scheduler"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-scheduler]
+module.iam.aws_iam_policy.this["panic-github-deploy"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-github-deploy]
+module.iam.aws_iam_policy.this["panic-sagemaker-execution"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-sagemaker-execution]
+module.iam.aws_iam_policy.this["panic-glue-etl"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-glue-etl]
+module.iam.aws_iam_policy.this["panic-stepfunctions"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-stepfunctions]
+module.iam.aws_iam_policy.this["panic-lambda-score"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-lambda-score]
+module.iam.aws_iam_policy.this["panic-hourly-states"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-hourly-states]
+module.iam.aws_iam_policy.this["panic-lambda-api"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-lambda-api]
+module.iam.aws_iam_policy.this["panic-lambda-approval"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-lambda-approval]
+module.iam.aws_iam_policy.this["panic-lambda-monitor"]: Refreshing state... [id=arn:aws:iam::701145280839:policy/panic-lambda-monitor]
+module.iam.aws_iam_role_policy_attachment.this["panic-mlflow"]: Refreshing state... [id=panic-mlflow/arn:aws:iam::701145280839:policy/panic-mlflow]
+module.iam.aws_iam_role_policy_attachment.this["panic-sagemaker-execution"]: Refreshing state... [id=panic-sagemaker-execution/arn:aws:iam::701145280839:policy/panic-sagemaker-execution]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-predict"]: Refreshing state... [id=panic-lambda-predict/arn:aws:iam::701145280839:policy/panic-lambda-predict]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-approval"]: Refreshing state... [id=panic-lambda-approval/arn:aws:iam::701145280839:policy/panic-lambda-approval]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-monitor"]: Refreshing state... [id=panic-lambda-monitor/arn:aws:iam::701145280839:policy/panic-lambda-monitor]
+module.iam.aws_iam_role_policy_attachment.this["panic-github-deploy"]: Refreshing state... [id=panic-github-deploy/arn:aws:iam::701145280839:policy/panic-github-deploy]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-sim"]: Refreshing state... [id=panic-lambda-sim/arn:aws:iam::701145280839:policy/panic-lambda-sim]
+module.iam.aws_iam_role_policy_attachment.this["panic-hourly-states"]: Refreshing state... [id=panic-hourly-states/arn:aws:iam::701145280839:policy/panic-hourly-states]
+module.iam.aws_iam_role_policy_attachment.this["panic-glue-etl"]: Refreshing state... [id=panic-glue-etl/arn:aws:iam::701145280839:policy/panic-glue-etl]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-score"]: Refreshing state... [id=panic-lambda-score/arn:aws:iam::701145280839:policy/panic-lambda-score]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-api"]: Refreshing state... [id=panic-lambda-api/arn:aws:iam::701145280839:policy/panic-lambda-api]
+module.iam.aws_iam_role_policy_attachment.this["panic-scheduler"]: Refreshing state... [id=panic-scheduler/arn:aws:iam::701145280839:policy/panic-scheduler]
+module.iam.aws_iam_role_policy_attachment.this["panic-stepfunctions"]: Refreshing state... [id=panic-stepfunctions/arn:aws:iam::701145280839:policy/panic-stepfunctions]
+module.predict.aws_cloudwatch_log_group.predict: Refreshing state... [id=/aws/lambda/panic-predict]
+module.monitoring.aws_sns_topic.alerts: Refreshing state... [id=arn:aws:sns:us-east-1:701145280839:panic-alerts]
+module.ml.aws_sagemaker_model_package_group.this["col"]: Refreshing state... [id=panic-col]
+module.ml.aws_sagemaker_model_package_group.this["bank"]: Refreshing state... [id=panic-bank]
+module.ml.aws_sagemaker_model_package_group.this["server"]: Refreshing state... [id=panic-server]
+module.ml.aws_sagemaker_model_package_group.this["row"]: Refreshing state... [id=panic-row]
+module.workflows.aws_sfn_state_machine.actions: Refreshing state... [id=arn:aws:states:us-east-1:701145280839:stateMachine:panic-actions]
+module.monitoring.aws_cloudwatch_dashboard.panic: Refreshing state... [id=PANIC]
+module.data.aws_sagemaker_feature_group.this["bank"]: Refreshing state... [id=panic-bank-features]
+module.data.aws_sagemaker_feature_group.this["row"]: Refreshing state... [id=panic-row-features]
+module.data.aws_sagemaker_feature_group.this["col"]: Refreshing state... [id=panic-col-features]
+module.storage.aws_s3_bucket_versioning.data: Refreshing state... [id=panic-dev-data-701145280839]
+module.storage.aws_s3_bucket_server_side_encryption_configuration.data: Refreshing state... [id=panic-dev-data-701145280839]
+module.storage.aws_s3_bucket_public_access_block.data: Refreshing state... [id=panic-dev-data-701145280839]
+module.predict.aws_lambda_function.predict: Refreshing state... [id=panic-predict]
+module.monitoring.aws_cloudwatch_metric_alarm.this["panic-hourly-failed"]: Refreshing state... [id=panic-hourly-failed]
+module.monitoring.aws_cloudwatch_metric_alarm.this["panic-alert-storm"]: Refreshing state... [id=panic-alert-storm]
+module.monitoring.aws_cloudwatch_metric_alarm.this["panic-drift"]: Refreshing state... [id=panic-drift]
+module.monitoring.aws_cloudwatch_metric_alarm.this["panic-hourly-missed"]: Refreshing state... [id=panic-hourly-missed]
+module.monitoring.aws_cloudwatch_metric_alarm.this["panic-live-recall"]: Refreshing state... [id=panic-live-recall]
+module.monitoring.aws_cloudwatch_metric_alarm.this["panic-hourly-slow"]: Refreshing state... [id=panic-hourly-slow]
+module.monitoring.aws_cloudwatch_metric_alarm.this["panic-actions-failed"]: Refreshing state... [id=panic-actions-failed]
+module.monitoring.aws_cloudwatch_metric_alarm.this["panic-data-quality"]: Refreshing state... [id=panic-data-quality]
+module.ml.aws_sagemaker_mlflow_app.this: Refreshing state... [name=panic-mlflow]
+module.monitoring.aws_s3_object.evidently_code: Refreshing state... [id=panic-dev-data-701145280839/artifacts/code/monitoring/evidently_report.py]
+module.data.aws_s3_object.glue_script: Refreshing state... [id=panic-dev-data-701145280839/artifacts/code/glue/validate_and_ingest.py]
+module.data.aws_s3_object.training_data["data_for_bank-level_prediction.csv"]: Refreshing state... [id=panic-dev-data-701145280839/processed/calchas/data_for_bank-level_prediction.csv]
+module.data.aws_s3_object.training_data["data_for_row-level_prediction.csv"]: Refreshing state... [id=panic-dev-data-701145280839/processed/calchas/data_for_row-level_prediction.csv]
+module.data.aws_s3_object.training_data["data_for_col-level_prediction.csv"]: Refreshing state... [id=panic-dev-data-701145280839/processed/calchas/data_for_col-level_prediction.csv]
+module.data.aws_s3_object.training_data["data_for_server-level_prediction.csv"]: Refreshing state... [id=panic-dev-data-701145280839/processed/calchas/data_for_server-level_prediction.csv]
+module.data.aws_s3_object.replay_pool["row/sequence.csv"]: Refreshing state... [id=panic-dev-data-701145280839/simulation/pool/row/sequence.csv]
+module.data.aws_s3_object.replay_pool["row/addresses.csv"]: Refreshing state... [id=panic-dev-data-701145280839/simulation/pool/row/addresses.csv]
+module.data.aws_s3_object.replay_pool["col/addresses.csv"]: Refreshing state... [id=panic-dev-data-701145280839/simulation/pool/col/addresses.csv]
+module.data.aws_s3_object.replay_pool["col/sequence.csv"]: Refreshing state... [id=panic-dev-data-701145280839/simulation/pool/col/sequence.csv]
+module.data.aws_s3_object.replay_pool["bank/addresses.csv"]: Refreshing state... [id=panic-dev-data-701145280839/simulation/pool/bank/addresses.csv]
+module.data.aws_s3_object.replay_pool["bank/sequence.csv"]: Refreshing state... [id=panic-dev-data-701145280839/simulation/pool/bank/sequence.csv]
+module.data.aws_glue_job.validate_ingest: Refreshing state... [id=panic-validate-ingest]
+module.monitoring.aws_scheduler_schedule.drift_report: Refreshing state... [id=default/panic-drift-report]
+module.workflows.aws_cloudwatch_log_group.lambda["panic-score-hour"]: Refreshing state... [id=/aws/lambda/panic-score-hour]
+module.workflows.aws_cloudwatch_log_group.lambda["panic-monitor"]: Refreshing state... [id=/aws/lambda/panic-monitor]
+module.workflows.aws_cloudwatch_log_group.lambda["panic-sim-tick"]: Refreshing state... [id=/aws/lambda/panic-sim-tick]
+module.workflows.aws_cloudwatch_log_group.lambda["panic-api"]: Refreshing state... [id=/aws/lambda/panic-api]
+module.workflows.aws_cloudwatch_log_group.lambda["panic-request-approval"]: Refreshing state... [id=/aws/lambda/panic-request-approval]
+module.workflows.aws_cloudwatch_log_group.lambda["panic-decide"]: Refreshing state... [id=/aws/lambda/panic-decide]
+module.workflows.aws_lambda_function.this["panic-request-approval"]: Refreshing state... [id=panic-request-approval]
+module.workflows.aws_lambda_function.this["panic-sim-tick"]: Refreshing state... [id=panic-sim-tick]
+module.workflows.aws_lambda_function.this["panic-monitor"]: Refreshing state... [id=panic-monitor]
+module.workflows.aws_lambda_function.this["panic-decide"]: Refreshing state... [id=panic-decide]
+module.workflows.aws_lambda_function.this["panic-api"]: Refreshing state... [id=panic-api]
+module.workflows.aws_lambda_function.this["panic-score-hour"]: Refreshing state... [id=panic-score-hour]
+module.storage.aws_s3_bucket_lifecycle_configuration.data: Refreshing state... [id=panic-dev-data-701145280839]
+module.workflows.aws_sfn_state_machine.hourly: Refreshing state... [id=arn:aws:states:us-east-1:701145280839:stateMachine:panic-hourly]
+module.workflows.aws_scheduler_schedule.hourly: Refreshing state... [id=default/panic-hourly]
+module.api.aws_lambda_permission.invoke["predict"]: Refreshing state... [id=apigw-voglyl9mih]
+module.api.aws_apigatewayv2_integration.this["read"]: Refreshing state... [id=dt1m9la]
+module.api.aws_lambda_permission.invoke["decide"]: Refreshing state... [id=apigw-voglyl9mih]
+module.api.aws_lambda_permission.invoke["read"]: Refreshing state... [id=apigw-voglyl9mih]
+module.api.aws_apigatewayv2_integration.this["predict"]: Refreshing state... [id=s50i943]
+module.api.aws_apigatewayv2_integration.this["decide"]: Refreshing state... [id=0i6fbt5]
+module.api.aws_apigatewayv2_route.this["POST /predict"]: Refreshing state... [id=xtl9dze]
+module.api.aws_apigatewayv2_route.this["POST /decisions"]: Refreshing state... [id=dp7baee]
+module.api.aws_apigatewayv2_route.this["GET /alerts"]: Refreshing state... [id=n9rtc0t]
+module.api.aws_apigatewayv2_route.this["GET /scores"]: Refreshing state... [id=1w15u6v]
+module.api.aws_apigatewayv2_route.this["GET /summary"]: Refreshing state... [id=eoj8gqd]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+-/+ destroy and then create replacement
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # time_sleep.iam_propagation will be created
+  + resource "time_sleep" "iam_propagation" {
+      + create_duration = "30s"
+      + id              = (known after apply)
+      + triggers        = {
+          + "roles" = "arn:aws:iam::701145280839:role/panic-github-deploy,arn:aws:iam::701145280839:role/panic-glue-etl,arn:aws:iam::701145280839:role/panic-hourly-states,arn:aws:iam::701145280839:role/panic-lambda-api,arn:aws:iam::701145280839:role/panic-lambda-approval,arn:aws:iam::701145280839:role/panic-lambda-monitor,arn:aws:iam::701145280839:role/panic-lambda-predict,arn:aws:iam::701145280839:role/panic-lambda-score,arn:aws:iam::701145280839:role/panic-lambda-sim,arn:aws:iam::701145280839:role/panic-mlflow,arn:aws:iam::701145280839:role/panic-sagemaker-execution,arn:aws:iam::701145280839:role/panic-scheduler,arn:aws:iam::701145280839:role/panic-stepfunctions"
+        }
+    }
+
+  # module.cicd.aws_cloudformation_stack.cicd will be created
+  + resource "aws_cloudformation_stack" "cicd" {
+      + capabilities  = [
+          + "CAPABILITY_NAMED_IAM",
+        ]
+      + id            = (known after apply)
+      + name          = "panic-cicd"
+      + outputs       = (known after apply)
+      + parameters    = (known after apply)
+      + policy_body   = (known after apply)
+      + region        = "us-east-1"
+      + tags_all      = {
+          + "course"     = "cs401r"
+          + "managed_by" = "terraform"
+          + "project"    = "panic"
+        }
+      + template_body = <<-EOT
+            # PANIC CI/CD stack (CS 401R Lab 4 pattern: CodePipeline + CodeBuild + manual approval)
+            #
+            #   Source (GitHub, push to main that touches the model code)
+            #     -> Build: CodeBuild runs buildspec.yml
+            #          pre_build  lint, the unit tests, bandit
+            #          build      upload the training code, run the Terraform-managed SageMaker pipeline panic-training
+            #                     (train every level on Spot, evaluate on held-out failure episodes, lift/recall gate,
+            #                     register PendingManualApproval), then the pytest model gates in tests/gates
+            #          post_build reject every version this run registered if the build failed; publish PANIC/CI BuildSucceeded
+            #     -> ManualApproval: a person reads the evidence and approves the version in the Model Registry
+            #   A failed build alarms (AWS/CodeBuild FailedBuilds) to the approvals topic.
+            #
+            # Deployed by Terraform (infra/terraform/modules/cicd, aws_cloudformation_stack "panic-cicd") with every parameter
+            # filled in, so `tf.ps1 apply` builds it with the rest of PANIC. The class's way works too:
+            #   aws cloudformation deploy --template-file pipeline.yaml --stack-name panic-cicd --capabilities CAPABILITY_NAMED_IAM \
+            #     --parameter-overrides GitHubConnectionArn=<arn> ArtifactsBucket=panic-dev-cicd-701145280839
+            #
+            # The GitHub connection is created PENDING by Terraform. Someone with admin rights on the GitHub repo authorizes it
+            # once in the console (Developer Tools > Settings > Connections > panic-github > Update pending connection). Until
+            # then the Source stage fails and nothing else runs.
+            #
+            # Deploying a model stays where it was: after approval, put the version in terraform.tfvars and apply
+            # (docs/runbook.md). Stage 4 of the class template (deploy from the pipeline) stays out for the same reason it
+            # was a TODO there: PANIC's serving is Terraform's job.
+            
+            AWSTemplateFormatVersion: "2010-09-09"
+            Description: PANIC CI/CD - CodePipeline, CodeBuild, model approval
+            
+            Parameters:
+              ProjectName:
+                Type: String
+                Default: panic
+                Description: Prefix for every resource name
+            
+              GitHubRepository:
+                Type: String
+                Default: cadenannison/HBM-failure-prediction
+                Description: owner/repo of the PANIC repository
+            
+              GitHubBranch:
+                Type: String
+                Default: main
+            
+              GitHubConnectionArn:
+                Type: String
+                Description: >-
+                  An AUTHORIZED CodeConnections connection to GitHub (Terraform output github_connection_arn). A connection is
+                  always created PENDING; a person completes it once in the console.
+            
+              ArtifactsBucket:
+                Type: String
+                Description: >-
+                  CodePipeline's own working bucket (panic-dev-cicd-<account>, created by Terraform). Not the PANIC data bucket.
+            
+              DataBucket:
+                Type: String
+                Default: panic-dev-data-701145280839
+                Description: PANIC data bucket; the build uploads training code to artifacts/code/ and reads model outputs
+            
+              SageMakerPipelineName:
+                Type: String
+                Default: panic-training
+                Description: The SageMaker pipeline Terraform deploys (infra/terraform/modules/ml)
+            
+            Resources:
+            
+              # ---- CodeBuild ----
+            
+              CodeBuildRole:
+                Type: AWS::IAM::Role
+                Properties:
+                  RoleName: !Sub "${ProjectName}-codebuild"
+                  Description: PANIC CodeBuild - test, run the training pipeline, gate and reject
+                  AssumeRolePolicyDocument:
+                    Version: "2012-10-17"
+                    Statement:
+                      - Effect: Allow
+                        Principal:
+                          Service: codebuild.amazonaws.com
+                        Action: sts:AssumeRole
+                  Policies:
+                    - PolicyName: panic-codebuild
+                      PolicyDocument:
+                        Version: "2012-10-17"
+                        Statement:
+                          - Sid: BuildLogs
+                            Effect: Allow
+                            Action:
+                              - logs:CreateLogGroup
+                              - logs:CreateLogStream
+                              - logs:PutLogEvents
+                            Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/${ProjectName}-*"
+                          - Sid: PipelineArtifacts
+                            Effect: Allow
+                            Action:
+                              - s3:GetObject
+                              - s3:GetObjectVersion
+                              - s3:PutObject
+                            Resource: !Sub "arn:aws:s3:::${ArtifactsBucket}/*"
+                          - Sid: UploadTrainingCode
+                            Effect: Allow
+                            Action: s3:PutObject
+                            Resource:
+                              - !Sub "arn:aws:s3:::${DataBucket}/artifacts/code/sourcedir.tar.gz"
+                              - !Sub "arn:aws:s3:::${DataBucket}/artifacts/code/evaluate.py"
+                          - Sid: ReadModelsAndEvaluations
+                            # model.tar.gz from the Train steps and evaluation.json from the Evaluate steps, both under
+                            # artifacts/pipeline/<execution>/ (ml/make_pipeline.py run_path)
+                            Effect: Allow
+                            Action: s3:GetObject
+                            Resource: !Sub "arn:aws:s3:::${DataBucket}/artifacts/pipeline/*"
+                          - Sid: RunTrainingPipeline
+                            Effect: Allow
+                            Action:
+                              - sagemaker:StartPipelineExecution
+                              - sagemaker:DescribePipelineExecution
+                              - sagemaker:ListPipelineExecutionSteps
+                            Resource:
+                              - !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:pipeline/${SageMakerPipelineName}"
+                              - !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:pipeline/${SageMakerPipelineName}/execution/*"
+                          - Sid: ReadTrainingJobs
+                            Effect: Allow
+                            Action: sagemaker:DescribeTrainingJob
+                            Resource: !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:training-job/*"
+                          - Sid: RegistryReadRecordReject
+                            # read versions and champions, write CI lineage, reject what a failed build registered.
+                            # Approving is a person's job: buildspec.yml only ever sets Rejected.
+                            Effect: Allow
+                            Action:
+                              - sagemaker:DescribeModelPackage
+                              - sagemaker:ListModelPackages
+                              - sagemaker:UpdateModelPackage
+                            Resource:
+                              - !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:model-package/${ProjectName}-*"
+                              - !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:model-package-group/${ProjectName}-*"
+                          - Sid: BuildOutcomeMetric
+                            Effect: Allow
+                            Action: cloudwatch:PutMetricData
+                            Resource: "*"
+                            Condition:
+                              StringEquals:
+                                cloudwatch:namespace: PANIC/CI
+                          - Sid: TestReports
+                            Effect: Allow
+                            Action:
+                              - codebuild:CreateReportGroup
+                              - codebuild:CreateReport
+                              - codebuild:UpdateReport
+                              - codebuild:BatchPutTestCases
+                            Resource: !Sub "arn:aws:codebuild:${AWS::Region}:${AWS::AccountId}:report-group/${ProjectName}-*"
+            
+              CodeBuildProject:
+                Type: AWS::CodeBuild::Project
+                DependsOn: CodeBuildLogs   # the log group (30-day retention) exists before the first build could create its own
+                Properties:
+                  Name: !Sub "${ProjectName}-ci"
+                  Description: PANIC CI - tests, training pipeline, model gates
+                  ServiceRole: !GetAtt CodeBuildRole.Arn
+                  Artifacts:
+                    Type: CODEPIPELINE
+                  Environment:
+                    Type: LINUX_CONTAINER
+                    ComputeType: BUILD_GENERAL1_SMALL
+                    Image: aws/codebuild/standard:7.0
+                    EnvironmentVariables:
+                      - Name: PROJECT
+                        Value: !Ref ProjectName
+                      - Name: DATA_BUCKET
+                        Value: !Ref DataBucket
+                      - Name: PIPELINE_NAME
+                        Value: !Ref SageMakerPipelineName
+                  Source:
+                    Type: CODEPIPELINE
+                    BuildSpec: buildspec.yml
+                  TimeoutInMinutes: 90
+                  LogsConfig:
+                    CloudWatchLogs:
+                      Status: ENABLED
+                      GroupName: !Sub "/aws/codebuild/${ProjectName}-ci"
+            
+              CodeBuildLogs:
+                Type: AWS::Logs::LogGroup
+                Properties:
+                  LogGroupName: !Sub "/aws/codebuild/${ProjectName}-ci"
+                  RetentionInDays: 30
+            
+              # ---- Approvals topic: the ManualApproval stage and the build-failure alarm publish here ----
+            
+              ModelApprovalTopic:
+                Type: AWS::SNS::Topic
+                Properties:
+                  TopicName: !Sub "${ProjectName}-model-approvals"
+                  DisplayName: PANIC model approvals
+            
+              ModelApprovalTopicPolicy:
+                Type: AWS::SNS::TopicPolicy
+                Properties:
+                  Topics:
+                    - !Ref ModelApprovalTopic
+                  PolicyDocument:
+                    Version: "2012-10-17"
+                    Statement:
+                      - Sid: AllowCodePipelineApprovalNotifications
+                        Effect: Allow
+                        Principal:
+                          Service: codepipeline.amazonaws.com
+                        Action: sns:Publish
+                        Resource: !Ref ModelApprovalTopic
+                      # Without this the alarm goes red and cannot tell anyone (the class's defect 74)
+                      - Sid: AllowCloudWatchAlarmNotifications
+                        Effect: Allow
+                        Principal:
+                          Service: cloudwatch.amazonaws.com
+                        Action: sns:Publish
+                        Resource: !Ref ModelApprovalTopic
+                        Condition:
+                          ArnLike:
+                            aws:SourceArn: !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:${ProjectName}-*"
+            
+              # Watches CodeBuild's own FailedBuilds, not a metric from post_build: post_build never runs when pre_build fails
+              BuildFailureAlarm:
+                Type: AWS::CloudWatch::Alarm
+                Properties:
+                  AlarmName: !Sub "${ProjectName}-ci-build-failure"
+                  AlarmDescription: >-
+                    A PANIC CI build failed: a unit test, the training pipeline, or a model gate. Versions the run registered
+                    were rejected in post_build. PANIC/CI BuildSucceeded = 0 means it got to the model gates and a gate said no;
+                    no data point means it failed before them.
+                  Namespace: AWS/CodeBuild
+                  MetricName: FailedBuilds
+                  Dimensions:
+                    - Name: ProjectName
+                      Value: !Ref CodeBuildProject
+                  Statistic: Sum
+                  Period: 300
+                  EvaluationPeriods: 1
+                  Threshold: 1
+                  ComparisonOperator: GreaterThanOrEqualToThreshold
+                  TreatMissingData: notBreaching
+                  AlarmActions:
+                    - !Ref ModelApprovalTopic
+                  OKActions:
+                    - !Ref ModelApprovalTopic
+            
+              # ---- CodePipeline ----
+            
+              CodePipelineRole:
+                Type: AWS::IAM::Role
+                Properties:
+                  RoleName: !Sub "${ProjectName}-codepipeline"
+                  AssumeRolePolicyDocument:
+                    Version: "2012-10-17"
+                    Statement:
+                      - Effect: Allow
+                        Principal:
+                          Service: codepipeline.amazonaws.com
+                        Action: sts:AssumeRole
+                  Policies:
+                    - PolicyName: panic-codepipeline
+                      PolicyDocument:
+                        Version: "2012-10-17"
+                        Statement:
+                          - Effect: Allow
+                            Action:
+                              - s3:GetObject
+                              - s3:GetObjectVersion
+                              - s3:PutObject
+                            Resource: !Sub "arn:aws:s3:::${ArtifactsBucket}/*"
+                          - Effect: Allow
+                            Action:
+                              - s3:GetBucketVersioning
+                              - s3:GetBucketLocation
+                            Resource: !Sub "arn:aws:s3:::${ArtifactsBucket}"
+                          - Effect: Allow
+                            Action:
+                              - codebuild:BatchGetBuilds
+                              - codebuild:StartBuild
+                            Resource: !GetAtt CodeBuildProject.Arn
+                          - Effect: Allow
+                            Action:
+                              - codestar-connections:UseConnection
+                              - codeconnections:UseConnection
+                            Resource: !Ref GitHubConnectionArn
+                          - Effect: Allow
+                            Action: sns:Publish
+                            Resource: !Ref ModelApprovalTopic
+            
+              Pipeline:
+                Type: AWS::CodePipeline::Pipeline
+                Properties:
+                  Name: !Sub "${ProjectName}-cicd"
+                  PipelineType: V2
+                  ExecutionMode: SUPERSEDED
+                  RoleArn: !GetAtt CodePipelineRole.Arn
+                  ArtifactStore:
+                    Type: S3
+                    Location: !Ref ArtifactsBucket
+                  # Only pushes that change what the model is trained or judged with. A docs or app change does not retrain
+                  # (each run trains four models; same paths as the GitHub Actions train workflow it replaces).
+                  Triggers:
+                    - ProviderType: CodeStarSourceConnection
+                      GitConfiguration:
+                        SourceActionName: GitHubSource
+                        Push:
+                          - Branches:
+                              Includes:
+                                - !Ref GitHubBranch
+                            FilePaths:
+                              Includes:
+                                - ml/train.py
+                                - ml/tracking.py
+                                - ml/evaluate.py
+                                - reliability/approve.py
+                                - tests/gates/**
+                                - scripts/ci_collect.py
+                                - buildspec.yml
+                  Stages:
+                    - Name: Source
+                      Actions:
+                        - Name: GitHubSource
+                          ActionTypeId:
+                            Category: Source
+                            Owner: AWS
+                            Provider: CodeStarSourceConnection
+                            Version: "1"
+                          Configuration:
+                            ConnectionArn: !Ref GitHubConnectionArn
+                            FullRepositoryId: !Ref GitHubRepository
+                            BranchName: !Ref GitHubBranch
+                            OutputArtifactFormat: CODE_ZIP
+                            DetectChanges: false   # the trigger above owns change detection
+                          OutputArtifacts:
+                            - Name: SourceArtifact
+            
+                    - Name: Build
+                      Actions:
+                        - Name: TestTrainGate
+                          ActionTypeId:
+                            Category: Build
+                            Owner: AWS
+                            Provider: CodeBuild
+                            Version: "1"
+                          Configuration:
+                            ProjectName: !Ref CodeBuildProject
+                          InputArtifacts:
+                            - Name: SourceArtifact
+                          OutputArtifacts:
+                            - Name: BuildArtifact
+            
+                    - Name: ManualApproval
+                      Actions:
+                        - Name: ReviewModelVersions
+                          ActionTypeId:
+                            Category: Approval
+                            Owner: AWS
+                            Provider: Manual
+                            Version: "1"
+                          Configuration:
+                            NotificationArn: !Ref ModelApprovalTopic
+                            CustomData: >-
+                              Every version this run registered passed the CI gates (lift >= 10, recall >= 0.30, precision floor,
+                              average precision no worse than the champion minus 0.02, clean lineage, the model loads and more
+                              errors never lower its score). Read the gate report in the build artifact (reports/), run
+                              reliability/approve.py check for each version, approve the version in the Model Registry, then
+                              approve this action. Reject it if any version should not ship.
+                            ExternalEntityLink: !Sub "https://${AWS::Region}.console.aws.amazon.com/sagemaker/home?region=${AWS::Region}#/model-registry"
+            
+            Outputs:
+              PipelineName:
+                Value: !Ref Pipeline
+              CodeBuildProjectName:
+                Value: !Ref CodeBuildProject
+              ModelApprovalTopicArn:
+                Value: !Ref ModelApprovalTopic
+                Description: Terraform subscribes alert_emails here (modules/cicd)
+              BuildFailureAlarmName:
+                Value: !Ref BuildFailureAlarm
+        EOT
+    }
+
+  # module.cicd.aws_codeconnections_connection.github will be created
+  + resource "aws_codeconnections_connection" "github" {
+      + arn               = (known after apply)
+      + connection_status = (known after apply)
+      + id                = (known after apply)
+      + name              = "panic-github"
+      + owner_account_id  = (known after apply)
+      + provider_type     = "GitHub"
+      + region            = "us-east-1"
+      + tags_all          = {
+          + "course"     = "cs401r"
+          + "managed_by" = "terraform"
+          + "project"    = "panic"
+        }
+    }
+
+  # module.cicd.aws_s3_bucket.artifacts will be created
+  + resource "aws_s3_bucket" "artifacts" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "panic-dev-cicd-701145280839"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = true
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "us-east-1"
+      + request_payer               = (known after apply)
+      + tags_all                    = {
+          + "course"     = "cs401r"
+          + "managed_by" = "terraform"
+          + "project"    = "panic"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # module.cicd.aws_s3_bucket_lifecycle_configuration.artifacts will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "artifacts" {
+      + bucket                                 = (known after apply)
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + region                                 = "us-east-1"
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "expire-build-artifacts"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 1
+            }
+
+          + expiration {
+              + days                         = 30
+              + expired_object_delete_marker = false
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 1
+            }
+        }
+    }
+
+  # module.cicd.aws_s3_bucket_public_access_block.artifacts will be created
+  + resource "aws_s3_bucket_public_access_block" "artifacts" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "us-east-1"
+      + restrict_public_buckets = true
+    }
+
+  # module.cicd.aws_s3_bucket_server_side_encryption_configuration.artifacts will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "artifacts" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "us-east-1"
+
+      + rule {
+          + blocked_encryption_types = (known after apply)
+          + bucket_key_enabled       = (known after apply)
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "AES256"
+            }
+        }
+    }
+
+  # module.cicd.aws_s3_bucket_versioning.artifacts will be created
+  + resource "aws_s3_bucket_versioning" "artifacts" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "us-east-1"
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+  # module.data.aws_s3_object.glue_script will be updated in-place
+  ~ resource "aws_s3_object" "glue_script" {
+        id                                    = "panic-dev-data-701145280839/artifacts/code/glue/validate_and_ingest.py"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/glue/validate_and_ingest.py" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/glue/validate_and_ingest.py"
+        tags                                  = {}
+      ~ version_id                            = "lrxJ2cLyd0OqgR.kjFRBgFrhqCozCHnX" -> (known after apply)
+        # (28 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.replay_pool["bank/addresses.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "replay_pool" {
+        id                                    = "panic-dev-data-701145280839/simulation/pool/bank/addresses.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/bank/addresses.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/bank/addresses.csv"
+        tags                                  = {}
+      ~ version_id                            = "oCVoS0qk4sq4H6LygV27LlJld_LyBf7M" -> (known after apply)
+        # (28 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.replay_pool["bank/sequence.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "replay_pool" {
+        id                                    = "panic-dev-data-701145280839/simulation/pool/bank/sequence.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/bank/sequence.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/bank/sequence.csv"
+        tags                                  = {}
+      ~ version_id                            = "vAen5oF1Iz_4aE6x4CzyM6kmAlF.uAjB" -> (known after apply)
+        # (28 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.replay_pool["col/addresses.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "replay_pool" {
+        id                                    = "panic-dev-data-701145280839/simulation/pool/col/addresses.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/col/addresses.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/col/addresses.csv"
+        tags                                  = {}
+      ~ version_id                            = "wstfw3vCHK22eGuVauzAS054LyB3ep4b" -> (known after apply)
+        # (28 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.replay_pool["col/sequence.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "replay_pool" {
+        id                                    = "panic-dev-data-701145280839/simulation/pool/col/sequence.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/col/sequence.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/col/sequence.csv"
+        tags                                  = {}
+      ~ version_id                            = "lcQTF.zthmE68.1oUR0aNZFZHemYj81e" -> (known after apply)
+        # (28 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.replay_pool["row/addresses.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "replay_pool" {
+        id                                    = "panic-dev-data-701145280839/simulation/pool/row/addresses.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/row/addresses.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/row/addresses.csv"
+        tags                                  = {}
+      ~ version_id                            = "GvcAOq3AeOQJqhF1MOalGhH99RQJDBG5" -> (known after apply)
+        # (28 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.replay_pool["row/sequence.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "replay_pool" {
+        id                                    = "panic-dev-data-701145280839/simulation/pool/row/sequence.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/row/sequence.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/row/sequence.csv"
+        tags                                  = {}
+      ~ version_id                            = "Kmetk7lFwivfI0sptSU5x3Z0Omx0HNj9" -> (known after apply)
+        # (28 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.training_data["data_for_bank-level_prediction.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "training_data" {
+      ~ etag                                  = "61232c0ba803afa9dcb4067ddcc09af1" -> "4ec021f8a1561f3d96a42f54a1d61fd5"
+        id                                    = "panic-dev-data-701145280839/processed/calchas/data_for_bank-level_prediction.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_bank-level_prediction.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_bank-level_prediction.csv"
+        tags                                  = {}
+      ~ version_id                            = "CRacjIQ9dxU2d6LYbBmYETv2owHBhBOh" -> (known after apply)
+        # (27 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.training_data["data_for_col-level_prediction.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "training_data" {
+      ~ etag                                  = "87374abd55cec5a3ed21332a99bdf039" -> "25889d32d7dcb42d6c65eefaee98e3bb"
+        id                                    = "panic-dev-data-701145280839/processed/calchas/data_for_col-level_prediction.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_col-level_prediction.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_col-level_prediction.csv"
+        tags                                  = {}
+      ~ version_id                            = "Qw4_zDyVHcVj1NgE5IbUV6e3oqLHuaRg" -> (known after apply)
+        # (27 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.training_data["data_for_row-level_prediction.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "training_data" {
+      ~ etag                                  = "fca8a09ff41e873758e308d2b2f16f59" -> "eda617d56160be25ff60b8c0ced57fb6"
+        id                                    = "panic-dev-data-701145280839/processed/calchas/data_for_row-level_prediction.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_row-level_prediction.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_row-level_prediction.csv"
+        tags                                  = {}
+      ~ version_id                            = "vwQvks9y3IXzA8UQrEs60TT9sfPjdEIR" -> (known after apply)
+        # (27 unchanged attributes hidden)
+    }
+
+  # module.data.aws_s3_object.training_data["data_for_server-level_prediction.csv"] will be updated in-place
+  ~ resource "aws_s3_object" "training_data" {
+      ~ etag                                  = "92e52bbccd9a2ffe97176e7702ee6dc1-2" -> "7e1c13f954b603d01b398edc9e99f7b0"
+        id                                    = "panic-dev-data-701145280839/processed/calchas/data_for_server-level_prediction.csv"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_server-level_prediction.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_server-level_prediction.csv"
+        tags                                  = {}
+      ~ version_id                            = "avjE52CsmIry5XUdJpQEU.QDcyAGwFYs" -> (known after apply)
+        # (27 unchanged attributes hidden)
+    }
+
+  # module.iam.aws_iam_policy.this["panic-mlflow"] will be updated in-place
+  ~ resource "aws_iam_policy" "this" {
+        id               = "arn:aws:iam::701145280839:policy/panic-mlflow"
+        name             = "panic-mlflow"
+      ~ policy           = jsonencode(
+          ~ {
+              ~ Statement = [
+                  ~ {
+                      ~ Action   = [
+                          - "s3:GetBucketLocation",
+                          + "s3:Get*",
+                          + "s3:List*",
+                        ]
+                      ~ Sid      = "FindArtifactStore" -> "ArtifactStoreBucket"
+                        # (2 unchanged attributes hidden)
+                    },
+                  ~ {
+                      ~ Action    = [
+                          - "s3:ListBucket",
+                          + "s3:Get*",
+                          + "s3:Put*",
+                          + "s3:DeleteObject",
+                        ]
+                      - Condition = {
+                          - StringLike = {
+                              - "s3:prefix" = [
+                                  - "artifacts/mlflow/*",
+                                  - "artifacts/mlflow",
+                                ]
+                            }
+                        }
+                      ~ Resource  = "arn:aws:s3:::panic-dev-data-701145280839" -> "arn:aws:s3:::panic-dev-data-701145280839/artifacts/mlflow/*"
+                      ~ Sid       = "ListArtifactStore" -> "ArtifactStoreObjects"
+                        # (1 unchanged attribute hidden)
+                    },
+                  - {
+                      - Action   = [
+                          - "s3:GetObject",
+                          - "s3:PutObject",
+                          - "s3:DeleteObject",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:s3:::panic-dev-data-701145280839/artifacts/mlflow/*"
+                      - Sid      = "ReadWriteArtifacts"
+                    },
+                ]
+                # (1 unchanged attribute hidden)
+            }
+        )
+        tags             = {}
+        # (7 unchanged attributes hidden)
+    }
+
+  # module.ml.aws_sagemaker_mlflow_app.this is tainted, so must be replaced
+-/+ resource "aws_sagemaker_mlflow_app" "this" {
+      ~ arn                             = "arn:aws:sagemaker:us-east-1:701145280839:mlflow-app/app-YUH2L76F5GWO" -> (known after apply)
+        name                            = "panic-mlflow"
+      ~ weekly_maintenance_window_start = "Sun:08:17" -> (known after apply)
+        # (5 unchanged attributes hidden)
+    }
+
+  # module.ml.aws_sagemaker_pipeline.training will be created
+  + resource "aws_sagemaker_pipeline" "training" {
+      + arn                   = (known after apply)
+      + id                    = (known after apply)
+      + pipeline_definition   = (known after apply)
+      + pipeline_description  = "PANIC: train (recipe v4), evaluate, gate on lift >= 10 and register the HBM failure predictors"
+      + pipeline_display_name = "panic-training"
+      + pipeline_name         = "panic-training"
+      + region                = "us-east-1"
+      + role_arn              = "arn:aws:iam::701145280839:role/panic-sagemaker-execution"
+      + tags_all              = {
+          + "course"     = "cs401r"
+          + "managed_by" = "terraform"
+          + "project"    = "panic"
+        }
+    }
+
+  # module.monitoring.aws_s3_object.evidently_code will be updated in-place
+  ~ resource "aws_s3_object" "evidently_code" {
+        id                                    = "panic-dev-data-701145280839/artifacts/code/monitoring/evidently_report.py"
+      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/monitoring/evidently_report.py" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/monitoring/evidently_report.py"
+        tags                                  = {}
+      ~ version_id                            = "nR5D.s.qZQTYQKIxDZARstq_yiiZ8d8B" -> (known after apply)
+        # (28 unchanged attributes hidden)
+    }
+
+  # module.predict.data.archive_file.predict will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "archive_file" "predict" {
+      + id                  = (known after apply)
+      + output_base64sha256 = (known after apply)
+      + output_base64sha512 = (known after apply)
+      + output_md5          = (known after apply)
+      + output_path         = "./.build/predict.zip"
+      + output_sha          = (known after apply)
+      + output_sha256       = (known after apply)
+      + output_sha512       = (known after apply)
+      + output_size         = (known after apply)
+      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/predict/app.py"
+      + type                = "zip"
+    }
+
+  # module.predict.aws_cloudwatch_log_group.demo_action will be created
+  + resource "aws_cloudwatch_log_group" "demo_action" {
+      + arn                         = (known after apply)
+      + deletion_protection_enabled = (known after apply)
+      + id                          = (known after apply)
+      + log_group_class             = (known after apply)
+      + name                        = "/aws/lambda/panic-demo-action"
+      + name_prefix                 = (known after apply)
+      + region                      = "us-east-1"
+      + retention_in_days           = 30
+      + skip_destroy                = false
+      + tags_all                    = {
+          + "course"     = "cs401r"
+          + "managed_by" = "terraform"
+          + "project"    = "panic"
+        }
+    }
+
+  # module.predict.aws_lambda_function.predict will be updated in-place
+  ~ resource "aws_lambda_function" "predict" {
+        id                             = "panic-predict"
+      ~ last_modified                  = "2026-12-12T22:29:50.075+0000" -> (known after apply)
+      ~ source_code_hash               = "/ekfUqZEJpvSVNfqOuy/ic9XhOCKfBj8S39OPdGwuyE=" -> (known after apply)
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+  # module.workflows.data.archive_file.lambda["panic-api"] will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "archive_file" "lambda" {
+      + id                  = (known after apply)
+      + output_base64sha256 = (known after apply)
+      + output_base64sha512 = (known after apply)
+      + output_md5          = (known after apply)
+      + output_path         = "./.build/api.zip"
+      + output_sha          = (known after apply)
+      + output_sha256       = (known after apply)
+      + output_sha512       = (known after apply)
+      + output_size         = (known after apply)
+      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/api/app.py"
+      + type                = "zip"
+    }
+
+  # module.workflows.data.archive_file.lambda["panic-decide"] will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "archive_file" "lambda" {
+      + id                  = (known after apply)
+      + output_base64sha256 = (known after apply)
+      + output_base64sha512 = (known after apply)
+      + output_md5          = (known after apply)
+      + output_path         = "./.build/decide.zip"
+      + output_sha          = (known after apply)
+      + output_sha256       = (known after apply)
+      + output_sha512       = (known after apply)
+      + output_size         = (known after apply)
+      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/decide/app.py"
+      + type                = "zip"
+    }
+
+  # module.workflows.data.archive_file.lambda["panic-monitor"] will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "archive_file" "lambda" {
+      + id                  = (known after apply)
+      + output_base64sha256 = (known after apply)
+      + output_base64sha512 = (known after apply)
+      + output_md5          = (known after apply)
+      + output_path         = "./.build/monitor.zip"
+      + output_sha          = (known after apply)
+      + output_sha256       = (known after apply)
+      + output_sha512       = (known after apply)
+      + output_size         = (known after apply)
+      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/monitor/app.py"
+      + type                = "zip"
+    }
+
+  # module.workflows.data.archive_file.lambda["panic-request-approval"] will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "archive_file" "lambda" {
+      + id                  = (known after apply)
+      + output_base64sha256 = (known after apply)
+      + output_base64sha512 = (known after apply)
+      + output_md5          = (known after apply)
+      + output_path         = "./.build/request_approval.zip"
+      + output_sha          = (known after apply)
+      + output_sha256       = (known after apply)
+      + output_sha512       = (known after apply)
+      + output_size         = (known after apply)
+      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/request_approval/app.py"
+      + type                = "zip"
+    }
+
+  # module.workflows.data.archive_file.lambda["panic-score-hour"] will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "archive_file" "lambda" {
+      + id                  = (known after apply)
+      + output_base64sha256 = (known after apply)
+      + output_base64sha512 = (known after apply)
+      + output_md5          = (known after apply)
+      + output_path         = "./.build/score_hour.zip"
+      + output_sha          = (known after apply)
+      + output_sha256       = (known after apply)
+      + output_sha512       = (known after apply)
+      + output_size         = (known after apply)
+      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/score_hour/app.py"
+      + type                = "zip"
+    }
+
+  # module.workflows.data.archive_file.lambda["panic-sim-tick"] will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "archive_file" "lambda" {
+      + id                  = (known after apply)
+      + output_base64sha256 = (known after apply)
+      + output_base64sha512 = (known after apply)
+      + output_md5          = (known after apply)
+      + output_path         = "./.build/sim_tick.zip"
+      + output_sha          = (known after apply)
+      + output_sha256       = (known after apply)
+      + output_sha512       = (known after apply)
+      + output_size         = (known after apply)
+      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/sim_tick/app.py"
+      + type                = "zip"
+    }
+
+  # module.workflows.aws_lambda_function.this["panic-api"] will be updated in-place
+  ~ resource "aws_lambda_function" "this" {
+        id                             = "panic-api"
+      ~ last_modified                  = "2026-12-12T22:30:18.509+0000" -> (known after apply)
+      ~ source_code_hash               = "EcnTOSdGgmImlzaP8DEWlf0mVfbEgDHuUrNkBYDktLs=" -> (known after apply)
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+  # module.workflows.aws_lambda_function.this["panic-decide"] will be updated in-place
+  ~ resource "aws_lambda_function" "this" {
+        id                             = "panic-decide"
+      ~ last_modified                  = "2026-12-12T22:30:12.196+0000" -> (known after apply)
+      ~ source_code_hash               = "dFkNB/inupl4FEDQkj3Xru6gbspzpQ8QwZDeZiNeRrM=" -> (known after apply)
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+  # module.workflows.aws_lambda_function.this["panic-monitor"] will be updated in-place
+  ~ resource "aws_lambda_function" "this" {
+        id                             = "panic-monitor"
+      ~ last_modified                  = "2026-12-12T22:30:25.005+0000" -> (known after apply)
+      ~ source_code_hash               = "sjgmrVF6UnrodhMb6LghpF4aACesKRbYgWcWWwVenDM=" -> (known after apply)
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+  # module.workflows.aws_lambda_function.this["panic-request-approval"] will be updated in-place
+  ~ resource "aws_lambda_function" "this" {
+        id                             = "panic-request-approval"
+      ~ last_modified                  = "2026-12-12T22:30:31.332+0000" -> (known after apply)
+      ~ source_code_hash               = "+O/5gQjAZtGJF7XgVWfe/5i64g1yeFMe/3ih5fVytvA=" -> (known after apply)
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+  # module.workflows.aws_lambda_function.this["panic-score-hour"] will be updated in-place
+  ~ resource "aws_lambda_function" "this" {
+        id                             = "panic-score-hour"
+      ~ last_modified                  = "2026-12-12T22:30:37.573+0000" -> (known after apply)
+      ~ source_code_hash               = "ui1iadilYzmnTcegzZITay03l/KfoxkIuRQadMg8Nx4=" -> (known after apply)
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+  # module.workflows.aws_lambda_function.this["panic-sim-tick"] will be updated in-place
+  ~ resource "aws_lambda_function" "this" {
+        id                             = "panic-sim-tick"
+      ~ last_modified                  = "2026-12-12T22:30:43.840+0000" -> (known after apply)
+      ~ source_code_hash               = "pHktSo4C/YazuviXSQ4HlhqWFu4iVSaqKaIeUP+EKiY=" -> (known after apply)
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+Plan: 11 to add, 20 to change, 1 to destroy.
+
+Changes to Outputs:
+  + cicd                   = {
+      + approvals_topic     = (known after apply)
+      + build_failure_alarm = (known after apply)
+      + codebuild_project   = (known after apply)
+      + connection_status   = (known after apply)
+      + github_connection   = (known after apply)
+      + pipeline            = (known after apply)
+    }
+  + mlflow_app_arn         = (known after apply)
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+module.ml.aws_sagemaker_mlflow_app.this: Destroying... [name=panic-mlflow]
+module.cicd.aws_s3_bucket.artifacts: Creating...
+module.cicd.aws_codeconnections_connection.github: Creating...
+module.cicd.aws_codeconnections_connection.github: Creation complete after 0s [id=arn:aws:codeconnections:us-east-1:701145280839:connection/1e8e0e39-7ff2-46d8-b84c-e1baf6176afe]
+module.ml.aws_sagemaker_mlflow_app.this: Destruction complete after 1s
+time_sleep.iam_propagation: Creating...
+module.iam.aws_iam_policy.this["panic-mlflow"]: Modifying... [id=arn:aws:iam::701145280839:policy/panic-mlflow]
+module.cicd.aws_s3_bucket.artifacts: Creation complete after 2s [id=panic-dev-cicd-701145280839]
+module.iam.aws_iam_policy.this["panic-mlflow"]: Modifications complete after 1s [id=arn:aws:iam::701145280839:policy/panic-mlflow]
+module.cicd.aws_s3_bucket_versioning.artifacts: Creating...
+module.cicd.aws_s3_bucket_public_access_block.artifacts: Creating...
+module.cicd.aws_s3_bucket_server_side_encryption_configuration.artifacts: Creating...
+module.predict.aws_cloudwatch_log_group.demo_action: Creating...
+module.predict.data.archive_file.predict: Reading...
+module.data.aws_s3_object.glue_script: Modifying... [id=panic-dev-data-701145280839/artifacts/code/glue/validate_and_ingest.py]
+module.monitoring.aws_s3_object.evidently_code: Modifying... [id=panic-dev-data-701145280839/artifacts/code/monitoring/evidently_report.py]
+module.predict.data.archive_file.predict: Read complete after 0s [id=6a0bad081643970347f4a2ac6db4b1b1243dfa9b]
+module.data.aws_s3_object.training_data["data_for_col-level_prediction.csv"]: Modifying... [id=panic-dev-data-701145280839/processed/calchas/data_for_col-level_prediction.csv]
+module.data.aws_s3_object.training_data["data_for_row-level_prediction.csv"]: Modifying... [id=panic-dev-data-701145280839/processed/calchas/data_for_row-level_prediction.csv]
+module.data.aws_s3_object.training_data["data_for_server-level_prediction.csv"]: Modifying... [id=panic-dev-data-701145280839/processed/calchas/data_for_server-level_prediction.csv]
+module.data.aws_s3_object.glue_script: Modifications complete after 0s [id=panic-dev-data-701145280839/artifacts/code/glue/validate_and_ingest.py]
+module.cicd.aws_s3_bucket_public_access_block.artifacts: Creation complete after 0s [id=panic-dev-cicd-701145280839]
+module.data.aws_s3_object.training_data["data_for_bank-level_prediction.csv"]: Modifying... [id=panic-dev-data-701145280839/processed/calchas/data_for_bank-level_prediction.csv]
+module.data.aws_s3_object.replay_pool["col/sequence.csv"]: Modifying... [id=panic-dev-data-701145280839/simulation/pool/col/sequence.csv]
+module.cicd.aws_s3_bucket_server_side_encryption_configuration.artifacts: Creation complete after 0s [id=panic-dev-cicd-701145280839]
+module.monitoring.aws_s3_object.evidently_code: Modifications complete after 0s [id=panic-dev-data-701145280839/artifacts/code/monitoring/evidently_report.py]
+module.data.aws_s3_object.replay_pool["bank/sequence.csv"]: Modifying... [id=panic-dev-data-701145280839/simulation/pool/bank/sequence.csv]
+module.data.aws_s3_object.replay_pool["col/addresses.csv"]: Modifying... [id=panic-dev-data-701145280839/simulation/pool/col/addresses.csv]
+module.predict.aws_cloudwatch_log_group.demo_action: Creation complete after 0s [id=/aws/lambda/panic-demo-action]
+module.data.aws_s3_object.replay_pool["row/addresses.csv"]: Modifying... [id=panic-dev-data-701145280839/simulation/pool/row/addresses.csv]
+module.data.aws_s3_object.replay_pool["col/addresses.csv"]: Modifications complete after 1s [id=panic-dev-data-701145280839/simulation/pool/col/addresses.csv]
+module.data.aws_s3_object.replay_pool["bank/addresses.csv"]: Modifying... [id=panic-dev-data-701145280839/simulation/pool/bank/addresses.csv]
+module.data.aws_s3_object.training_data["data_for_col-level_prediction.csv"]: Modifications complete after 1s [id=panic-dev-data-701145280839/processed/calchas/data_for_col-level_prediction.csv]
+module.data.aws_s3_object.replay_pool["row/sequence.csv"]: Modifying... [id=panic-dev-data-701145280839/simulation/pool/row/sequence.csv]
+module.data.aws_s3_object.training_data["data_for_row-level_prediction.csv"]: Modifications complete after 1s [id=panic-dev-data-701145280839/processed/calchas/data_for_row-level_prediction.csv]
+module.workflows.data.archive_file.lambda["panic-request-approval"]: Reading...
+module.workflows.data.archive_file.lambda["panic-request-approval"]: Read complete after 0s [id=93fe133b409406dc92b33d8c4d8599ae673b9e2a]
+module.workflows.data.archive_file.lambda["panic-api"]: Reading...
+module.workflows.data.archive_file.lambda["panic-api"]: Read complete after 0s [id=5d0508ecc82c55c045199b2d54c22e3d61042648]
+module.workflows.data.archive_file.lambda["panic-monitor"]: Reading...
+module.workflows.data.archive_file.lambda["panic-monitor"]: Read complete after 0s [id=8826f7addbd849763713211ccfc7ff6bb7c564ea]
+module.workflows.data.archive_file.lambda["panic-decide"]: Reading...
+module.workflows.data.archive_file.lambda["panic-decide"]: Read complete after 0s [id=281f0d2d78db062fa804e5d3be8da494e9a5a41b]
+module.workflows.data.archive_file.lambda["panic-score-hour"]: Reading...
+module.workflows.data.archive_file.lambda["panic-score-hour"]: Read complete after 0s [id=b52d4102faf157c51a7caac185c8239be8a7b17a]
+module.workflows.data.archive_file.lambda["panic-sim-tick"]: Reading...
+module.data.aws_s3_object.replay_pool["bank/addresses.csv"]: Modifications complete after 0s [id=panic-dev-data-701145280839/simulation/pool/bank/addresses.csv]
+module.workflows.data.archive_file.lambda["panic-sim-tick"]: Read complete after 0s [id=297ac493da501c1eeb72fc586c15dfa951491cf3]
+module.workflows.aws_lambda_function.this["panic-monitor"]: Modifying... [id=panic-monitor]
+module.workflows.aws_lambda_function.this["panic-decide"]: Modifying... [id=panic-decide]
+module.data.aws_s3_object.replay_pool["bank/sequence.csv"]: Modifications complete after 1s [id=panic-dev-data-701145280839/simulation/pool/bank/sequence.csv]
+module.workflows.aws_lambda_function.this["panic-sim-tick"]: Modifying... [id=panic-sim-tick]
+module.data.aws_s3_object.replay_pool["row/addresses.csv"]: Modifications complete after 1s [id=panic-dev-data-701145280839/simulation/pool/row/addresses.csv]
+module.data.aws_s3_object.replay_pool["row/sequence.csv"]: Modifications complete after 0s [id=panic-dev-data-701145280839/simulation/pool/row/sequence.csv]
+module.data.aws_s3_object.replay_pool["col/sequence.csv"]: Modifications complete after 1s [id=panic-dev-data-701145280839/simulation/pool/col/sequence.csv]
+module.data.aws_s3_object.training_data["data_for_bank-level_prediction.csv"]: Modifications complete after 1s [id=panic-dev-data-701145280839/processed/calchas/data_for_bank-level_prediction.csv]
+module.data.aws_s3_object.training_data["data_for_server-level_prediction.csv"]: Modifications complete after 1s [id=panic-dev-data-701145280839/processed/calchas/data_for_server-level_prediction.csv]
+module.cicd.aws_s3_bucket_versioning.artifacts: Creation complete after 1s [id=panic-dev-cicd-701145280839]
+module.cicd.aws_cloudformation_stack.cicd: Creating...
+module.cicd.aws_s3_bucket_lifecycle_configuration.artifacts: Creating...
+module.workflows.aws_lambda_function.this["panic-decide"]: Modifications complete after 6s [id=panic-decide]
+time_sleep.iam_propagation: Still creating... [00m10s elapsed]
+module.workflows.aws_lambda_function.this["panic-monitor"]: Still modifying... [id=panic-monitor, 00m10s elapsed]
+module.workflows.aws_lambda_function.this["panic-sim-tick"]: Still modifying... [id=panic-sim-tick, 00m10s elapsed]
+module.cicd.aws_cloudformation_stack.cicd: Still creating... [00m10s elapsed]
+module.cicd.aws_s3_bucket_lifecycle_configuration.artifacts: Still creating... [00m10s elapsed]
+module.workflows.aws_lambda_function.this["panic-monitor"]: Modifications complete after 12s [id=panic-monitor]
+time_sleep.iam_propagation: Still creating... [00m20s elapsed]
+module.workflows.aws_lambda_function.this["panic-sim-tick"]: Modifications complete after 18s [id=panic-sim-tick]
+module.cicd.aws_cloudformation_stack.cicd: Still creating... [00m20s elapsed]
+module.cicd.aws_s3_bucket_lifecycle_configuration.artifacts: Still creating... [00m20s elapsed]
+time_sleep.iam_propagation: Still creating... [00m30s elapsed]
+time_sleep.iam_propagation: Creation complete after 30s [id=2026-12-14T05:41:09Z]
+module.ml.aws_sagemaker_mlflow_app.this: Creating...
+module.cicd.aws_cloudformation_stack.cicd: Still creating... [00m30s elapsed]
+module.cicd.aws_s3_bucket_lifecycle_configuration.artifacts: Still creating... [00m30s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [00m10s elapsed]
+module.cicd.aws_cloudformation_stack.cicd: Still creating... [00m40s elapsed]
+module.cicd.aws_s3_bucket_lifecycle_configuration.artifacts: Still creating... [00m40s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [00m20s elapsed]
+module.cicd.aws_cloudformation_stack.cicd: Still creating... [00m50s elapsed]
+module.cicd.aws_s3_bucket_lifecycle_configuration.artifacts: Still creating... [00m50s elapsed]
+module.cicd.aws_s3_bucket_lifecycle_configuration.artifacts: Creation complete after 57s [id=panic-dev-cicd-701145280839]
+module.cicd.aws_cloudformation_stack.cicd: Creation complete after 58s [id=arn:aws:cloudformation:us-east-1:701145280839:stack/panic-cicd/e533d550-f780-11f1-9160-12ffec6ab543]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [00m30s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [00m40s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [00m50s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [01m00s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [01m10s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [01m20s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [01m30s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [01m40s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [01m50s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [02m00s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [02m10s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [02m20s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [02m30s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [02m40s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [02m50s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [03m00s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [03m10s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [03m20s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [03m30s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [03m40s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [03m50s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [04m00s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [04m10s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Still creating... [04m20s elapsed]
+module.ml.aws_sagemaker_mlflow_app.this: Creation complete after 4m28s [name=panic-mlflow]
+module.ml.aws_sagemaker_pipeline.training: Creating...
+module.ml.aws_sagemaker_pipeline.training: Creation complete after 1s [id=panic-training]
+
+Apply complete! Resources: 11 added, 16 changed, 1 destroyed.
+
+Outputs:
+
+alarms = tolist([
+  "panic-actions-failed",
+  "panic-alert-storm",
+  "panic-data-quality",
+  "panic-drift",
+  "panic-hourly-failed",
+  "panic-hourly-missed",
+  "panic-hourly-slow",
+  "panic-live-recall",
+])
+api_url = "https://voglyl9mih.execute-api.us-east-1.amazonaws.com"
+cicd = {
+  "approvals_topic" = "arn:aws:sns:us-east-1:701145280839:panic-model-approvals"
+  "build_failure_alarm" = "panic-ci-build-failure"
+  "codebuild_project" = "panic-ci"
+  "connection_status" = "PENDING"
+  "github_connection" = "arn:aws:codeconnections:us-east-1:701145280839:connection/1e8e0e39-7ff2-46d8-b84c-e1baf6176afe"
+  "pipeline" = "panic-cicd"
+}
+endpoints = {}
+github_deploy_role_arn = "arn:aws:iam::701145280839:role/panic-github-deploy"
+live_model = "v1"
+mlflow_app_arn = "arn:aws:sagemaker:us-east-1:701145280839:mlflow-app/app-3LEWL5TES574"
+paused = true
+prediction_route_arn = "arn:aws:execute-api:us-east-1:701145280839:voglyl9mih/$default/POST/predict"
+prediction_url = "https://voglyl9mih.execute-api.us-east-1.amazonaws.com/predict"
+training_pipeline = "panic-training"

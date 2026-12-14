@@ -1,0 +1,64 @@
+PANIC verify --expect paused, account 701145280839, 2026-12-14 05:49 UTC
+
+== Account
+PASS  account: 701145280839
+PASS  signed in as an IAM user, not root: arn:aws:iam::701145280839:user/PANIC-RJ
+
+== Storage (Lab 2)
+PASS  panic-dev-data-701145280839 versioning: Enabled
+PASS  panic-dev-data-701145280839 public access blocked: 4/4 settings on
+PASS  panic-dev-data-701145280839 encryption: AES256
+PASS  Terraform state bucket: panic-tfstate-701145280839
+PASS  DynamoDB panic-audit: ACTIVE
+
+== Data contract and Feature Store (Lab 2)
+PASS  Glue job panic-validate-ingest: exists
+PASS  feature group panic-bank-features: Created
+PASS  feature group panic-col-features: Created
+PASS  feature group panic-row-features: Created
+
+== Training, tracking, registry (Labs 3, 4)
+PASS  MLflow App panic-mlflow: Created
+PASS  SageMaker pipeline panic-training: Active
+WARN  last training run: never run
+PASS  registry panic-row: no versions yet
+PASS  registry panic-col: no versions yet
+PASS  registry panic-bank: no versions yet
+PASS  registry panic-server: no versions yet
+
+== Serving (Lab 5)
+PASS  endpoint panic-row removed while paused: gone
+PASS  endpoint panic-col removed while paused: gone
+PASS  endpoint panic-bank removed while paused: gone
+
+== Workflows and API
+PASS  Lambda panic-sim-tick: Active
+PASS  Lambda panic-score-hour: Active
+PASS  Lambda panic-monitor: Active
+PASS  Lambda panic-request-approval: Active
+PASS  Lambda panic-decide: Active
+PASS  Lambda panic-api: Active
+PASS  Lambda panic-predict: Active
+PASS  state machine panic-hourly: exists
+PASS  state machine panic-actions: exists
+PASS  schedule panic-hourly: DISABLED
+PASS  schedule panic-drift-report: DISABLED
+PASS  HTTP API panic-api: https://voglyl9mih.execute-api.us-east-1.amazonaws.com
+
+== Monitoring (Lab 6)
+PASS  SNS panic-alerts: arn:aws:sns:us-east-1:701145280839:panic-alerts
+WARN  panic-alerts confirmed subscriptions: 0 confirmed of 0
+PASS  alarms: 8 of 8 exist
+PASS  alarm actions muted: 0 of 8 armed
+PASS  dashboard PANIC: exists
+
+== CI/CD (Lab 4)
+PASS  CloudFormation panic-cicd: CREATE_COMPLETE
+WARN  GitHub connection panic-github: PENDING
+PASS  no CodeBuild run in progress: no builds yet
+
+== Nothing left running (teardown)
+PASS  no training jobs in progress: none
+PASS  no processing jobs in progress: none
+
+Result: PASSED (0 fail, 3 warn, 52 lines)

@@ -1,0 +1,21 @@
+# LocalStack for the local Terraform check (class Labs 1 and 2: make local-validate). Nothing here touches AWS.
+#   Start:  docker compose up -d --wait
+#   Run:    powershell -ExecutionPolicy Bypass -File scripts\validate-local.ps1   (or: make local-validate)
+#   Stop:   docker compose down          (no volume: stopping throws everything away)
+#
+# Pinned to 4.14, the last LocalStack image that starts without an account token: from March 2026 newer images
+# need LOCALSTACK_AUTH_TOKEN. Only the services environments/local uses are on; SageMaker, Step Functions and
+# CodePipeline are not in the free image, which is why environments/local builds storage and IAM only.
+services:
+  localstack:
+    image: localstack/localstack:4.14
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      - SERVICES=s3,iam,sts,dynamodb
+      - DEBUG=0
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

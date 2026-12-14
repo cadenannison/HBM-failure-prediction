@@ -3,11 +3,11 @@
 
 # Paused = no hourly runs, no endpoints, alarm emails muted, data kept. infra/teardown.ps1 / infra/rebuild.ps1 flip it.
 # Stays true until the first training run is approved (infra/train.ps1 prints what to set below).
-paused = true
+paused = false
 
 # The demo app's POST /predict endpoint (panic-bank-demo): the live bank version, on even while paused. Turn it on
 # once the live version has real thresholds below.
-demo_endpoint = false
+demo_endpoint = true
 
 # The optional signed demo action route is off until explicitly enabled; pausing turns it off again.
 demo_actions_enabled = false
@@ -22,7 +22,7 @@ retained_model_versions = []
 # Alert thresholds, from each version's evaluation.json (alert_threshold). 0 = not trained yet: Terraform refuses to
 # unpause until the live version has real values. infra/train.ps1 prints this block after training.
 model_thresholds = {
-  "1" = { row = 0, col = 0, bank = 0 }
+  "1" = { row = 0.96, col = 0.95, bank = 0.98 } # v1, trained Dec 13 (execution mh14t1hpsks5, commit 55e5cd2)
 }
 
 # Serverless endpoint size. A new account may cap concurrency at 10 in total across all serverless endpoints, so

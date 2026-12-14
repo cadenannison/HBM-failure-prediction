@@ -1,0 +1,377 @@
+# PANIC CI/CD stack (CS 401R Lab 4 pattern: CodePipeline + CodeBuild + manual approval)
+#
+#   Source (GitHub, push to main that touches the model code)
+#     -> Build: CodeBuild runs buildspec.yml
+#          pre_build  lint, the unit tests, bandit
+#          build      upload the training code, run the Terraform-managed SageMaker pipeline panic-training
+#                     (train every level on Spot, evaluate on held-out failure episodes, lift/recall gate,
+#                     register PendingManualApproval), then the pytest model gates in tests/gates
+#          post_build reject every version this run registered if the build failed; publish PANIC/CI BuildSucceeded
+#     -> ManualApproval: a person reads the evidence and approves the version in the Model Registry
+#   A failed build alarms (AWS/CodeBuild FailedBuilds) to the approvals topic.
+#
+# Deployed by Terraform (infra/terraform/modules/cicd, aws_cloudformation_stack "panic-cicd") with every parameter
+# filled in, so `tf.ps1 apply` builds it with the rest of PANIC. The class's way works too:
+#   aws cloudformation deploy --template-file pipeline.yaml --stack-name panic-cicd --capabilities CAPABILITY_NAMED_IAM \
+#     --parameter-overrides GitHubConnectionArn=<arn> ArtifactsBucket=panic-dev-cicd-701145280839
+#
+# The GitHub connection is created PENDING by Terraform. Someone with admin rights on the GitHub repo authorizes it
+# once in the console (Developer Tools > Settings > Connections > panic-github > Update pending connection). Until
+# then the Source stage fails and nothing else runs.
+#
+# Deploying a model stays where it was: after approval, put the version in terraform.tfvars and apply
+# (docs/runbook.md). Stage 4 of the class template (deploy from the pipeline) stays out for the same reason it
+# was a TODO there: PANIC's serving is Terraform's job.
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: PANIC CI/CD - CodePipeline, CodeBuild, model approval
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: panic
+    Description: Prefix for every resource name
+
+  GitHubRepository:
+    Type: String
+    Default: cadenannison/HBM-failure-prediction
+    Description: owner/repo of the PANIC repository
+
+  GitHubBranch:
+    Type: String
+    Default: main
+
+  GitHubConnectionArn:
+    Type: String
+    Description: >-
+      An AUTHORIZED CodeConnections connection to GitHub (Terraform output github_connection_arn). A connection is
+      always created PENDING; a person completes it once in the console.
+
+  ArtifactsBucket:
+    Type: String
+    Description: >-
+      CodePipeline's own working bucket (panic-dev-cicd-<account>, created by Terraform). Not the PANIC data bucket.
+
+  DataBucket:
+    Type: String
+    Default: panic-dev-data-701145280839
+    Description: PANIC data bucket; the build uploads training code to artifacts/code/ and reads model outputs
+
+  SageMakerPipelineName:
+    Type: String
+    Default: panic-training
+    Description: The SageMaker pipeline Terraform deploys (infra/terraform/modules/ml)
+
+Resources:
+
+  # ---- CodeBuild ----
+
+  CodeBuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-codebuild"
+      Description: PANIC CodeBuild - test, run the training pipeline, gate and reject
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: codebuild.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: panic-codebuild
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: BuildLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/${ProjectName}-*"
+              - Sid: PipelineArtifacts
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                  - s3:PutObject
+                Resource: !Sub "arn:aws:s3:::${ArtifactsBucket}/*"
+              - Sid: UploadTrainingCode
+                Effect: Allow
+                Action: s3:PutObject
+                Resource:
+                  - !Sub "arn:aws:s3:::${DataBucket}/artifacts/code/sourcedir.tar.gz"
+                  - !Sub "arn:aws:s3:::${DataBucket}/artifacts/code/evaluate.py"
+              - Sid: ReadModelsAndEvaluations
+                # model.tar.gz from the Train steps and evaluation.json from the Evaluate steps, both under
+                # artifacts/pipeline/<execution>/ (ml/make_pipeline.py run_path)
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "arn:aws:s3:::${DataBucket}/artifacts/pipeline/*"
+              - Sid: RunTrainingPipeline
+                Effect: Allow
+                Action:
+                  - sagemaker:StartPipelineExecution
+                  - sagemaker:DescribePipelineExecution
+                  - sagemaker:ListPipelineExecutionSteps
+                Resource:
+                  - !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:pipeline/${SageMakerPipelineName}"
+                  - !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:pipeline/${SageMakerPipelineName}/execution/*"
+              - Sid: ReadTrainingJobs
+                Effect: Allow
+                Action: sagemaker:DescribeTrainingJob
+                Resource: !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:training-job/*"
+              - Sid: RegistryReadRecordReject
+                # read versions and champions, write CI lineage, reject what a failed build registered.
+                # Approving is a person's job: buildspec.yml only ever sets Rejected.
+                Effect: Allow
+                Action:
+                  - sagemaker:DescribeModelPackage
+                  - sagemaker:ListModelPackages
+                  - sagemaker:UpdateModelPackage
+                Resource:
+                  - !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:model-package/${ProjectName}-*"
+                  - !Sub "arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:model-package-group/${ProjectName}-*"
+              - Sid: BuildOutcomeMetric
+                Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    cloudwatch:namespace: PANIC/CI
+              - Sid: TestReports
+                Effect: Allow
+                Action:
+                  - codebuild:CreateReportGroup
+                  - codebuild:CreateReport
+                  - codebuild:UpdateReport
+                  - codebuild:BatchPutTestCases
+                Resource: !Sub "arn:aws:codebuild:${AWS::Region}:${AWS::AccountId}:report-group/${ProjectName}-*"
+
+  CodeBuildProject:
+    Type: AWS::CodeBuild::Project
+    DependsOn: CodeBuildLogs   # the log group (30-day retention) exists before the first build could create its own
+    Properties:
+      Name: !Sub "${ProjectName}-ci"
+      Description: PANIC CI - tests, training pipeline, model gates
+      ServiceRole: !GetAtt CodeBuildRole.Arn
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:7.0
+        EnvironmentVariables:
+          - Name: PROJECT
+            Value: !Ref ProjectName
+          - Name: DATA_BUCKET
+            Value: !Ref DataBucket
+          - Name: PIPELINE_NAME
+            Value: !Ref SageMakerPipelineName
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: buildspec.yml
+      TimeoutInMinutes: 90
+      LogsConfig:
+        CloudWatchLogs:
+          Status: ENABLED
+          GroupName: !Sub "/aws/codebuild/${ProjectName}-ci"
+
+  CodeBuildLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/codebuild/${ProjectName}-ci"
+      RetentionInDays: 30
+
+  # ---- Approvals topic: the ManualApproval stage and the build-failure alarm publish here ----
+
+  ModelApprovalTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${ProjectName}-model-approvals"
+      DisplayName: PANIC model approvals
+
+  ModelApprovalTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref ModelApprovalTopic
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCodePipelineApprovalNotifications
+            Effect: Allow
+            Principal:
+              Service: codepipeline.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref ModelApprovalTopic
+          # Without this the alarm goes red and cannot tell anyone (the class's defect 74)
+          - Sid: AllowCloudWatchAlarmNotifications
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref ModelApprovalTopic
+            Condition:
+              ArnLike:
+                aws:SourceArn: !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:${ProjectName}-*"
+
+  # Watches CodeBuild's own FailedBuilds, not a metric from post_build: post_build never runs when pre_build fails
+  BuildFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${ProjectName}-ci-build-failure"
+      AlarmDescription: >-
+        A PANIC CI build failed: a unit test, the training pipeline, or a model gate. Versions the run registered
+        were rejected in post_build. PANIC/CI BuildSucceeded = 0 means it got to the model gates and a gate said no;
+        no data point means it failed before them.
+      Namespace: AWS/CodeBuild
+      MetricName: FailedBuilds
+      Dimensions:
+        - Name: ProjectName
+          Value: !Ref CodeBuildProject
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref ModelApprovalTopic
+      OKActions:
+        - !Ref ModelApprovalTopic
+
+  # ---- CodePipeline ----
+
+  CodePipelineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-codepipeline"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: codepipeline.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: panic-codepipeline
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                  - s3:PutObject
+                Resource: !Sub "arn:aws:s3:::${ArtifactsBucket}/*"
+              - Effect: Allow
+                Action:
+                  - s3:GetBucketVersioning
+                  - s3:GetBucketLocation
+                Resource: !Sub "arn:aws:s3:::${ArtifactsBucket}"
+              - Effect: Allow
+                Action:
+                  - codebuild:BatchGetBuilds
+                  - codebuild:StartBuild
+                Resource: !GetAtt CodeBuildProject.Arn
+              - Effect: Allow
+                Action:
+                  - codestar-connections:UseConnection
+                  - codeconnections:UseConnection
+                Resource: !Ref GitHubConnectionArn
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref ModelApprovalTopic
+
+  Pipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      Name: !Sub "${ProjectName}-cicd"
+      PipelineType: V2
+      ExecutionMode: SUPERSEDED
+      RoleArn: !GetAtt CodePipelineRole.Arn
+      ArtifactStore:
+        Type: S3
+        Location: !Ref ArtifactsBucket
+      # Only pushes that change what the model is trained or judged with. A docs or app change does not retrain
+      # (each run trains four models; same paths as the GitHub Actions train workflow it replaces).
+      Triggers:
+        - ProviderType: CodeStarSourceConnection
+          GitConfiguration:
+            SourceActionName: GitHubSource
+            Push:
+              - Branches:
+                  Includes:
+                    - !Ref GitHubBranch
+                FilePaths:
+                  Includes:
+                    - ml/train.py
+                    - ml/tracking.py
+                    - ml/evaluate.py
+                    - reliability/approve.py
+                    - tests/gates/**
+                    - scripts/ci_collect.py
+                    - buildspec.yml
+      Stages:
+        - Name: Source
+          Actions:
+            - Name: GitHubSource
+              ActionTypeId:
+                Category: Source
+                Owner: AWS
+                Provider: CodeStarSourceConnection
+                Version: "1"
+              Configuration:
+                ConnectionArn: !Ref GitHubConnectionArn
+                FullRepositoryId: !Ref GitHubRepository
+                BranchName: !Ref GitHubBranch
+                OutputArtifactFormat: CODE_ZIP
+                DetectChanges: false   # the trigger above owns change detection
+              OutputArtifacts:
+                - Name: SourceArtifact
+
+        - Name: Build
+          Actions:
+            - Name: TestTrainGate
+              ActionTypeId:
+                Category: Build
+                Owner: AWS
+                Provider: CodeBuild
+                Version: "1"
+              Configuration:
+                ProjectName: !Ref CodeBuildProject
+              InputArtifacts:
+                - Name: SourceArtifact
+              OutputArtifacts:
+                - Name: BuildArtifact
+
+        - Name: ManualApproval
+          Actions:
+            - Name: ReviewModelVersions
+              ActionTypeId:
+                Category: Approval
+                Owner: AWS
+                Provider: Manual
+                Version: "1"
+              Configuration:
+                NotificationArn: !Ref ModelApprovalTopic
+                CustomData: >-
+                  Every version this run registered passed the CI gates (lift >= 10, recall >= 0.30, precision floor,
+                  average precision no worse than the champion minus 0.02, clean lineage, the model loads and more
+                  errors never lower its score). Read the gate report in the build artifact (reports/), run
+                  reliability/approve.py check for each version, approve the version in the Model Registry, then
+                  approve this action. Reject it if any version should not ship.
+                ExternalEntityLink: !Sub "https://${AWS::Region}.console.aws.amazon.com/sagemaker/home?region=${AWS::Region}#/model-registry"
+
+Outputs:
+  PipelineName:
+    Value: !Ref Pipeline
+  CodeBuildProjectName:
+    Value: !Ref CodeBuildProject
+  ModelApprovalTopicArn:
+    Value: !Ref ModelApprovalTopic
+    Description: Terraform subscribes alert_emails here (modules/cicd)
+  BuildFailureAlarmName:
+    Value: !Ref BuildFailureAlarm

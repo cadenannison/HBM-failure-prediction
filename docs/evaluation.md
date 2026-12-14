@@ -110,6 +110,36 @@ above.
 The monitor also measures **early warning**: for each failure onset, whether the part was flagged in the 24 hours
 before, and how many hours ahead.
 
+## 6. Leak audit of v1 in the host account (Dec 13)
+
+The first training run in account 701145280839 (pipeline execution `mh14t1hpsks5`, commit `55e5cd2`) registered
+row, column and bank version 1 with exactly the Dec 2 numbers in section 4 (lift 167x / 126x / 78x): same recipe,
+same split, same seed. `python ml/leak_audit.py` checks that split independently, on the same data
+([evidence](evidence/final-leak-audit.txt)):
+
+| Check | Row | Column | Bank |
+|---|---|---|---|
+| Failure episodes split across train and test (v3's leak) | 0 of 72 | 0 of 158 | 0 of 181 |
+| Test failures with a training failure within 24 rows | 0 of 28 | 0 of 37 | 0 of 66 |
+| Lift with training labels shuffled (chance is 1) | 0.6 | 1.4 | 0.9 |
+| Lift on 5 other episode-safe splits | 28 to 173 | 38 to 94 | 17 to 38 |
+| Lift on test rows with no identical row in training | 109 | 64 | 59 |
+| Recall on those rows, at the alert threshold | 25% (8 failures) | 9% (11) | 5% (21) |
+
+What it means:
+- **The test set is unseen.** No failure is on both sides of the split, and a model trained on shuffled labels is no
+  better than chance, so the scores come from real signal, not from the pipeline.
+- **Seed 0 is a favourable split for column and bank.** Quote the range: lift 17x to 177x depending on the split,
+  every split above the 10x gate.
+- **Recall comes mostly from recurring error patterns.** About 28% of test rows have an identical feature row in
+  training: coarse rows such as one past uncorrectable error with power and temperature at 1.0, which recur across
+  many parts and are mostly healthy. They are the same pattern, not the same event. On test rows with no such twin
+  the model still ranks failures far above chance, but few of them cross the alert threshold. PANIC is strongest at
+  "this part already had an uncorrectable error and is likely to fail again"; failures with a new pattern are mostly
+  missed.
+
+Run locally the row lift is 177x rather than SageMaker's 167x: the same split, a slightly different XGBoost build.
+
 ## Limitations
 
 - **Few failure episodes**, so wide error bars: ±0.1 to ±0.25 F1 between seeds at the row level. We report averages
@@ -125,5 +155,6 @@ before, and how many hours ahead.
 
 ```
 python ml/evaluation_study.py --seeds 5 --out build/evaluation_study.json   # every table above, a few minutes
+python ml/leak_audit.py --out docs/evidence/final-leak-audit.txt              # section 6, about a minute
 python ml/train.py --level row --train-dir sources/03-dataset/calchas-data/processed_data --model-dir build/m --output-dir build/o
 ```
