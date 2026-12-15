@@ -14,6 +14,7 @@ on:
     branches: [main]
     paths:
       - ml/train.py
+      - ml/prep.py
       - ml/tracking.py
       - ml/evaluate.py
   workflow_dispatch:
@@ -62,7 +63,7 @@ jobs:
 
       - name: Build and upload the training code
         run: |
-          tar -czf sourcedir.tar.gz -C ml train.py tracking.py
+          tar -czf sourcedir.tar.gz -C ml train.py tracking.py prep.py
           aws s3 cp sourcedir.tar.gz "s3://$BUCKET/artifacts/code/sourcedir.tar.gz"
           aws s3 cp ml/evaluate.py "s3://$BUCKET/artifacts/code/evaluate.py"
 

@@ -8,10 +8,9 @@ For every hour folder under landing/telemetry/ that has not been processed yet:
        - error counts, flags and cell counts are whole numbers >= 0
        - power and temperature ratios are between 0 and 20
        - one record per entity per hour (duplicates rejected)
-  3. Valid rows  -> features/level=.../validated.csv and the online + offline Feature Store (PutRecord)
-     Bad rows    -> quarantine/level=.../rejected.csv with the reason
-  4. Counts      -> CloudWatch metrics PANIC/DataQuality (RowsReceived, RowsValid, RowsQuarantined)
-  5. The job FAILS if more than --max-bad-share of an hour's rows are bad, so bad data is never silent.
+  3. Bad rows -> quarantine/level=.../rejected.csv with the reason; publish quality metrics.
+  4. Reject an empty hour or one exceeding --max-bad-share before publishing accepted features.
+  5. Passing hours only -> Feature Store, validated.csv, then _SUCCESS last. A failed hour stays retryable.
 
 Runs as a Glue Python shell job (Python 3.9). Local test without AWS:
     python glue/validate_and_ingest.py --local-root build/sim
@@ -178,20 +177,21 @@ def main():
                     rejected.append(dict(row, reason=reason, source_file=key))
                 else:
                     valid.append(row)
-        for row in valid:
-            store.put_record(f"panic-{level}-features", {c: row[c] for c in ID_COLUMNS + features})
-        store.write(f"features/{part}validated.csv", to_csv(valid, ID_COLUMNS + features))
         if rejected:
             store.write(f"quarantine/{part}rejected.csv",
                         to_csv(rejected, ["reason", "source_file"] + ID_COLUMNS + features))
         received = len(valid) + len(rejected)
         store.metrics(level, received, len(valid), len(rejected))
-        store.write(f"features/{part}_SUCCESS", json.dumps({"received": received, "valid": len(valid),
-                                                             "quarantined": len(rejected)}))
         share = len(rejected) / received if received else 1.0
         summary.append(f"{part:38s} received {received:4d}  valid {len(valid):4d}  quarantined {len(rejected):3d}")
-        if share > max_bad:
+        if not received or share > max_bad:
             failures.append(f"{part}: {share:.0%} of rows broke the contract (limit {max_bad:.0%})")
+            continue
+        for row in valid:
+            store.put_record(f"panic-{level}-features", {c: row[c] for c in ID_COLUMNS + features})
+        store.write(f"features/{part}validated.csv", to_csv(valid, ID_COLUMNS + features))
+        store.write(f"features/{part}_SUCCESS", json.dumps({"received": received, "valid": len(valid),
+                                                             "quarantined": len(rejected)}))
     print("\n".join(summary))
     if failures:
         raise SystemExit("DATA CONTRACT FAILED\n" + "\n".join(failures))
