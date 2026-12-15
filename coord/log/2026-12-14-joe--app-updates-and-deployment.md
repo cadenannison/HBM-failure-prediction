@@ -1,3 +1,97 @@
+# Count approved live bank savings
+
+Branch: joe/app-updates-and-deployment · Agent: codex · Stage: develop · Issue: none
+
+## Changed
+
+- `app/static/fleet.js`: adds one avoided crash to the existing $65K estimate after an AWS-confirmed approval for the matching session replay, with a per-run flag to prevent duplicate credit.
+- `app/README.md`: documents when the live bank approval adds illustrative savings.
+- `coord/claims/joe--app-updates-and-deployment.md`: updates the task and stage, preserving existing paths.
+- `coord/log/2026-12-14-joe--app-updates-and-deployment.md`: records the change and verification; earlier reviews remain below.
+
+## Claim
+
+- Claim: `coord/claims/joe--app-updates-and-deployment.md`, written by agent. Paths added later: none.
+- Person: commit and push the claim file separately (`claim: Count approved live bank savings`).
+
+## Touched other lanes
+
+- None.
+
+## Checks
+
+- `build/check-venv/Scripts/python.exe scripts/check.py`: 402 tests passed in 98.72s; lint, coordination and scope passed. Final security result pending below.
+
+## Decisions
+
+- Apply the existing illustrative $65K-per-avoided-crash rule to confirmed live demo approvals. Only the matching current-session replay receives credit, once; rejection and failed requests add nothing. This fixes missing display accounting without changing the savings assumption or AWS behavior. ADR: none.
+
+## Not checked
+
+- Browser and live AWS rehearsal; no live AWS calls made. The duplicate guard was reviewed in code; the existing Python checks do not execute this JavaScript accounting path.
+
+## Optional requests
+
+- None.
+
+## Hand-test
+
+1. In an enabled live-action session, inject a bank and approve its pending request: expect MITIGATED and an immediate $65K increase in Est. avoided cost.
+2. Approve a second bank replay: expect another $65K; rehandling the first replay must not add credit twice.
+3. Keep a bank in service or encounter a failed decision request: expect no increase. Reset session: expect $0.
+
+---
+
+# Final Vercel demo review
+
+Branch: joe/app-updates-and-deployment · Agent: codex · Stage: evaluate · Issue: none
+
+## Changed
+
+- `coord/log/2026-12-14-joe--app-updates-and-deployment.md`: records this review; earlier hand-backs remain below.
+- `coord/claims/joe--app-updates-and-deployment.md`: updates task and stage for this review; existing claimed paths are preserved. No application or infrastructure code changed in this review.
+
+## Findings
+
+1. `app/static/fleet.js:353` finishes a real bank replay as soon as its workflow starts, bypassing the failure accounting below. `applyLiveDecision` at line 109 changes the tile but never updates totals. Approving a live bank leaves Caught early and Est. avoided cost at zero. Record the completed outcome once, with explicitly defined simulated warning timing, or label these metrics as scripted-replay-only.
+2. `app/app.py:22` uses Flask's built-in static folder for assets. Vercel's current Flask documentation advises against this and recommends `public/**` (https://vercel.com/docs/frameworks/backend/flask#serving-static-assets). This is a deployment compatibility concern, not a reproduced Vercel failure. Verify both assets on a preview; use public/assets for these non-sensitive files or explicit authenticated application routes if necessary. Earlier advice that this configuration was unquestionably ready was too categorical.
+
+## Claim
+
+- Claim: `coord/claims/joe--app-updates-and-deployment.md`, written by agent; no paths added in this review.
+- Person: commit and push the claim file separately (`claim: Final Vercel demo review`).
+
+## Touched other lanes
+
+- None.
+
+## Checks
+
+- `build/check-venv/Scripts/python.exe scripts/check.py`: Summary: lint ok, coord lint ok, scope FAILED, tests ok, security lint ok. Tests: 402 passed in 159.87s.
+- Scope fails on the pre-existing `infra/terraform/environments/dev/.terraform.lock.hcl` change outside the branch claim; this review did not edit or claim it.
+- Subsequent `build/check-venv/Scripts/python.exe scripts/check.py --fast`: Summary: lint ok, coord lint ok, scope ok. Other working-tree changes were committed externally during this review; final status shows only this review log modified. The earlier scope failure is cleared.
+- Default `python scripts/check.py` also lacks Ruff and pytest; the existing check environment above ran both successfully. No dependencies installed.
+
+## Decisions
+
+- Review only; recommendations were not implemented. ADR: none.
+
+## Not checked
+
+- Actual Vercel build, browser rendering, signed live AWS integration and email delivery; no live AWS requests made. The totals finding is from code inspection; existing tests do not exercise its browser behavior.
+
+## Optional requests
+
+- None.
+
+## Hand-test
+
+1. On a Vercel preview, sign in and request `/assets/fleet.js` and `/assets/fleet.css`: expect successful responses with appropriate content types and a working styled fleet page.
+2. With hosted actions configured, inject a bank and approve its pending request: expect an AWS-recorded decision and a mitigated tile; currently Caught early and Est. avoided cost do not update (finding 1).
+3. In a private window, request `/api/live`: expect 401 before sign-in; then rehearse scoring and a demo decision after sign-in.
+
+---
+
 # Live AWS fleet dashboard
 
 Branch: joe/app-updates-and-deployment · Agent: codex · Stage: develop · Issue: none
@@ -190,3 +284,16 @@ Anything against live AWS or Vercel: the login page, the cookie flag on the real
 - Checked: a stand-in DOM driven through Node (24 checks, including a mutation of the close-event guard; kept outside the repo because Node is not a repo dependency). Not checked: a real browser.
 - Hand-test: 1. Inject a bank failure and step → the dialog opens when the workflow starts, with the demo request, an explanation and three buttons. 2. Click Decide later → it closes and the request stays in the list as a highlighted Demo card. 3. Click Review and decide, then Approve isolation → the dialog reports it was recorded and the card leaves the list. 4. Start two bank scenarios → after the first decision the second opens. 5. A real fleet request appears as a view-only card with no buttons.
 - Follow-up: after a decision is recorded, the replay tile that started the request now shows it (approve: Action taken, simulated crash avoided; keep in service: Crashed, simulated). It is matched by server id and replay observation id, so a decision never changes another tile, and only runs after AWS accepted the decision. `app/static/fleet.js`; checked with the Node stand-in (reject, stale-run and conflict cases, plus a mutation of the match condition) and `tests/test_approval_modal.py`. Not checked in a real browser. A page reload loses the tile link (replay state lives in the browser), so after a reload the decision still records in AWS but the tile is not updated.
+
+## Remove rehearsal controls label
+
+- `app/templates/index.html`: removes the static Rehearsal controls label from the toolbar.
+- `app/static/fleet.css`: removes the label's unused styles while retaining the clock styles.
+- `coord/log/2026-12-14-joe--app-updates-and-deployment.md`: records this hand-back.
+- Claim: `coord/claims/joe--app-updates-and-deployment.md`; no paths added. A person should commit and push any outstanding claim update separately (`claim: Final Vercel demo review`).
+- Touched other lanes: none.
+- `python scripts/check.py`: Summary: lint FAILED, coord lint ok, scope FAILED, tests FAILED, security lint ok. Default Python lacks Ruff and pytest; scope flags the pre-existing unclaimed `infra/terraform/environments/dev/.terraform.lock.hcl` change.
+- Existing check environment: Summary: lint ok, coord lint ok, scope FAILED, tests ok, security lint ok (402 passed); scope flags the same lockfile.
+- Decision: remove the noninteractive label and leave the actual playback controls intact. ADR: none. Optional requests: none.
+- Not checked: browser appearance.
+- Hand-test: 1. Start the app as described in `app/README.md` and open its main page → the Rehearsal controls label is absent. 2. Use Pause, a playback speed, and Step +1h → the existing playback controls still respond.

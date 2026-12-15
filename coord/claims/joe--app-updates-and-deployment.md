@@ -1,10 +1,10 @@
-# Claim: Final Vercel demo review
+# Claim: Count approved live bank savings
 
 owner: joe
 agent: codex
 claimed_by: agent
 branch: joe/app-updates-and-deployment
-stage: evaluate
+stage: develop
 issue: (none)
 started: 2026-12-12
 expires: 2026-12-16

@@ -114,6 +114,11 @@ function applyLiveDecision(item, decision) {
   const run = server && server.run;
   if (!run || !run.observationId || !String(item.entity_id).startsWith(`demo-bank-${run.observationId}-`)) return;
   if (decision === 'approve') {
+    // Live runs stop at workflow start, so account for the simulated saving here, once per replay.
+    if (!run.avoidedCostCounted) {
+      totals.avoided++;
+      run.avoidedCostCounted = true;
+    }
     run.decision = 'approved';
     server.status = 'action';
     announce(server, 'Operator approved bank isolation · recorded in AWS · simulated crash avoided', 'good');
