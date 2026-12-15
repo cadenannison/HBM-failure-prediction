@@ -140,10 +140,10 @@ def _limit(name, default):
         return default
 
 
-def hosted_budget_ok():
+def hosted_budget_ok(requested=1):
     """Visitors share one AWS identity: cap what they can start per hour, and so how many emails go out."""
-    return (_recent("calls") < _limit("DEMO_MAX_CALLS_PER_HOUR", 120)
-            and _recent("starts") < _limit("DEMO_MAX_STARTS_PER_HOUR", 6))
+    return (_recent("calls") + requested <= _limit("DEMO_MAX_CALLS_PER_HOUR", 120)
+            and _recent("starts") + requested <= _limit("DEMO_MAX_STARTS_PER_HOUR", 6))
 
 
 LOGIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -320,46 +320,60 @@ def replay():
             return jsonify(error="Unknown scenario or invalid replay hour."), 400
 
     action_mode = demo_actions_on()
-    if action_mode and any(s["scenario"] == "bank" for s in snapshots):
+    # Older clients sent row/column score-only requests without observation identities. Keep those advisory;
+    # the updated browser supplies identities for all levels. Partial identities must fail before any side effects.
+    action_snapshots = [(index, snapshot) for index, snapshot in enumerate(snapshots) if action_mode and (
+        SCENARIOS[snapshot["scenario"]][0] == "bank"
+        or any(key in snapshot for key in ("entity_id", "server_id", "event_time")))]
+    action_payloads = {}
+    if action_snapshots:
         if not same_origin():
             return jsonify(error="Demo actions require a same-origin request."), 403
-        if not local_action_mode() and not hosted_budget_ok():
+        if not local_action_mode() and not hosted_budget_ok(len(action_snapshots)):
             return jsonify(error="The hourly demo limit is used up. Try again later."), 429
-        if sum(s["scenario"] == "bank" for s in snapshots) > 1:
+        if sum(SCENARIOS[s["scenario"]][0] == "bank" for _, s in action_snapshots) > 1:
             return jsonify(error="Run one live bank scenario at a time."), 400
         try:
-            for snapshot in snapshots:
-                if snapshot["scenario"] == "bank":
-                    build_request(snapshot.get("entity_id"), snapshot.get("server_id"),
-                                  snapshot.get("event_time"), bank_replay_features(snapshot["hour"]))
+            for index, snapshot in action_snapshots:
+                level = SCENARIOS[snapshot["scenario"]][0]
+                model_level = "col" if level == "column" else level
+                action_payloads[index] = build_request(
+                    snapshot.get("entity_id"), snapshot.get("server_id"), snapshot.get("event_time"),
+                    replay_features(snapshot["scenario"], snapshot["hour"]), level=model_level)
         except ValueError:
-            return jsonify(error="Invalid demo bank observation."), 400
+            return jsonify(error="Invalid demo observation."), 400
 
     readings = []
     transport = app.config.get("MODEL_PREDICTOR", app.config.get("BANK_PREDICTOR", api_transport))
-    for snapshot in snapshots:
+    for index, snapshot in enumerate(snapshots):
         scenario, hour = snapshot["scenario"], snapshot["hour"]
         level, _, ends_in_failure = SCENARIOS[scenario]
         model_level = "col" if level == "column" else level
         try:
             features = replay_features(scenario, hour)
-            if action_mode and scenario == "bank":
-                payload = build_request(snapshot["entity_id"], snapshot["server_id"], snapshot["event_time"], features)
+            if index in action_payloads:
+                payload = action_payloads[index]
                 _usage["calls"].append(time.time())
                 status, result = app.config.get("DEMO_ACTION_SEND", signed_demo_action)(payload)
                 if status == 202:
                     _usage["starts"].append(time.time())
                 if status == 409:
                     return jsonify(error="Workflow already exists for this observation. Check live approvals."), 409
+                if not isinstance(result, dict):
+                    raise InvalidPrediction("Invalid action response")
                 if status not in (200, 202) or (status == 202 and result.get("status") != "STARTED"):
                     return jsonify(error="Action status is unknown. Check live approvals before retrying."), 503
                 version = result.get("model_version")
                 if isinstance(version, str) and version.isdigit():
                     version = int(version)
-                candidate = dict(result, level="bank", model_version=version)
-                prediction = score_bank(features, lambda _: candidate)
+                candidate = dict(result, model_version=version)
+                candidate.setdefault("level", model_level)  # older bank action responses did not include level
+                prediction = score_model(model_level, features, lambda _: candidate)
                 if prediction["alert"] != (status == 202):
                     raise InvalidPrediction("Inconsistent action response")
+                if (status == 202 and model_level != "bank"
+                        and (not isinstance(result.get("execution_arn"), str) or not result["execution_arn"])):
+                    raise InvalidPrediction("Missing workflow execution receipt")
             else:
                 prediction = score_model(model_level, features, transport)
         except InvalidPrediction:
@@ -370,7 +384,11 @@ def replay():
         reading = {"level": level, "score": prediction["score"], "threshold": prediction["threshold"],
                    "finished": finished, "failure": finished and ends_in_failure, "source": "aws",
                    "model_version": prediction["model_version"]}
-        if scenario == "bank":
-            reading["action_status"] = "STARTED" if action_mode and status == 202 else ("BELOW_THRESHOLD" if action_mode else "SIMULATED")
+        if index in action_payloads:
+            reading["action_status"] = "STARTED" if status == 202 else "BELOW_THRESHOLD"
+            if status == 202 and result.get("execution_arn"):
+                reading["execution_arn"] = result["execution_arn"]
+        elif scenario == "bank":
+            reading["action_status"] = "SIMULATED"
         readings.append(reading)
     return jsonify(readings=readings)

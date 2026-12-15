@@ -143,6 +143,7 @@ resource "aws_lambda_function" "demo_action" {
       STATE_MACHINE_ARN = var.action_state_machine_arn
       MODEL_VERSION     = tostring(var.model_version)
       BANK_THRESHOLD    = tostring(var.threshold)
+      ADDITIONAL_MODELS = jsonencode(local.additional_models)
     }
   }
 

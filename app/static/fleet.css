@@ -85,6 +85,7 @@ main { max-width: 1800px; margin: auto; padding: 24px clamp(16px, 2.4vw, 44px) 3
 .watch { --surface: #312713; --line: #b98d32; --ink: #ffda82; }
 .alert { --surface: #3a2023; --line: #e97764; --ink: #ffae9f; }
 .action { --surface: #103139; --line: #3ca7b8; --ink: #a0e9f1; }
+.workflow { --surface: #142d45; --line: #579ddd; --ink: #bbddff; }
 .crashed { --surface: #242830; --line: #68717d; --ink: #c4cbd4; }
 .rack button.crashed { border-style: dashed; }
 .rack button.crashed strong { text-decoration: line-through; }

@@ -3,6 +3,7 @@ const number = (value) => String(value).padStart(2, '0');
 const serverName = (id) => `srv-${String(id).padStart(3, '0')}`;
 const scores = (score) => score.toFixed(3);
 const localActions = document.body.dataset.localActions === 'enabled';
+const modelLevel = (scenario) => ({ column: 'col', 'false-alarm': 'col', miss: 'bank' }[scenario] || scenario);
 
 async function refreshLive() {
   const status = byId('live-status');
@@ -53,7 +54,7 @@ async function refreshLive() {
   }
 }
 const actionLabels = { row: 'Row retired', column: 'Pages offlined', bank: 'Bank isolated' };
-const statuses = { healthy: 'No alert', watch: 'Watch', alert: 'Alert', action: 'Action taken', crashed: 'Crashed' };
+const statuses = { healthy: 'No alert', watch: 'Watch', alert: 'Alert', workflow: 'AWS workflow started', action: 'Action taken', crashed: 'Crashed' };
 const surprise = ['bank', 'row', 'column', 'miss', 'false-alarm'];
 const targets = byId('server');
 const eventLog = byId('event-log');
@@ -357,6 +358,13 @@ function applyReading(server, reading) {
   run.nextHour++;
   if (reading.action_status === 'STARTED') {
     run.finished = true;
+    run.executionArn = reading.execution_arn;
+    if (level !== 'bank') {
+      server.status = 'workflow';
+      announce(server, `AWS ${level} action workflow started · automatic audit record; hardware action is simulated`, 'good');
+      refreshLive();
+      return;
+    }
     server.status = 'alert';
     announce(server, 'AWS approval workflow started · check live approvals and email delivery', 'warning');
     pollLiveApprovals();
@@ -417,8 +425,8 @@ async function advance() {
   try {
     const snapshots = runs.map(({ run, id }) => {
       const snapshot = { scenario: run.scenario, hour: run.nextHour };
-      if (localActions && run.scenario === 'bank') {
-        snapshot.entity_id = `demo-bank-${run.observationId}-h${run.nextHour}`;
+      if (localActions) {
+        snapshot.entity_id = `demo-${modelLevel(run.scenario)}-${run.observationId}-h${run.nextHour}`;
         snapshot.server_id = `demo-server-${id}`;
         snapshot.event_time = run.eventTime;
       }
@@ -465,12 +473,12 @@ byId('inject-form').addEventListener('submit', (event) => {
   if (byId('inject').disabled) return;
   const choice = new FormData(event.currentTarget).get('scenario');
   const scenario = choice === 'surprise' ? surprise[Math.floor(Math.random() * surprise.length)] : choice;
-  if (localActions && scenario === 'bank' && fleet.some(({ run }) => run?.scenario === 'bank' && !run.finished)) {
+  if (localActions && modelLevel(scenario) === 'bank' && fleet.some(({ run }) => run && modelLevel(run.scenario) === 'bank' && !run.finished)) {
     feedback('Finish the active bank scenario before starting another.');
     return;
   }
   server.run = { scenario, nextHour: 0, alertHour: null, decision: null, finished: false };
-  if (localActions && scenario === 'bank') {
+  if (localActions) {
     server.run.observationId = crypto.randomUUID();
     server.run.eventTime = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
   }

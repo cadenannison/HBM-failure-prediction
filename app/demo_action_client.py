@@ -13,13 +13,15 @@ from botocore.httpsession import URLLib3Session
 from botocore.session import get_session
 
 if __package__:
-    from .bank_scoring import bank_payload
+    from .bank_scoring import MODEL_FEATURES, model_payload
 else:
-    from bank_scoring import bank_payload
+    from bank_scoring import MODEL_FEATURES, model_payload
 
 
-def build_request(entity_id, server_id, event_time, features):
-    for value, prefix in ((entity_id, "demo-bank-"), (server_id, "demo-server-")):
+def build_request(entity_id, server_id, event_time, features, *, level="bank"):
+    if level not in MODEL_FEATURES:
+        raise ValueError("Choose bank, row or col.")
+    for value, prefix in ((entity_id, f"demo-{level}-"), (server_id, "demo-server-")):
         if not isinstance(value, str) or not re.fullmatch(re.escape(prefix) + r"[A-Za-z0-9_-]{1,128}", value):
             raise ValueError(f"Use a {prefix} identifier followed by letters, numbers, _ or -.")
     try:
@@ -29,7 +31,7 @@ def build_request(entity_id, server_id, event_time, features):
     if parsed.strftime("%Y-%m-%dT%H:%M:%SZ") != event_time:
         raise ValueError("Use a UTC observation time such as 2026-12-12T12:00:00Z.")
     return {"entity_id": entity_id, "server_id": server_id, "event_time": event_time,
-            "features": bank_payload(features)["features"]}
+            "features": model_payload(level, features)["features"]}
 
 
 def submit_demo_action(call, *, signed, entity_id, server_id, event_time, features):

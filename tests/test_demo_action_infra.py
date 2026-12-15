@@ -20,7 +20,11 @@ def test_demo_action_policy_is_scoped_to_the_existing_demo_and_workflow():
     assert granted == {
         "logs:CreateLogStream": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-demo-action:*",
         "logs:PutLogEvents": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-demo-action:*",
-        "sagemaker:InvokeEndpoint": "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-bank-demo",
+        "sagemaker:InvokeEndpoint": [
+            "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-bank-demo",
+            "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-row",
+            "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-col",
+        ],
         "states:StartExecution": "arn:aws:states:us-east-1:701145280839:stateMachine:panic-actions",
     }
 

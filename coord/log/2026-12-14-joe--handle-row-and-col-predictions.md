@@ -115,3 +115,66 @@ simulated failure outcomes and row/column actions remain as documented; actual s
 and hosted app modes. One live test of each type, browser inspection and Vercel deployment remain outstanding.
 No code changes or further tests were needed for this output review; the prior all-pass check summary remains
 valid. Only this log changed, with no new claimed paths, other-lane edits or optional requests.
+
+## Follow-up: real row and column demo workflows
+
+The person explicitly directed connecting the interactive row/column alerts to the existing AWS workflows,
+leaving synthetic data, hardware integration and savings work out of scope. After being told about the stale
+claims and existing-test edit restriction, the person explicitly authorized proceeding. `coord.py claim` still
+refused the stale overlaps, so only this branch's claim was updated directly under that authorization. No other
+claim, opt-in file or agent tooling was changed. The claim's agent metadata is corrected to Codex and tests mode
+is now `modify`; the existing IAM test is updated to enforce the exact three authorized endpoints.
+
+### Changed
+
+- `lambdas/demo_action/app.py`: scores validated demo bank/row/column observations and starts their existing `panic-actions` branches above threshold.
+- `app/demo_action_client.py`: builds level-specific demo requests while retaining the existing bank helper default and request shape.
+- `app/app.py`: submits all identified demo observations through the action Lambda, validates receipts and checks complete batches against the shared hosted budget before side effects.
+- `app/static/fleet.js`: supplies stable observation identities for every type and distinguishes automatic row/column workflow starts from bank approval waits.
+- `app/static/fleet.css`: styles the AWS workflow-start state separately from simulated hardware mitigation.
+- `app/templates/index.html`: describes all three real workflow paths and adds the workflow-start legend entry.
+- `infra/terraform/modules/predict/main.tf`: supplies existing row/column model configurations to the demo-action Lambda.
+- `infra/iam/lambda-demo-action-policy.json`: restricts inference permission to the bank demo endpoint and the existing row/column endpoints, retaining the same state-machine permission.
+- `tests/test_demo_action_infra.py`: requires exactly those three endpoint ARNs while retaining its remaining permission checks.
+- `tests/test_multilevel_actions.py`: adds 44 offline cases covering per-level scoring/routing, real handler integration, invalid input, duplicate executions, receipts and shared batch limits.
+- `app/README.md`: documents all-level action mode, request/response shapes, staged deployment compatibility and verification.
+- `docs/adr/2026-12-14-joe-multilevel-actions.md`: proposes reusing the existing workflows and recording starts without asserting hardware completion.
+- `coord/claims/joe--handle-row-and-col-predictions.md`: expands the authorized scope and records Codex and the required existing-test edit mode.
+- `coord/log/2026-12-14-joe--handle-row-and-col-predictions.md`: records this follow-up and its remaining deployment steps.
+
+### Checks
+
+- Targeted `build/check-clean/Scripts/python.exe -m pytest -q tests/test_multilevel_actions.py`: **44 passed in 3.23s**.
+- `python scripts/check.py`, using `build/check-clean/Scripts/python.exe` with host access: **506 passed in 354.76s**, with **Summary: lint ok, coord lint ok, scope ok, tests ok, security lint ok**. Coordination lint reports existing stale claims on main as warnings.
+- `git diff --check`: passed. No dependencies, test removals or new skips were introduced.
+
+### Decisions
+
+- Reuse the deployed `panic-actions` state machine. Row and column use its existing automatic DynamoDB audit tasks; banks retain approval/SNS behavior. No workflow states, fixed statuses, cloud resources or Vercel variables are added.
+- Derive the level from a strictly validated `demo-bank-`, `demo-row-` or `demo-col-` ID, and score fresh features server-side. Stable execution names prevent duplicate workflow starts for an observation.
+- Preserve score-only row/column requests from older browser versions that contain no identity fields, so AWS can be deployed first. The new browser always sends identities in action mode, and partial identities are rejected before any request is submitted. This preserves the existing legacy-client test without weakening it.
+- A 202 execution receipt means started, not completed. Row/column replays stop at that receipt without opening bank approval dialogs; physical actions and failure outcomes remain simulated.
+- Check hosted capacity for every possible start in a batch before submitting it; local operator behavior and the existing best-effort per-process limit implementation are retained.
+- ADR: `docs/adr/2026-12-14-joe-multilevel-actions.md`, status proposed.
+
+### Claim and other lanes
+
+- Claim: `coord/claims/joe--handle-row-and-col-predictions.md`. Added paths: `lambdas/demo_action/app.py`, `app/demo_action_client.py`, `infra/iam/lambda-demo-action-policy.json`, `tests/test_multilevel_actions.py`, `tests/test_demo_action_infra.py`, `docs/adr/2026-12-14-joe-multilevel-actions.md`, and subsequently `app/static/fleet.css` after another board check.
+- Person: commit and push the updated claim on its own (`claim: Real predictions and workflows for bank row and column`). The agent made no git writes.
+- Touched other lanes: the new ADR is Caden's MLOps/reliability lane. IAM is Tom's data/platform responsibility in `docs/contracts.md`; the coordination matcher calls the policy path unassigned/shared. The tests and coordination log have no separate owner in that table. No other-lane infrastructure file was changed in this follow-up.
+
+### Not checked and optional requests
+
+- This follow-up has not been applied to AWS or deployed to Vercel. No live inference, execution, notification or hardware action was triggered by the agent.
+- Browser appearance and actual row/column execution completion need the hand-tests below. Offline tests drive the actual action handler with mocked AWS clients and verify its alert input against the unchanged state-machine routing and automatic audit parameters.
+- Optional requests: none.
+
+### Hand-test
+
+1. Run `build/check-clean/Scripts/python.exe scripts/check.py` in the normal host environment → all checks pass.
+2. Generate a new saved Terraform plan for this follow-up (do not reuse the previously applied prediction plan) → the demo-action Lambda gains row/column configuration and code, and its IAM policy gains only those two endpoints; no new resources or workflow branches are needed.
+3. After review, apply that saved plan and then redeploy Vercel with the existing settings, including `PANIC_HOSTED_DEMO_ACTIONS=1`, API URL and valid credentials → the page shows AWS workflows enabled for all three types.
+4. Inject Row and advance until its actual score crosses threshold → the app shows AWS workflow started without a bank approval dialog; its matching execution ends in `RetireRow` and writes an `AUTO_ACTIONED` demo-row audit item.
+5. Repeat with Column → its matching execution ends in `OfflineColumnPages` and writes an `AUTO_ACTIONED` demo-col item without a bank approval dialog.
+6. Repeat with Bank → the existing pending approval, notification and approve/reject flow still works.
+7. Retry the same already-started observation → a duplicate is reported without a second workflow; an unavailable action API reports an unknown outcome without substituting a fake result.
