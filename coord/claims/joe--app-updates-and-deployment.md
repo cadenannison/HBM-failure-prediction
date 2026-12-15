@@ -47,3 +47,4 @@ paths:
 - tests/test_live_dashboard.py
 - docs/adr/2026-12-14-joe-live-fleet-dashboard.md
 - coord/log/2026-12-14-joe--app-updates-and-deployment.md
+- app/public/assets/fleet.css
