@@ -146,19 +146,20 @@ module "workflows" {
 }
 
 module "predict" {
-  source        = "../../modules/predict"
-  repo_root     = local.repo_root
-  role_arn      = module.iam.role_arns["panic-lambda-predict"]
-  endpoint_name = module.ml.demo_endpoint_name
-  model_version = var.live_model_version
-  threshold     = var.model_thresholds[tostring(var.live_model_version)].bank
+  source             = "../../modules/predict"
+  repo_root          = local.repo_root
+  role_arn           = module.iam.role_arns["panic-lambda-predict"]
+  endpoint_name      = module.ml.demo_endpoint_name
+  model_version      = var.live_model_version
+  threshold          = var.model_thresholds[tostring(var.live_model_version)].bank
+  log_retention_days = var.log_retention_days
+
   additional_models = {
     for level in ["row", "col"] : level => {
       endpoint_name = "panic-${level}"
       threshold     = var.model_thresholds[tostring(var.live_model_version)][level]
     }
   }
-  log_retention_days = var.log_retention_days
 
   demo_actions_enabled     = var.demo_actions_enabled
   demo_action_role_arn     = var.demo_actions_enabled ? module.iam.role_arns["panic-lambda-demo-action"] : null

@@ -36,3 +36,5 @@ CLAUDE.local.md
 
 # LocalStack scratch (scripts/validate-local.ps1)
 .localstack/
+.vercel
+.env*
