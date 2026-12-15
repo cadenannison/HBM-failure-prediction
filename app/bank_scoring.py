@@ -5,6 +5,7 @@ import json
 import os
 import re
 from urllib.parse import urlsplit
+from urllib.parse import urlencode
 
 from botocore.auth import SigV4Auth
 from botocore.awsrequest import AWSRequest
@@ -22,6 +23,36 @@ BANK_FEATURES = (
 
 class InvalidPrediction(ValueError):
     """The prediction service returned a response that cannot be used."""
+
+
+def live_api_get(path, params, *, url=None, session=None, http=None):
+    """Read a fixed operator API route using server-side AWS credentials."""
+    url = url or os.environ.get("PANIC_API_URL", "")
+    try:
+        parts = urlsplit(url)
+        host = re.fullmatch(r"[a-z0-9]+\.execute-api\.us-east-1\.amazonaws\.com", parts.hostname or "")
+        if (parts.scheme != "https" or not host or parts.port not in (None, 443)
+                or parts.username or parts.password or parts.query or parts.fragment
+                or parts.path not in ("", "/") or path not in ("/scores", "/summary", "/alerts")):
+            raise ValueError("invalid API URL")
+    except ValueError as error:
+        raise ConnectionError("Operator API is not configured.") from error
+    try:
+        session = session or get_session()
+        credentials = session.get_credentials()
+        if credentials is None:
+            raise ConnectionError("Operator API credentials are unavailable.")
+        request = AWSRequest(method="GET", url=f"{url.rstrip('/')}{path}?{urlencode(params)}")
+        SigV4Auth(credentials.get_frozen_credentials(), "execute-api", "us-east-1").add_auth(request)
+        response = (http or URLLib3Session(timeout=30)).send(request.prepare())
+        if response.status_code != 200:
+            raise ConnectionError("Operator API is unavailable.")
+        result = json.loads(response.content)
+        if not isinstance(result, dict):
+            raise ConnectionError("Operator API returned invalid data.")
+        return result
+    except (BotoCoreError, OSError, ValueError, UnicodeError) as error:
+        raise ConnectionError("Operator API is unavailable.") from error
 
 
 def bank_payload(features):

@@ -1,10 +1,10 @@
-# Claim: Live AWS fleet dashboard
+# Claim: Final Vercel demo review
 
 owner: joe
 agent: codex
 claimed_by: agent
 branch: joe/app-updates-and-deployment
-stage: develop
+stage: evaluate
 issue: (none)
 started: 2026-12-12
 expires: 2026-12-16
@@ -52,3 +52,7 @@ paths:
 - docs/adr/2026-12-14-joe-approval-dialog.md
 - tests/test_live_bank_replay.py
 - docs/adr/2026-12-14-joe-live-bank-replay.md
+- tests/test_replay_action.py
+- docs/adr/2026-12-14-joe-replay-action.md
+- app/static/fleet.js
+- app/static/fleet.css
