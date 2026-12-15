@@ -1,5 +1,27 @@
 # Model actions and notifications: review
 
+## Live notification investigation and app integration plan (2026-12-14)
+
+The deployed `panic-actions` definition routes `row` and `col` alerts to automatic action **records** in `panic-audit`, and routes `bank` alerts through `panic-request-approval` and a 24-hour task-token wait. No state invokes a hardware controller. `server` is not a supported route; the server model failed its quality gate. This is narrower than the four-tier proposal in `sources/02-final-project/docs/proposal.md`.
+
+Read-only checks in account 701145280839, us-east-1 found a bank workflow that entered `RequestApproval` on Dec 14 at 20:07 Mountain. The approval Lambda has `TOPIC_ARN` set to `panic-alerts`; the topic has two email subscriptions with `PendingConfirmation=false`. At 20:07 the topic's CloudWatch metrics recorded one message published and two notifications delivered. The timing and configuration are consistent with the bank request, but topic-level metrics do not uniquely identify a message or prove it appeared in either inbox. No test message was sent by the agent. The bank workflow was still running at inspection.
+
+The deployed `panic-api` has IAM-signed `GET /scores`, `GET /summary`, `GET /alerts`, `POST /predict` and `POST /decisions`. It does **not** currently have `POST /demo/actions`. The prediction route does not start actions. The optional demo-action Lambda, Terraform switch, and individually signed Streamlit client exist in the repository but are not evidence of deployment.
+
+Joe requires each operator's own AWS identity for action requests and decisions. The Flask/Vercel server's shared read credential must not be repurposed as a human identity. The present demo's bank replay calls only `/predict`; its approval and outcome are simulated, and cannot be treated as an email or an AWS decision.
+
+To make the Vercel demo genuinely end to end:
+
+1. Design and implement an operator sign-in and AWS signing mechanism that obtains appropriately scoped, short-lived credentials for each person. Verify that API Gateway and `panic-decide` can identify that person from the resulting IAM caller; do not accept a browser-supplied name as identity. The existing local Streamlit dashboard uses each operator's AWS profile, but that profile is not available to a remote Vercel user's browser. Authentication infrastructure, callback configuration, CORS and any new dependencies require their respective repository permissions and review.
+2. A person reviews the existing opt-in Terraform and IAM policy with the team, including the entire plan, recipient impact and teardown behavior. After approval, that person deploys `POST /demo/actions` with `demo_endpoint` and `demo_actions_enabled` set appropriately. Confirm the deployed route, Lambda, policy and qualified model version. This agent does not change live AWS resources.
+3. Wire the bank demo to the signed action route with demo-only identifiers and stable observation IDs. The Lambda re-scores features and starts a workflow only when its own score crosses the configured threshold. Treat `202 STARTED` as a workflow start, not proof of an email or pending approval; retrying the same observation must not create a second workflow. Show the real pending item only when the read API returns it.
+4. Connect approve/reject to the existing signed `POST /decisions` route with the same authenticated operator identity. Refresh the audit state and distinguish submitted, pending, approved, rejected, expired and unavailable. Never convert a failed AWS request into a simulated success.
+5. Exercise below-threshold, above-threshold, retry, pending, approve and reject with fakes first. For an authorized live rehearsal, use demo identifiers, check the Step Functions execution, audit record and SNS metrics, and ask the two recipients to confirm actual inbox delivery. Record the evidence and leave ongoing approval executions visible when disabling the demo route.
+
+Current offline evidence: `tests/test_demo_action.py` (9 passed), `tests/test_demo_action_client.py` (7 passed), `tests/test_demo_bank_approval.py` (3 passed), and `tests/test_demo_action_infra.py` (4 passed). These checks establish behavior with fake clients, not live deployment, per-user Vercel authentication, or inbox delivery.
+
+Local follow-up: the Flask bank replay can now call the IAM-signed demo-action route with synthetic features when `PANIC_LOCAL_DEMO_ACTIONS=1`, an AWS profile is configured, and the request is same-origin and loopback-only. The action Lambda re-scores and can start `panic-actions`; the app treats `STARTED` as a workflow start and waits for live approval data, not proof of email delivery. Stable observation IDs allow retry detection. This is not a hosted Vercel identity solution, and it requires a person to review and enable the currently absent AWS route. `tests/test_replay_action.py` exercises the complete app-to-action-to-approval-to-fake-SNS chain without AWS.
+
 Updated 2026-12-12. This review distinguishes proposed actions, repository implementation and unverified live behavior.
 
 ## Intended policy

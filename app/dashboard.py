@@ -136,10 +136,12 @@ k5.metric("Alerts, last 24 scored hours", int(timeline["alerts"].sum()) if not t
 
 st.subheader("Waiting for you")
 code, pending = get("/alerts", status="PENDING_APPROVAL")
-items = pending.get("items", []) if code == 200 else []
-if not items:
+items = pending.get("items", []) if code == 200 else None
+if items is None:
+    st.error(f"Could not load pending approvals (HTTP {code}): {pending.get('error', 'API unavailable')}")
+elif not items:
     st.success("Nothing is waiting for a decision.")
-for it in items:
+for it in items or []:
     with st.container(border=True):
         left, mid, right = st.columns([5, 3, 3])
         left.markdown(f"**Bank** `{it['entity_id']}`  \nServer `{it.get('server_id', '')}` · telemetry {it['event_time']}")

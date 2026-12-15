@@ -13,6 +13,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 TABLE = os.environ.get("TABLE", "panic-audit")
+DEMO_CALLER = "panic-demo-app"  # IAM user made by infra/terraform/modules/api when demo_actions_enabled
 dynamodb = boto3.client("dynamodb")
 stepfunctions = boto3.client("stepfunctions")
 
@@ -32,6 +33,10 @@ def handler(event, context):
         if not isinstance(caller, str) or not caller or not caller.split("/")[-1]:
             return respond(True, 403, {"error": "authenticated AWS caller required"})
         req["approver"] = caller.split("/")[-1]
+        # The shared demo identity (the hosted demo app's IAM user) may only decide demo requests, so leaked demo
+        # keys cannot approve a real fleet bank. Named people keep deciding real ones.
+        if req["approver"] == DEMO_CALLER and not str(req.get("entity_id", "")).startswith("demo-bank-"):
+            return respond(True, 403, {"error": "the demo identity can only decide demo bank requests"})
     missing = [k for k in ("entity_id", "event_time", "decision", "approver") if not req.get(k)]
     if missing or req["decision"] not in ("approve", "reject"):
         return respond(api, 400, {"error": "need entity_id, event_time, approver and decision approve|reject",

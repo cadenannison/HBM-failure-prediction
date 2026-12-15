@@ -8,14 +8,13 @@
   <link rel="stylesheet" href="/assets/fleet.css">
   <script src="/assets/fleet.js" defer></script>
 </head>
-<body>
+<body data-local-actions="{{ 'enabled' if local_actions else 'disabled' }}">
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
-      <strong>PANIC</strong><span>Fleet simulator</span>
+      <strong>PANIC</strong><span>Fleet overview</span>
     </div>
     <div class="toolbar">
-      <span class="mode"><span aria-hidden="true"></span>Mock scoring</span>
       <span class="clock">SIM HOUR <b id="hour">00</b></span>
       <div class="speeds" role="group" aria-label="Playback speed">
         <button type="button" data-speed="0" aria-pressed="false">Pause</button>
@@ -27,6 +26,21 @@
   </header>
 
   <main>
+    <section class="panel floor live-panel" aria-labelledby="live-heading">
+      <div class="floor-header">
+        <div><span class="eyebrow">AWS · Model output</span><h1 id="live-heading">Live fleet scores</h1><p>Latest model scores for simulated fleet telemetry. Select refresh to check for new results.</p></div>
+        <button type="button" id="live-refresh" class="secondary">Refresh live data</button>
+      </div>
+      <p id="live-status" role="status">Loading live fleet data...</p>
+      <p id="approval-poll-status" class="hint" role="status">Checking for live approvals every 30 seconds.</p>
+      <div id="live-content" hidden>
+        <p id="live-summary"></p>
+        <div id="live-scores"></div>
+        <h2>Pending bank approvals <span class="live-note">{{ 'Demo requests can be decided here' if local_actions else 'View only' }}</span></h2>
+        <div id="live-pending"></div>
+      </div>
+    </section>
+    <div class="section-heading"><div><span class="eyebrow">Interactive demo · Synthetic scenarios</span><h2>Practice on a server fleet</h2><p>{% if local_actions %}Bank alerts can start the real AWS approval workflow and email its subscribers. Other scenarios and outcomes are simulated.{% else %}Bank scores use the AWS model; other scenarios use scripted scores. Actions and outcomes are simulated.{% endif %}</p></div><span class="section-badge">{{ 'Real bank alerts enabled' if local_actions else 'Simulated outcomes' }}</span></div>
     <section class="metrics" aria-label="Simulation totals">
       <article><h2>Servers</h2><strong>100</strong><p>10 racks · 10 servers each</p></article>
       <article><h2>Scenarios injected</h2><strong id="injected">0</strong><p id="active-count">0 in progress</p></article>
@@ -39,20 +53,43 @@
     <div class="workspace">
       <section class="panel floor" aria-labelledby="floor-heading">
         <div class="floor-header">
-          <div><h1 id="floor-heading">Server floor</h1><p>Click a server to inspect its latest replay score.</p></div>
+          <div><span class="eyebrow">100 servers · 10 racks</span><h1 id="floor-heading">Server floor</h1><p>Each tile is one server. Select a tile, then choose a failure scenario.</p></div>
           <ul class="legend" aria-label="Server status legend">
-            <li><i class="healthy"></i>Healthy</li><li><i class="watch"></i>Watch</li>
+            <li><i class="healthy"></i>No alert</li><li><i class="watch"></i>Watch</li>
             <li><i class="alert"></i>Alert</li><li><i class="action"></i>Action taken</li><li><i class="crashed"></i>Crashed</li>
           </ul>
         </div>
         <div id="racks" class="racks" aria-label="Fleet racks"></div>
-        <div class="floor-footer"><span id="inspection"></span><button type="button" id="reset" class="text-button">Reset session</button></div>
+        <div class="floor-footer"><span id="inspection" aria-live="polite"></span><button type="button" id="reset" class="text-button">Reset session</button></div>
       </section>
 
       <aside aria-label="Simulation controls and events">
+        <section class="panel events" aria-labelledby="events-heading">
+          <h2 id="events-heading">Rehearsal event log</h2>
+          <p id="empty-log">Inject a failure to start the replay.</p>
+          <ol id="event-log" aria-live="polite" aria-relevant="additions"></ol>
+        </section>
+        <section class="panel inject" aria-labelledby="inject-heading">
+          <h2 id="inject-heading">Inject a failure</h2>
+          <form id="inject-form">
+            <label for="server">Target server</label>
+            <select id="server"></select>
+            <fieldset>
+              <legend>Scenario</legend>
+              <label class="choice"><input type="radio" name="scenario" value="bank" checked><span><strong>Bank · AWS model</strong><small>{% if local_actions %}A high score starts the real notification workflow.{% else %}Real prediction; isolation is simulated.{% endif %}</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="row"><span><strong>Row</strong><small>A high score triggers automatic retirement.</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="column"><span><strong>Column</strong><small>A high score triggers page offlining.</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="surprise"><span><strong>Surprise me</strong><small>Random replay, including misses and false alarms.</small></span></label>
+            </fieldset>
+            <p class="hint">Each replay advances six simulated hours. Bank predictions require the configured AWS prediction API.</p>
+            <button type="submit" class="primary" id="inject">Inject failure</button>
+            <p id="feedback" class="feedback" role="status" hidden></p>
+          </form>
+        </section>
+
         <section class="panel inject" aria-labelledby="bank-score-heading">
           <h2 id="bank-score-heading">Bank snapshot scoring</h2>
-          <p class="hint">Send one bank feature snapshot for model scoring. This does not create an approval or action.</p>
+          <p class="hint">Manually test the bank model with a feature snapshot. This is separate from the rehearsal and does not create an approval or action.</p>
           <form id="bank-score-form">
             <label for="bank-features">Bank features (JSON)</label>
             <textarea id="bank-features" rows="9" spellcheck="false" style="width:100%; font: .75rem monospace; background:#101923; color:#e7eff8; border:1px solid #26394b; border-radius:7px; padding:8px;">{
@@ -67,36 +104,32 @@
             <p id="bank-score-result" class="hint" role="status" aria-live="polite"></p>
           </form>
         </section>
-        <section class="panel inject" aria-labelledby="inject-heading">
-          <h2 id="inject-heading">Inject a failure</h2>
-          <form id="inject-form">
-            <label for="server">Target server</label>
-            <select id="server"></select>
-            <fieldset>
-              <legend>Scenario</legend>
-              <label class="choice"><input type="radio" name="scenario" value="bank" checked><span><strong>Bank</strong><small>Isolation requires operator approval.</small></span></label>
-              <label class="choice"><input type="radio" name="scenario" value="row"><span><strong>Row</strong><small>A high score triggers automatic retirement.</small></span></label>
-              <label class="choice"><input type="radio" name="scenario" value="column"><span><strong>Column</strong><small>A high score triggers page offlining.</small></span></label>
-              <label class="choice"><input type="radio" name="scenario" value="surprise"><span><strong>Surprise me</strong><small>Random replay, including misses and false alarms.</small></span></label>
-            </fieldset>
-            <p class="hint">Each replay advances six simulated hours using scripted scores.</p>
-            <button type="submit" class="primary" id="inject">Inject failure</button>
-            <p id="feedback" class="feedback" role="status" hidden></p>
-          </form>
-        </section>
-
-        <section class="panel approvals" id="approvals" aria-labelledby="approvals-heading" hidden>
-          <h2 id="approvals-heading">Bank approvals <span id="approval-count"></span></h2>
-          <div id="approval-list"></div>
-        </section>
-
-        <section class="panel events" aria-labelledby="events-heading">
-          <h2 id="events-heading">Event log</h2>
-          <p id="empty-log">Inject a failure to start the replay.</p>
-          <ol id="event-log" aria-live="polite" aria-relevant="additions"></ol>
-        </section>
       </aside>
     </div>
   </main>
+  <dialog id="approval-modal" class="approval-modal" aria-labelledby="approval-title" aria-describedby="approval-detail">
+    <span class="eyebrow">Simulation · Operator decision</span>
+    <h2 id="approval-title">Bank isolation needs approval</h2>
+    <p id="approval-detail"></p>
+    <p class="approval-explanation">The rehearsal is paused. Choose whether to isolate this bank or keep it in service. This decision is simulated.</p>
+    <p id="approval-remaining" class="hint"></p>
+    <div class="approval-modal-actions">
+      <button type="button" id="approval-reject" class="secondary">Keep in service</button>
+      <button type="button" id="approval-approve" class="primary">Approve isolation</button>
+    </div>
+  </dialog>
+  <dialog id="live-approval-modal" class="approval-modal" aria-labelledby="live-approval-title" aria-describedby="live-approval-detail">
+    <span id="live-approval-eyebrow" class="eyebrow">AWS · Operator attention</span>
+    <h2 id="live-approval-title">Live bank approval pending</h2>
+    <p id="live-approval-detail" class="approval-detail"></p>
+    <p id="live-approval-explanation" class="approval-explanation"></p>
+    <p id="live-approval-remaining" class="hint"></p>
+    <p id="live-approval-status" class="hint" role="status"></p>
+    <div class="approval-modal-actions">
+      <button type="button" id="live-approval-close" class="text-button">Got it</button>
+      <button type="button" id="live-approval-reject" class="secondary" hidden>Keep in service</button>
+      <button type="button" id="live-approval-approve" class="primary" hidden>Approve isolation</button>
+    </div>
+  </dialog>
 </body>
 </html>

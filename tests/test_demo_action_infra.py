@@ -55,3 +55,26 @@ def test_pause_disables_demo_entry_and_rebuild_requires_explicit_opt_in():
     assert "'demo_actions_enabled = false'" in teardown
     assert teardown.index("'demo_actions_enabled = false'") < teardown.index('tf.ps1") apply')
     assert "if ($EnableDemoActions)" in rebuild and "'demo_actions_enabled = true'" in rebuild
+
+
+def test_demo_app_user_is_opt_in_least_privilege_and_has_no_terraform_key():
+    api = (TF / "modules/api/main.tf").read_text()
+    decide = (ROOT / "lambdas/decide/app.py").read_text()
+    assert api.count("count         = var.demo_actions_enabled ? 1 : 0") == 1  # the user
+    assert 'resource "aws_iam_user" "demo_app"' in api and "force_destroy = true" in api
+    assert 'name          = "panic-demo-app"' in api and 'DEMO_CALLER = "panic-demo-app"' in decide
+    policy = api[api.index('resource "aws_iam_user_policy" "demo_app"'):api.index('output "demo_app_user_name"')]
+    assert re.findall(r'Action\s*=\s*\[("[^"]+")\]', policy) == ['"execute-api:Invoke"']
+    routes = re.findall(r'\$default/(GET|POST)/([a-z/]+)"', policy)
+    assert sorted(routes) == sorted([("GET", "summary"), ("GET", "alerts"), ("GET", "scores"),
+                                     ("POST", "predict"), ("POST", "demo/actions"), ("POST", "decisions")])
+    assert '"*"' not in policy and "iam:" not in policy
+    # A key made here would be stored in the Terraform state file; the person creates it by hand instead.
+    assert not [p for p in TF.rglob("*.tf") if "aws_iam_access_key" in p.read_text()]
+
+
+def test_demo_app_user_follows_the_demo_switch_so_pause_and_teardown_remove_it():
+    api = (TF / "modules/api/main.tf").read_text()
+    user = api[api.index('resource "aws_iam_user" "demo_app"'):api.index('resource "aws_iam_user_policy"')]
+    assert "var.demo_actions_enabled" in user
+    assert "'demo_actions_enabled = false'" in (ROOT / "infra/teardown.ps1").read_text()
