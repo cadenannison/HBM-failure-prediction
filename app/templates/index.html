@@ -40,7 +40,7 @@
         <div id="live-pending"></div>
       </div>
     </section>
-    <div class="section-heading"><div><span class="eyebrow">Interactive demo · Synthetic scenarios</span><h2>Practice on a server fleet</h2><p>{% if local_actions %}Bank alerts can start the real AWS approval workflow and email its subscribers. Other scenarios and outcomes are simulated.{% else %}Bank scores use the AWS model; other scenarios use scripted scores. Actions and outcomes are simulated.{% endif %}</p></div><span class="section-badge">{{ 'Real bank alerts enabled' if local_actions else 'Simulated outcomes' }}</span></div>
+    <div class="section-heading"><div><span class="eyebrow">Interactive demo · Synthetic scenarios</span><h2>Practice on a server fleet</h2><p>Bank, row and column scores use their AWS models. {% if local_actions %}Bank alerts can start the real AWS approval workflow and email its subscribers. Row and column actions and all outcomes are simulated.{% else %}Actions and outcomes are simulated.{% endif %}</p></div><span class="section-badge">{{ 'Real bank alerts enabled' if local_actions else 'Simulated outcomes' }}</span></div>
     <section class="metrics" aria-label="Simulation totals">
       <article><h2>Servers</h2><strong>100</strong><p>10 racks · 10 servers each</p></article>
       <article><h2>Scenarios injected</h2><strong id="injected">0</strong><p id="active-count">0 in progress</p></article>
@@ -77,11 +77,11 @@
             <fieldset>
               <legend>Scenario</legend>
               <label class="choice"><input type="radio" name="scenario" value="bank" checked><span><strong>Bank · AWS model</strong><small>{% if local_actions %}A high score starts the real notification workflow.{% else %}Real prediction; isolation is simulated.{% endif %}</small></span></label>
-              <label class="choice"><input type="radio" name="scenario" value="row"><span><strong>Row</strong><small>A high score triggers automatic retirement.</small></span></label>
-              <label class="choice"><input type="radio" name="scenario" value="column"><span><strong>Column</strong><small>A high score triggers page offlining.</small></span></label>
-              <label class="choice"><input type="radio" name="scenario" value="surprise"><span><strong>Surprise me</strong><small>Random replay, including misses and false alarms.</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="row"><span><strong>Row · AWS model</strong><small>A high score simulates automatic retirement.</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="column"><span><strong>Column · AWS model</strong><small>A high score simulates page offlining.</small></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="surprise"><span><strong>Surprise me</strong><small>Random input trace; the model decides whether to alert.</small></span></label>
             </fieldset>
-            <p class="hint">Each replay advances six simulated hours. Bank predictions require the configured AWS prediction API.</p>
+            <p class="hint">Each replay advances six simulated hours. All predictions require the configured AWS prediction API.</p>
             <button type="submit" class="primary" id="inject">Inject failure</button>
             <p id="feedback" class="feedback" role="status" hidden></p>
           </form>

@@ -11,10 +11,10 @@ from urllib.parse import urlsplit
 from flask import Flask, jsonify, redirect, render_template, request
 
 if __package__:
-    from .bank_scoring import InvalidPrediction, api_transport, live_api_get, score_bank
+    from .bank_scoring import InvalidPrediction, api_transport, live_api_get, score_bank, score_model
     from .demo_action_client import build_request, signed_decision, signed_demo_action
 else:
-    from bank_scoring import InvalidPrediction, api_transport, live_api_get, score_bank
+    from bank_scoring import InvalidPrediction, api_transport, live_api_get, score_bank, score_model
     from demo_action_client import build_request, signed_decision, signed_demo_action
 
 
@@ -48,6 +48,22 @@ def bank_replay_features(hour):
             "ueo_row": 0, "ueo_col": 0, "ueo_cell": 0,
             "all_row": count + uer_row, "all_col": count + uer_col, "all_cell": count + uer_cell,
             "sid_0": 1, "sid_1": 0}
+
+
+def replay_features(scenario, hour):
+    """Build synthetic model inputs; replay outcomes remain separate from inference."""
+    level = SCENARIOS[scenario][0]
+    level = "col" if level == "column" else level
+    # These names describe rehearsals, not guaranteed model results: the endpoint chooses every score.
+    input_hour = (0, 1, 1, 1, 1, 1)[hour] if scenario == "miss" else hour
+    if scenario == "false-alarm":
+        input_hour = (0, 1, 3, 2, 1, 0)[hour]
+    features = bank_replay_features(input_hour)
+    if level != "bank":
+        features["numtype"] = sum(features[f"{kind}_cell"] > 0 for kind in ("ce", "uer", "ueo"))
+        for kind in ("ce", "uer", "ueo", "all"):
+            features[f"{kind}_{level}_cell_number"] = features[f"{kind}_cell"]
+    return features
 
 
 def local_action_mode():
@@ -290,7 +306,7 @@ def score():
 
 @app.post("/api/replay")
 def replay():
-    """Score bank replay inputs with the prediction API; retain other rehearsals."""
+    """Score every replay with its AWS model, keeping simulated outcomes and bank approvals."""
     body = request.get_json(silent=True)
     snapshots = body.get("snapshots") if isinstance(body, dict) else None
     if not isinstance(snapshots, list) or len(snapshots) > 100:
@@ -320,45 +336,41 @@ def replay():
             return jsonify(error="Invalid demo bank observation."), 400
 
     readings = []
-    transport = app.config.get("BANK_PREDICTOR", api_transport)
+    transport = app.config.get("MODEL_PREDICTOR", app.config.get("BANK_PREDICTOR", api_transport))
     for snapshot in snapshots:
         scenario, hour = snapshot["scenario"], snapshot["hour"]
-        level, scores, ends_in_failure = SCENARIOS[scenario]
-        if scenario == "bank":
-            try:
-                features = bank_replay_features(hour)
-                if action_mode:
-                    payload = build_request(snapshot["entity_id"], snapshot["server_id"], snapshot["event_time"], features)
-                    _usage["calls"].append(time.time())
-                    status, result = app.config.get("DEMO_ACTION_SEND", signed_demo_action)(payload)
-                    if status == 202:
-                        _usage["starts"].append(time.time())
-                    if status == 409:
-                        return jsonify(error="Workflow already exists for this observation. Check live approvals."), 409
-                    if status not in (200, 202) or (status == 202 and result.get("status") != "STARTED"):
-                        return jsonify(error="Action status is unknown. Check live approvals before retrying."), 503
-                    version = result.get("model_version")
-                    if isinstance(version, str) and version.isdigit():
-                        version = int(version)
-                    candidate = dict(result, level="bank", model_version=version)
-                    prediction = score_bank(features, lambda _: candidate)
-                    if prediction["alert"] != (status == 202):
-                        raise InvalidPrediction("Inconsistent action response")
-                else:
-                    prediction = score_bank(features, transport)
-            except InvalidPrediction:
-                return jsonify(error="Invalid prediction or action response. Check live approvals before retrying."), 502
-            except (ConnectionError, TimeoutError):
-                return jsonify(error="Bank request unavailable or outcome unknown. Check live approvals before retrying."), 503
-            score_value, threshold = prediction["score"], prediction["threshold"]
-            source = "aws"
-        else:
-            score_value, threshold, source = scores[hour], THRESHOLDS[level], "scripted"
+        level, _, ends_in_failure = SCENARIOS[scenario]
+        model_level = "col" if level == "column" else level
+        try:
+            features = replay_features(scenario, hour)
+            if action_mode and scenario == "bank":
+                payload = build_request(snapshot["entity_id"], snapshot["server_id"], snapshot["event_time"], features)
+                _usage["calls"].append(time.time())
+                status, result = app.config.get("DEMO_ACTION_SEND", signed_demo_action)(payload)
+                if status == 202:
+                    _usage["starts"].append(time.time())
+                if status == 409:
+                    return jsonify(error="Workflow already exists for this observation. Check live approvals."), 409
+                if status not in (200, 202) or (status == 202 and result.get("status") != "STARTED"):
+                    return jsonify(error="Action status is unknown. Check live approvals before retrying."), 503
+                version = result.get("model_version")
+                if isinstance(version, str) and version.isdigit():
+                    version = int(version)
+                candidate = dict(result, level="bank", model_version=version)
+                prediction = score_bank(features, lambda _: candidate)
+                if prediction["alert"] != (status == 202):
+                    raise InvalidPrediction("Inconsistent action response")
+            else:
+                prediction = score_model(model_level, features, transport)
+        except InvalidPrediction:
+            return jsonify(error="Invalid prediction or action response. Check live approvals before retrying."), 502
+        except (ConnectionError, TimeoutError):
+            return jsonify(error="Prediction request unavailable or outcome unknown. Check live approvals before retrying."), 503
         finished = hour == 5
-        reading = {"level": level, "score": score_value, "threshold": threshold,
-                   "finished": finished, "failure": finished and ends_in_failure, "source": source}
+        reading = {"level": level, "score": prediction["score"], "threshold": prediction["threshold"],
+                   "finished": finished, "failure": finished and ends_in_failure, "source": "aws",
+                   "model_version": prediction["model_version"]}
         if scenario == "bank":
-            reading["model_version"] = prediction["model_version"]
             reading["action_status"] = "STARTED" if action_mode and status == 202 else ("BELOW_THRESHOLD" if action_mode else "SIMULATED")
         readings.append(reading)
     return jsonify(readings=readings)

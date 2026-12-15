@@ -5,7 +5,7 @@
 #   ml          MLflow App, training pipeline, registry, endpoints   (Labs 3, 4, 5)
 #   workflows   Lambdas, hourly + action workflows, schedule
 #   api         IAM-signed operator API (and POST /predict for the demo app)
-#   predict     the demo app's on-demand bank prediction Lambda
+#   predict     the demo app's on-demand bank, row and column prediction Lambda
 #   monitoring  SNS, alarms, dashboard, Evidently drift, budget      (Labs 1, 6)
 #   retraining  weekly and drift triggers for the training pipeline
 #   cicd        CodePipeline + CodeBuild + manual approval (pipeline.yaml, buildspec.yml)  (Lab 4)
@@ -152,6 +152,12 @@ module "predict" {
   endpoint_name      = module.ml.demo_endpoint_name
   model_version      = var.live_model_version
   threshold          = var.model_thresholds[tostring(var.live_model_version)].bank
+  additional_models = {
+    for level in ["row", "col"] : level => {
+      endpoint_name = "panic-${level}"
+      threshold     = var.model_thresholds[tostring(var.live_model_version)][level]
+    }
+  }
   log_retention_days = var.log_retention_days
 
   demo_actions_enabled     = var.demo_actions_enabled

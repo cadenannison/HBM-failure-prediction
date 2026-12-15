@@ -1,7 +1,6 @@
-# PANIC on-demand prediction for the demo app (Joe): POST /predict on the operator API scores one bank feature
-# snapshot through the panic-bank-demo endpoint (module ml, demo_endpoint = true). It writes no workflow executions
-# or audit records, and works while the hourly fleet is paused. Moved here from infra/prediction on Dec 10 so one
-# apply builds it in any account; the request contract (app/README.md) is unchanged.
+# PANIC on-demand prediction for the demo app (Joe): POST /predict scores a bank, row or column snapshot.
+# Bank uses panic-bank-demo (also available while paused); row and col use the existing live endpoints.
+# Scoring writes no workflow executions or audit records. Request shapes are documented in app/README.md.
 
 terraform {
   required_providers {
@@ -35,6 +34,15 @@ variable "threshold" {
   description = "The live version's bank alert threshold (model_thresholds in terraform.tfvars)."
 }
 
+variable "additional_models" {
+  type = map(object({
+    endpoint_name = string
+    threshold     = number
+  }))
+  description = "Row and col live endpoints and their version's trained alert thresholds."
+  default     = {}
+}
+
 variable "log_retention_days" {
   type = number
 }
@@ -59,6 +67,16 @@ locals {
     for f in jsondecode(file("${var.repo_root}/infra/featurestore/panic-bank-features.json")).FeatureDefinitions :
     f.FeatureName if f.FeatureType == "Fractional"
   ]
+  additional_models = {
+    for level, model in var.additional_models : level => {
+      endpoint_name = model.endpoint_name
+      threshold     = model.threshold
+      feature_names = [
+        for f in jsondecode(file("${var.repo_root}/infra/featurestore/panic-${level}-features.json")).FeatureDefinitions :
+        f.FeatureName if f.FeatureType == "Fractional"
+      ]
+    }
+  }
 }
 
 data "archive_file" "predict" {
@@ -84,10 +102,11 @@ resource "aws_lambda_function" "predict" {
 
   environment {
     variables = {
-      ENDPOINT_NAME = var.endpoint_name
-      FEATURE_NAMES = jsonencode(local.bank_features)
-      MODEL_VERSION = tostring(var.model_version)
-      THRESHOLD     = tostring(var.threshold)
+      ENDPOINT_NAME     = var.endpoint_name
+      FEATURE_NAMES     = jsonencode(local.bank_features)
+      MODEL_VERSION     = tostring(var.model_version)
+      THRESHOLD         = tostring(var.threshold)
+      ADDITIONAL_MODELS = jsonencode(local.additional_models)
     }
   }
 
