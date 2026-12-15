@@ -1,0 +1,131 @@
+{
+  "level": "bank",
+  "version": 1,
+  "status": "Approved",
+  "live": true,
+  "registered_utc": "2026-12-14T05:58:31Z",
+  "approval_note": "Approved by RJ after approve.py check: lift 78.3, precision 0.33 (floor 0.20), recall 0.39, first model for this level, commit 55e5cd24799f",
+  "registry": {
+    "model_package_arn": "arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-bank/1",
+    "model_data_url": "s3://panic-dev-data-701145280839/artifacts/pipeline/mh14t1hpsks5/training/bank/pipelines-mh14t1hpsks5-TrainBank-2mvSVg7DPK/output/model.tar.gz",
+    "image": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+    "lineage": {
+      "definition_built_utc": "2026-12-14T05:33:24Z",
+      "git_commit": "55e5cd24799fc44a58b5fe978ddc9b657924bdb5",
+      "level": "bank",
+      "project": "panic",
+      "training_data": "s3://panic-dev-data-701145280839/processed/calchas/"
+    }
+  },
+  "evaluation": {
+    "level": "bank",
+    "f1": 0.3586206896551724,
+    "precision": 0.3291139240506329,
+    "recall": 0.3939393939393939,
+    "average_precision": 0.2737039299488407,
+    "lift": 78.29176505309339,
+    "meets_precision_floor": 1,
+    "precision_floor": 0.2,
+    "recipe": "v4",
+    "alert_threshold": 0.98,
+    "paper_f1": 0.7,
+    "test_positives": 66,
+    "true_alerts": 26,
+    "false_alerts": 53,
+    "binary_classification_metrics": {
+      "f1": {
+        "value": 0.3586206896551724,
+        "standard_deviation": "NaN"
+      },
+      "precision": {
+        "value": 0.3291139240506329,
+        "standard_deviation": "NaN"
+      },
+      "recall": {
+        "value": 0.3939393939393939,
+        "standard_deviation": "NaN"
+      },
+      "average_precision": {
+        "value": 0.2737039299488407,
+        "standard_deviation": "NaN"
+      }
+    }
+  },
+  "training": {
+    "project": "PANIC",
+    "recipe": "v4",
+    "level": "bank",
+    "label": "label",
+    "features": [
+      "Peak Power",
+      "Aver Power",
+      "Temp",
+      "CE_Row",
+      "CE_Col",
+      "CE_Cell",
+      "UER_Row",
+      "UER_Col",
+      "UER_Cell",
+      "UEO_Row",
+      "UEO_Col",
+      "UEO_Cell",
+      "All_Row",
+      "All_Col",
+      "All_Cell",
+      "SID_0",
+      "SID_1"
+    ],
+    "alert_threshold": 0.98,
+    "threshold_rule": "most failures caught with precision >= aim (cross-validated)",
+    "precision_floor": 0.2,
+    "margin": 2.0,
+    "split": "episode-safe: 50 contiguous stretches of the file, 30% held out for test; threshold from 4-fold blocked cross-validation over the rest; final model trained on all of the rest",
+    "params": {
+      "objective": "binary:logistic",
+      "eval_metric": "aucpr",
+      "tree_method": "hist",
+      "max_depth": 3,
+      "eta": 0.05,
+      "subsample": 0.7,
+      "colsample_bytree": 0.7,
+      "min_child_weight": 10,
+      "reg_lambda": 5,
+      "seed": 0,
+      "scale_pos_weight": 121.02493074792244,
+      "monotone_constraints": "(0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0)"
+    },
+    "num_round": 300,
+    "xgboost_version": "1.7.4",
+    "metrics": {
+      "test": {
+        "precision": 0.3291139240506329,
+        "recall": 0.3939393939393939,
+        "f1": 0.3586206896551724,
+        "average_precision": 0.2737039299488407,
+        "true_alerts": 26,
+        "false_alerts": 53,
+        "missed": 40,
+        "examples": 18879,
+        "positives": 66,
+        "meets_precision_floor": true,
+        "lift": 78.29176505309339
+      },
+      "cross_validated": {
+        "precision": 0.40233236151603496,
+        "recall": 0.38227146814404434,
+        "f1": 0.3920454545454546,
+        "average_precision": 0.26154888396858567,
+        "true_alerts": 138,
+        "false_alerts": 205,
+        "missed": 223,
+        "examples": 44051,
+        "positives": 361,
+        "meets_precision_floor": true,
+        "lift": 31.915484453463066
+      },
+      "paper_f1": 0.7,
+      "note": "scored at the real ratio of healthy to failing parts (no thinning)"
+    },
+    "trained_at": "2026-12-14T05:52:50+00:00"
+  }
+}
