@@ -7,6 +7,8 @@
 #   api         IAM-signed operator API (and POST /predict for the demo app)
 #   predict     the demo app's on-demand bank prediction Lambda
 #   monitoring  SNS, alarms, dashboard, Evidently drift, budget      (Labs 1, 6)
+#   retraining  weekly and drift triggers for the training pipeline
+#   cicd        CodePipeline + CodeBuild + manual approval (pipeline.yaml, buildspec.yml)  (Lab 4)
 # Hosted in RJ's account 701145280839. How to deploy it there, pause, promote and roll back: ../../README.md
 
 locals {
@@ -26,6 +28,7 @@ locals {
     "panic-hourly-states"       = { trust = "states-trust.json", policy = "hourly-states-policy.json" }
     "panic-scheduler"           = { trust = "scheduler-trust.json", policy = "scheduler-policy.json" }
     "panic-lambda-predict"      = { trust = "lambda-trust.json", policy = "lambda-predict-policy.json" }
+    "panic-retrain-trigger"     = { trust = "retrain-trigger-trust.json", policy = "retrain-trigger-policy.json" }
     # new with Terraform
     "panic-mlflow"        = { trust = "sagemaker-trust.json", policy = "mlflow-artifacts-policy.json", description = "PANIC MLflow App: read and write its artifact store", policy_description = "MLflow artifact store under artifacts/mlflow/ only" }
     "panic-github-deploy" = { trust = "github-deploy-trust.json", policy = "github-deploy-policy.json", description = "GitHub Actions on main: upload training code, run the training pipeline", policy_description = "Upload training code and run the PANIC training pipeline" }
@@ -57,6 +60,16 @@ module "data" {
   depends_on = [module.iam]
 }
 
+# A new IAM role takes a few seconds to work everywhere. On Dec 12 the first apply created panic-mlflow's role and,
+# within 5 seconds, the MLflow App: SageMaker could not assume the role yet (CloudTrail: 4x "unable to perform
+# sts:AssumeRole"), and the app ended CreateFailed. This waits once, when the roles are new; later applies skip it.
+resource "time_sleep" "iam_propagation" {
+  create_duration = "30s"
+  triggers = {
+    roles = join(",", sort(values(module.iam.role_arns)))
+  }
+}
+
 module "ml" {
   source                   = "../../modules/ml"
   region                   = var.region
@@ -77,7 +90,7 @@ module "ml" {
   git_commit               = var.git_commit
   git_commit_time          = var.git_commit_time
 
-  depends_on = [module.iam] # roles must have their policies before SageMaker uses them
+  depends_on = [module.iam, time_sleep.iam_propagation] # roles must exist, have their policies, and work everywhere
 }
 
 module "monitoring" {
@@ -93,6 +106,21 @@ module "monitoring" {
   budget_alert_emails = var.budget_alert_emails
   alert_emails        = var.alert_emails
   evidently           = var.evidently
+
+  depends_on = [module.iam]
+}
+
+# Retraining triggers: they only start the pipeline, and a person still approves what it registers.
+module "retraining" {
+  source         = "../../modules/retraining"
+  paused         = var.paused
+  weekly_enabled = var.retraining.weekly_enabled
+  drift_enabled  = var.retraining.drift_enabled
+  schedule       = "cron(0 6 ? * SUN *)"
+  timezone       = "America/Denver"
+  pipeline_name  = module.ml.pipeline_name
+  pipeline_arn   = "arn:aws:sagemaker:${var.region}:${var.account_id}:pipeline/${module.ml.pipeline_name}"
+  role_arn       = module.iam.role_arns["panic-retrain-trigger"]
 
   depends_on = [module.iam]
 }
@@ -140,6 +168,17 @@ module "api" {
   predict_function_arn     = module.predict.function_arn
   demo_actions_enabled     = var.demo_actions_enabled
   demo_action_function_arn = module.predict.demo_action_function_arn
+}
+
+# ---- CI/CD (Lab 4): a push that changes the model code tests, trains, gates and asks for approval ----
+module "cicd" {
+  source            = "../../modules/cicd"
+  account_id        = var.account_id
+  github_repository = var.github_repository
+  template_file     = "${local.repo_root}/pipeline.yaml"
+  data_bucket       = module.storage.bucket
+  training_pipeline = "panic-training" # by name, not module.ml: CI/CD can be built while the ML module is still failing
+  notify_emails     = var.alert_emails
 }
 
 # ---- CI/CD: GitHub Actions signs in with short-lived OIDC tokens (no AWS keys stored in GitHub) ----

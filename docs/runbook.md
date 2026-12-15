@@ -17,7 +17,7 @@ anything live, and say when you are done.
 |---|---|---|---|---|
 | P1 | Wrong action taken, or about to be, on hardware | `panic-alert-storm` | Wake the on-call and page the lead (RJ): SNS email plus a call or @everyone in the team chat | 15 minutes |
 | P2 | Predictions missing or untrustworthy | `panic-hourly-failed`, `panic-hourly-missed`, `panic-actions-failed`, `panic-live-recall` | On-call: SNS email | 60 minutes, inside the working session |
-| P3 | Degraded but safe | `panic-data-quality`, `panic-drift` | Team chat message plus a GitHub issue | Next working session |
+| P3 | Degraded but safe | `panic-data-quality`, `panic-drift`, `panic-ci-build-failure` | Team chat message plus a GitHub issue | Next working session |
 | P4 | Worth a record, no action now | `panic-hourly-slow` | GitHub issue only | Weekly review |
 
 On call: the team has no pager. During the demo period the on-call is whoever last ran `infra/rebuild.ps1`, until
@@ -185,6 +185,8 @@ Postmortem required: yes if a part failed while its action was stuck.
 recall under 0.5, all levels, graded at H+2). Secondary: "Live precision" and "Failures flagged before they
 happened" on the dashboard.
 
+When this alarm enters ALARM it also starts a `panic-training` run (unless the system is paused or `drift_enabled` is false); the new versions still wait for Caden's approval.
+
 **Triage (< 5 minutes).**
 1. PANIC dashboard > "Live recall": which level, and since when?
 2. Check for drift first ([panic-drift](#panic-drift)): moved inputs are the usual cause.
@@ -234,6 +236,8 @@ Postmortem required: no, unless the hour was refused (over 20%).
 **Detection.** P3. Telemetry moved away from what the models were tested on: worst feature PSI over 0.25 for three
 hours in a row. Secondary: `monitoring/drift/` in S3 and the dashboard's "Feature drift".
 
+When this alarm enters ALARM it also starts a `panic-training` run (unless the system is paused or `drift_enabled` is false); the new versions still wait for Caden's approval.
+
 **Triage (< 5 minutes).**
 1. `monitoring/drift/` in S3: which level and feature. PSI under 0.1 stable, 0.1 to 0.25 watch, over 0.25 moved.
 2. Is the hot-data-hall drill on (`TEMP_SHIFT` on `panic-sim-tick`)? Then it is working as designed: end the drill.
@@ -252,6 +256,34 @@ version promoted through the gate.
 **Post-incident actions.** Within 24 hours: note which feature moved and why (firmware, cooling, workload).
 Postmortem required: no, unless model quality fell with it.
 
+### panic-ci-build-failure
+
+**Detection.** P3. A CodeBuild run of `panic-ci` failed (`AWS/CodeBuild FailedBuilds` at least 1), emailed through
+`panic-model-approvals` (the CI/CD stack's topic, `pipeline.yaml`). Nothing live changed: serving only changes through
+`terraform.tfvars`. Any version the run registered was rejected in post_build.
+
+**Triage (< 5 minutes).**
+1. CodePipeline > `panic-cicd` > the failed run > Build > details, or CodeBuild > `panic-ci` > the build's log.
+2. Which phase failed? `PRE_BUILD`: a unit test, lint or bandit (nothing was trained). `BUILD`: the training pipeline
+   or a model gate. CloudWatch `PANIC/CI BuildSucceeded = 0` means it reached the gates; no data point means it did
+   not.
+3. A gate failure names the level and the rule in the test report (`reports/model-gates.xml`, also in the CodeBuild
+   Reports tab), for example `FAIL average precision 0.256 vs champion v3 0.356`.
+
+**Containment options.**
+- A: a code or test failure: fix it on a branch; the next push to the trigger paths runs again.
+- B: a gate failure (the model got worse): do not approve anything from this run (it is already Rejected); RJ looks
+  at the evaluation report and the training data before the next run.
+- C: the training pipeline failed: SageMaker > Pipelines > `panic-training` > the execution; usually Spot capacity
+  or a quota. Rerun with "Release change" in CodePipeline.
+
+**Escalation.** RJ (models), Caden (pipeline). SLA: next working session.
+
+**Resolution verification.** The next run is green to the ManualApproval stage and the alarm returns to OK.
+
+**Post-incident actions.** A gate failure gets a line in `docs/evaluation.md` if it changed what we believe about a
+model. Postmortem required: no, unless a rejected version was deployed anyway.
+
 ## Drift detection plan
 
 **Drift types, most likely first.**
@@ -268,13 +300,16 @@ Postmortem required: no, unless model quality fell with it.
 | `temp` | PSI, 10 quantile bins | 0.1 watch, 0.25 drift | Built (`panic-monitor`) |
 | `peak_power` | PSI, 10 quantile bins | 0.1 watch, 0.25 drift | Built |
 | `aver_power` | PSI, 10 quantile bins | 0.1 watch, 0.25 drift | Built |
-| Correctable-error count per part | PSI, 10 quantile bins | 0.25 drift | Owed (promised in the proposal) |
+| Correctable-error count per part (`ce_row_cell_number`, `ce_col_cell_number`, bank `ce_cell`) | PSI, 10 quantile bins | 0.25 drift | Built (hourly, monitor Lambda) |
 | Prediction mix (share of parts alerting, per level) | PSI on the score distribution | 0.25 drift | Owed |
-| Same features, weekly | Evidently report (KS for numeric: drift when p-value under 0.05) | per Evidently preset | Owed (Evidently job) |
+| Every model feature, daily | Evidently report, PSI | 0.25 drift | Built (daily Evidently job, RJ) |
+
+A drift alarm driven only by bank's `ce_cell` (it peaked at 0.23 on unshifted simulated data) is weak evidence: check
+row and col first.
 
 **Concept drift proxy.** Labels arrive late: a failure is only known once the next hour has passed, and PANIC
 grades hour H at H+2. Two proxies come sooner:
-- Score distribution shift (the prediction-mix PSI): available the same hour, lag zero. A rise in alerts with no
+- Score distribution shift (the prediction-mix PSI): available the same hour (not built yet), lag zero. A rise in alerts with no
   rise in input drift points to concept drift or a bad model.
 - Warning lead time ("Average warning time" on the dashboard): available at H+2. Falling lead time with stable
   recall means failures are arriving with less warning than the model learned.
@@ -294,6 +329,22 @@ from the registry and checks the promotion rules: lift at least 10, the precisio
 the champion (average precision no more than 0.02 below), and lineage recorded. It prints a `WARNING` line for a
 regression and, when every rule passes, the exact `update-model-package` command with the evidence in
 `--approval-description`. It never changes AWS.
+
+Since Dec 13 new versions arrive through CodePipeline `panic-cicd` (Lab 4): a push to `main` that changes the model
+code (`ml/train.py`, `ml/tracking.py`, `ml/evaluate.py`, `reliability/approve.py`, `tests/gates/`, `buildspec.yml`)
+runs the tests, trains every level, runs the pytest model gates on what it trained and stops at **ManualApproval**,
+which emails `panic-model-approvals`. Then:
+
+1. Open the build's report (CodeBuild > Reports, or `reports/` in the build artifact): every level's gate lines.
+2. For each registered version: `python reliability/approve.py check --level <level> --version <n>`, then run the
+   approve command it prints (or Approve in the Model Registry).
+3. Approve the ManualApproval action in CodePipeline with a one-line note (who, which versions). Reject it if
+   any version should not ship, and reject that version in the registry.
+4. To serve it, change `live_model_version` (or `shadow_model_version`) in `terraform.tfvars` and apply, as in
+   [Promote a shadow model](#promote-a-shadow-model).
+
+To run it without a push: CodePipeline > `panic-cicd` > Release change. `infra\train.ps1` still runs the same
+training pipeline by hand, without the gates.
 
 ### Promote a shadow model
 
@@ -325,6 +376,23 @@ There is no actions-off switch in the scorer yet (requested from Joe: `ACTIONS_E
 - Fastest, stops everything: `powershell -ExecutionPolicy Bypass -File infra\teardown.ps1` (`paused = true`;
   review the plan and type yes, a few minutes). It turns off the schedule and removes the endpoints.
 - Waiting bank approvals: reject them in the dashboard, or let them expire after 24 hours.
+
+### Capture evidence (verify, apply, teardown)
+
+The class's evidence pattern: every step's output saved next to the docs, one PASS/FAIL line per check with what was
+observed.
+
+```powershell
+infra\terraform\tf.ps1 plan  2>&1 | Tee-Object docs\evidence\final-plan-output.txt
+infra\terraform\tf.ps1 apply 2>&1 | Tee-Object docs\evidence\final-apply-output.txt
+python scripts\verify.py --expect running --out docs\evidence\final-verify-running.txt
+powershell -ExecutionPolicy Bypass -File infra\teardown.ps1 2>&1 | Tee-Object docs\evidence\final-teardown-output.txt
+python scripts\verify.py --expect paused  --out docs\evidence\final-verify-paused.txt
+```
+
+`verify.py` exits 1 on any FAIL. `--expect paused` is the teardown check: schedules off, alarms muted, no served
+endpoints, no training or processing job and no CodeBuild run in progress, and the data stores still there. The
+CI/CD stack stays up while paused: it costs nothing until a push runs it.
 
 ### Run the failure drills
 

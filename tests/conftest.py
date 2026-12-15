@@ -64,3 +64,26 @@ def download_prefix(s3, bucket, prefix, local):
             target = pathlib.Path(local, *obj["Key"].split("/"))
             target.parent.mkdir(parents=True, exist_ok=True)
             s3.download_file(bucket, obj["Key"], str(target))
+
+
+# ---- Model gates (tests/gates): the class's Lab 4 pattern, run by CodeBuild after a training run ----
+# buildspec.yml calls: pytest tests/gates --eval-metrics-dir <dir written by scripts/ci_collect.py>
+# They judge one real training run, so the ordinary suite (pytest -q, CI) does not collect them.
+
+def pytest_addoption(parser):
+    parser.addoption("--eval-metrics-dir", default=None,
+                     help="folder from scripts/ci_collect.py: <level>.json and <level>/model.tar.gz per level")
+
+
+def pytest_configure(config):
+    path = config.getoption("--eval-metrics-dir", default=None)
+    if path:
+        os.environ["EVAL_METRICS_DIR"] = path
+
+
+def pytest_ignore_collect(collection_path, config):
+    # by folder names, not full paths: Windows can spell the same drive two ways
+    gates = collection_path if collection_path.is_dir() else collection_path.parent
+    if gates.name == "gates" and gates.parent.name == "tests":
+        return not (config.getoption("--eval-metrics-dir", default=None) or os.environ.get("EVAL_METRICS_DIR"))
+    return None

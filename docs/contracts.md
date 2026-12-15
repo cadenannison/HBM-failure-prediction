@@ -33,7 +33,7 @@ marker last; a reader trusts a folder only once its marker exists.
 | `features/` | Glue validate (Tom) | score_hour, monitor | `validated.csv`, marker `_SUCCESS` (JSON counts) | test_data_contract |
 | `quarantine/` | Glue validate (Tom) | people | `rejected.csv` with a reason column | test_data_contract |
 | `scores/` | score_hour (Joe) | monitor, API | `scores.csv`, marker `_SCORED` | test_scorer, test_monitor |
-| `monitoring/drift/` | monitor (Caden) | dashboard, people | `drift.csv` (feature, psi, rows), marker `_DONE` | test_monitor |
+| `monitoring/drift/` | monitor (Caden) | dashboard, people | `drift.csv` (feature, psi, rows; features `temp`, `peak_power`, `aver_power`, and the correctable-error count `ce_row_cell_number` (row), `ce_col_cell_number` (col) or `ce_cell` (bank)), marker `_DONE` | test_monitor |
 | `monitoring/live_quality/` | monitor (Caden) | `reliability/`, dashboard | `quality.csv`, marker `_DONE` | test_monitor, test_reliability |
 | `ops/paused-state.json` | retired Dec 9 | none | pause state is now `paused` in `infra/terraform/environments/dev/terraform.tfvars` | test_ops_scripts |
 

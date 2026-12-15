@@ -1,0 +1,138 @@
+version: 0.2
+
+# PANIC CodeBuild build specification (CS 401R Lab 4 pattern). Run by the panic-ci project from pipeline.yaml.
+#
+#   install    Python 3.12 (the Lambda runtime), the test requirements
+#   pre_build  lint, the unit tests, bandit: a failure stops the build here, before anything trains
+#   build      upload the training code, run the Terraform-managed SageMaker pipeline panic-training, wait for it,
+#              collect what it registered (scripts/ci_collect.py), then the model gates (tests/gates)
+#   post_build reject every version this run registered if the build failed; publish PANIC/CI BuildSucceeded
+#
+# What is the same as the class's buildspec, and why:
+#   - the gates are pytest, one implementation (tests/gates calls reliability/approve.py check, the same rules the
+#     approver runs), driven from here through a conftest option, never re-implemented inline in this file
+#   - the gates run in BUILD, against the real model and metrics of this run, not in pre_build where nothing
+#     has been trained yet
+#   - post_build rejects what a failed build registered, so a red build never leaves an approvable version
+#   - CodeBuild runs commands with /bin/sh: no bash substring expansion, exports re-derived in every phase
+# What is different: the SageMaker pipeline is not upserted here. Terraform owns its definition
+# (infra/terraform/modules/ml), so a change to it is reviewed in a plan; this build only uploads the code the
+# definition points at (artifacts/code/) and starts it, exactly as infra/train.ps1 does by hand.
+#
+# Environment from the CodeBuild project: PROJECT, DATA_BUCKET, PIPELINE_NAME.
+
+env:
+  variables:
+    GATES_DIR: "/tmp/gates"
+    MAX_WAIT_SECONDS: "3600"
+
+phases:
+
+  install:
+    runtime-versions:
+      python: "3.12"
+    commands:
+      - echo "Build started at $(date -u) for commit $CODEBUILD_RESOLVED_SOURCE_VERSION"
+      - python -m pip install --quiet --upgrade pip
+      - python -m pip install --quiet -r requirements-dev.txt bandit
+      - aws sts get-caller-identity
+
+  pre_build:
+    commands:
+      - echo "PRE_BUILD - lint, unit tests, security scan"
+      - mkdir -p reports
+      - python -m ruff check --select E9,F63,F7,F82,F401,F811,F841 app glue lambdas ml monitoring sim reliability tests scripts
+      # The model gates (tests/gates) are not collected here: they need a trained model. They run in BUILD.
+      - python -m pytest -q -p no:cacheprovider --junitxml=reports/unit-tests.xml
+      # Same as CI: high severity only; B324 is score_hour's SHA-1 for naming executions, not security.
+      - bandit -q -r app glue lambdas ml monitoring sim reliability -lll --skip B324
+
+  build:
+    commands:
+      - echo "BUILD - train, evaluate, register, gate"
+      - export COMMIT_SHA="$CODEBUILD_RESOLVED_SOURCE_VERSION"
+      - export SHORT_SHA=$(echo "$COMMIT_SHA" | cut -c1-7)
+
+      # The code the pipeline definition points at: train.py + tracking.py as sourcedir.tar.gz, and evaluate.py
+      - tar -czf sourcedir.tar.gz -C ml train.py tracking.py
+      - aws s3 cp sourcedir.tar.gz "s3://${DATA_BUCKET}/artifacts/code/sourcedir.tar.gz"
+      - aws s3 cp ml/evaluate.py "s3://${DATA_BUCKET}/artifacts/code/evaluate.py"
+
+      - |
+        EXECUTION_ARN=$(aws sagemaker start-pipeline-execution \
+          --pipeline-name "${PIPELINE_NAME}" \
+          --pipeline-execution-display-name "codebuild-${SHORT_SHA}" \
+          --pipeline-execution-description "CodeBuild ${CODEBUILD_BUILD_ID} commit ${COMMIT_SHA}" \
+          --query PipelineExecutionArn --output text)
+        echo "Pipeline execution: ${EXECUTION_ARN}"
+        echo "${EXECUTION_ARN}" > /tmp/pipeline_execution_arn.txt
+
+      # Poll every 30 s. Four levels train on Spot in parallel; a normal run takes 15 to 25 minutes.
+      - |
+        EXECUTION_ARN=$(cat /tmp/pipeline_execution_arn.txt)
+        ELAPSED=0
+        while true; do
+          STATUS=$(aws sagemaker describe-pipeline-execution --pipeline-execution-arn "${EXECUTION_ARN}" \
+                   --query PipelineExecutionStatus --output text)
+          echo "  [${ELAPSED}s] ${STATUS}"
+          [ "${STATUS}" = "Executing" ] || break
+          if [ "${ELAPSED}" -ge "${MAX_WAIT_SECONDS}" ]; then echo "Timed out after ${ELAPSED}s"; STATUS=TimedOut; break; fi
+          sleep 30
+          ELAPSED=$((ELAPSED + 30))
+        done
+        aws sagemaker list-pipeline-execution-steps --pipeline-execution-arn "${EXECUTION_ARN}" \
+          --query "PipelineExecutionSteps[].[StepName,StepStatus,FailureReason]" --output table
+        echo "${STATUS}" > /tmp/pipeline_status.txt
+
+      # Collect every level's registered version, champion and model, and record CI lineage on what was registered.
+      # Runs even when the pipeline failed, so post_build knows which versions to reject.
+      - |
+        python scripts/ci_collect.py \
+          --execution-arn "$(cat /tmp/pipeline_execution_arn.txt)" \
+          --out "${GATES_DIR}" \
+          --registered-out /tmp/registered_packages.txt \
+          --commit "${COMMIT_SHA}" --build-id "${CODEBUILD_BUILD_ID}"
+        echo "Registered by this run:"; cat /tmp/registered_packages.txt
+      - '[ "$(cat /tmp/pipeline_status.txt)" = "Succeeded" ] || { echo "Pipeline $(cat /tmp/pipeline_status.txt)"; exit 1; }'
+
+      # The model gates: promotion rules (approve.py check) and the model contract, on this run's real artifacts
+      - |
+        python -m pytest tests/gates -v -rw --tb=short -p no:cacheprovider \
+          --eval-metrics-dir "${GATES_DIR}" \
+          --junitxml=reports/model-gates.xml
+
+  post_build:
+    commands:
+      - echo "POST_BUILD - build succeeding = ${CODEBUILD_BUILD_SUCCEEDING}"
+      - export COMMIT_SHA="$CODEBUILD_RESOLVED_SOURCE_VERSION"
+      # A version registered by a run that then failed a gate must not stay approvable.
+      # (post_build runs when BUILD fails; when PRE_BUILD fails nothing was trained or registered.)
+      - |
+        if [ "${CODEBUILD_BUILD_SUCCEEDING}" = "0" ] && [ -s /tmp/registered_packages.txt ]; then
+          for PKG in $(cat /tmp/registered_packages.txt); do
+            aws sagemaker update-model-package --model-package-arn "${PKG}" \
+              --model-approval-status Rejected \
+              --approval-description "Auto-rejected: CodeBuild ${CODEBUILD_BUILD_ID} (commit ${COMMIT_SHA}) failed after registering it."
+            echo "Rejected ${PKG}"
+          done
+        fi
+      # For the dashboard: 1 passed every gate, 0 reached the gates and failed. The build-failure ALARM watches
+      # AWS/CodeBuild FailedBuilds instead, because this phase does not run when pre_build fails.
+      - |
+        aws cloudwatch put-metric-data --namespace PANIC/CI --metric-name BuildSucceeded \
+          --dimensions Project=${PROJECT}-ci --value "${CODEBUILD_BUILD_SUCCEEDING}" --unit Count
+      - cp /tmp/gates/*.json reports/ 2>/dev/null || true
+
+reports:
+  panic-test-reports:
+    files:
+      - "reports/*.xml"
+    file-format: "JUNITXML"
+
+artifacts:
+  files:
+    - "reports/**/*"
+
+cache:
+  paths:
+    - "/root/.cache/pip/**/*"

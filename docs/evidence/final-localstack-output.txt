@@ -1,0 +1,1753 @@
+PANIC - LocalStack validation, 2026-12-14 19:17 UTC
+
+== docker compose up
+ Image localstack/localstack:4.14 Pulling 
+ Image localstack/localstack:4.14 Pulled 
+ Network hbm-failure-prediction_default Creating 
+ Network hbm-failure-prediction_default Creating 
+ Network hbm-failure-prediction_default Created 
+ Network hbm-failure-prediction_default Created 
+ Container hbm-failure-prediction-localstack-1 Creating 
+ Container hbm-failure-prediction-localstack-1 Created 
+ Container hbm-failure-prediction-localstack-1 Starting 
+ Container hbm-failure-prediction-localstack-1 Started 
+ Container hbm-failure-prediction-localstack-1 Waiting 
+ Container hbm-failure-prediction-localstack-1 Healthy 
+== terraform init
+Initializing the backend...
+
+Initializing modules...
+- storage in ..\..\modules\storage
+- iam in ..\..\modules\iam
+
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 6.40"...
+- Installing hashicorp/aws v6.75.0...
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+== terraform apply
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.iam.aws_iam_policy.this["panic-glue-etl"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-glue-etl"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "s3:ListBucket",
+                          + "s3:GetBucketLocation",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839"
+                      + Sid      = "ListPanicBucket"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:GetObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:s3:::panic-dev-data-701145280839/landing/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/artifacts/code/*",
+                        ]
+                      + Sid      = "ReadLandingAndJobCode"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:PutObject",
+                          + "s3:AbortMultipartUpload",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:s3:::panic-dev-data-701145280839/features/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/quarantine/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/artifacts/glue-temp/*",
+                        ]
+                      + Sid      = "WriteValidatedAndQuarantine"
+                    },
+                  + {
+                      + Action   = [
+                          + "sagemaker:PutRecord",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sagemaker:us-east-1:701145280839:feature-group/panic-*"
+                      + Sid      = "IngestIntoPanicFeatureGroups"
+                    },
+                  + {
+                      + Action    = [
+                          + "cloudwatch:PutMetricData",
+                        ]
+                      + Condition = {
+                          + StringEquals = {
+                              + "cloudwatch:namespace" = "PANIC/DataQuality"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "*"
+                      + Sid       = "DataQualityMetrics"
+                    },
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:us-east-1:701145280839:log-group:/aws-glue/*"
+                      + Sid      = "GlueJobLogs"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-hourly-states"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-hourly-states"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "lambda:InvokeFunction",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:lambda:us-east-1:701145280839:function:panic-sim-tick",
+                          + "arn:aws:lambda:us-east-1:701145280839:function:panic-score-hour",
+                          + "arn:aws:lambda:us-east-1:701145280839:function:panic-monitor",
+                        ]
+                      + Sid      = "RunTickScoringAndMonitor"
+                    },
+                  + {
+                      + Action   = [
+                          + "glue:StartJobRun",
+                          + "glue:GetJobRun",
+                          + "glue:GetJobRuns",
+                          + "glue:BatchStopJobRun",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:glue:us-east-1:701145280839:job/panic-validate-ingest"
+                      + Sid      = "RunDataContractJobAndWait"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-lambda-api"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-lambda-api"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
+                      + Sid      = "OwnLogs"
+                    },
+                  + {
+                      + Action   = [
+                          + "dynamodb:Query",
+                          + "dynamodb:Scan",
+                          + "dynamodb:GetItem",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit",
+                          + "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit/index/*",
+                        ]
+                      + Sid      = "ReadAuditTable"
+                    },
+                  + {
+                      + Action    = [
+                          + "s3:ListBucket",
+                        ]
+                      + Condition = {
+                          + StringLike = {
+                              + "s3:prefix" = [
+                                  + "scores/*",
+                                ]
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "arn:aws:s3:::panic-dev-data-701145280839"
+                      + Sid       = "ListScores"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:GetObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839/scores/*"
+                      + Sid      = "ReadScores"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-lambda-approval"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-lambda-approval"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
+                      + Sid      = "OwnLogs"
+                    },
+                  + {
+                      + Action   = [
+                          + "dynamodb:PutItem",
+                          + "dynamodb:GetItem",
+                          + "dynamodb:Query",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit",
+                          + "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit/index/*",
+                        ]
+                      + Sid      = "AuditTable"
+                    },
+                  + {
+                      + Action   = [
+                          + "sns:Publish",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sns:us-east-1:701145280839:panic-alerts"
+                      + Sid      = "PageOnCall"
+                    },
+                  + {
+                      + Action   = [
+                          + "states:SendTaskSuccess",
+                          + "states:SendTaskFailure",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "*"
+                      + Sid      = "ResumeWaitingWorkflow"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-lambda-monitor"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-lambda-monitor"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
+                      + Sid      = "OwnLogs"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:ListBucket",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839"
+                      + Sid      = "ListBucket"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:GetObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:s3:::panic-dev-data-701145280839/scores/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/shadow/scores/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/features/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/simulation/truth/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/simulation/pool/*",
+                        ]
+                      + Sid      = "ReadScoresShadowFeaturesTruthReference"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:PutObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839/monitoring/*"
+                      + Sid      = "WriteMonitoringResults"
+                    },
+                  + {
+                      + Action    = [
+                          + "cloudwatch:PutMetricData",
+                        ]
+                      + Condition = {
+                          + StringEquals = {
+                              + "cloudwatch:namespace" = "PANIC/Monitoring"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "*"
+                      + Sid       = "MonitoringMetrics"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-lambda-predict"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-lambda-predict"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-predict:*"
+                      + Sid      = "OwnLogs"
+                    },
+                  + {
+                      + Action   = [
+                          + "sagemaker:InvokeEndpoint",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-bank-demo"
+                      + Sid      = "InvokeDemoEndpoint"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-lambda-score"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-lambda-score"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
+                      + Sid      = "OwnLogs"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:ListBucket",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839"
+                      + Sid      = "ListBucket"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:GetObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839/features/*"
+                      + Sid      = "ReadValidatedFeatures"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:PutObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:s3:::panic-dev-data-701145280839/scores/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/shadow/scores/*",
+                        ]
+                      + Sid      = "WriteScoresLiveAndShadow"
+                    },
+                  + {
+                      + Action   = [
+                          + "sagemaker:GetRecord",
+                          + "sagemaker:BatchGetRecord",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sagemaker:us-east-1:701145280839:feature-group/panic-*"
+                      + Sid      = "ReadOnlineFeatures"
+                    },
+                  + {
+                      + Action   = [
+                          + "sagemaker:InvokeEndpoint",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-*"
+                      + Sid      = "CallPanicEndpoints"
+                    },
+                  + {
+                      + Action   = [
+                          + "states:StartExecution",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:states:us-east-1:701145280839:stateMachine:panic-actions"
+                      + Sid      = "StartActionWorkflow"
+                    },
+                  + {
+                      + Action   = [
+                          + "dynamodb:Query",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit"
+                      + Sid      = "DedupAgainstAuditLog"
+                    },
+                  + {
+                      + Action    = [
+                          + "cloudwatch:PutMetricData",
+                        ]
+                      + Condition = {
+                          + StringEquals = {
+                              + "cloudwatch:namespace" = "PANIC/Scoring"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "*"
+                      + Sid       = "ScoringMetrics"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-lambda-sim"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-lambda-sim"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-*"
+                      + Sid      = "OwnLogs"
+                    },
+                  + {
+                      + Action    = [
+                          + "s3:ListBucket",
+                        ]
+                      + Condition = {
+                          + StringLike = {
+                              + "s3:prefix" = [
+                                  + "landing/telemetry/*",
+                                ]
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "arn:aws:s3:::panic-dev-data-701145280839"
+                      + Sid       = "SeeWhichHoursLanded"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:GetObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839/simulation/pool/*"
+                      + Sid      = "ReadReplayPool"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:PutObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:s3:::panic-dev-data-701145280839/landing/telemetry/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/simulation/truth/*",
+                        ]
+                      + Sid      = "WriteTelemetryAndTruth"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-mlflow"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-mlflow"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "s3:Get*",
+                          + "s3:List*",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839"
+                      + Sid      = "ArtifactStoreBucket"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:Get*",
+                          + "s3:Put*",
+                          + "s3:DeleteObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839/artifacts/mlflow/*"
+                      + Sid      = "ArtifactStoreObjects"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-sagemaker-execution"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-sagemaker-execution"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "s3:ListBucket",
+                          + "s3:GetBucketLocation",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839"
+                      + Sid      = "ListPanicBucket"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:GetObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839/*"
+                      + Sid      = "ReadAnyPanicData"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:PutObject",
+                          + "s3:AbortMultipartUpload",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:s3:::panic-dev-data-701145280839/features/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/artifacts/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/models/*",
+                          + "arn:aws:s3:::panic-dev-data-701145280839/monitoring/*",
+                        ]
+                      + Sid      = "WriteOutputsNeverRaw"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:PutObject",
+                          + "s3:PutObjectAcl",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839/feature-store/*"
+                      + Sid      = "FeatureStoreOfflineStore"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:GetBucketAcl",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::panic-dev-data-701145280839"
+                      + Sid      = "FeatureStoreBucketAcl"
+                    },
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                          + "logs:DescribeLogStreams",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:us-east-1:701145280839:log-group:/aws/sagemaker/*"
+                      + Sid      = "SageMakerJobLogs"
+                    },
+                  + {
+                      + Action    = [
+                          + "cloudwatch:PutMetricData",
+                        ]
+                      + Condition = {
+                          + StringLike = {
+                              + "cloudwatch:namespace" = "/aws/sagemaker/*"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "*"
+                      + Sid       = "SageMakerMetrics"
+                    },
+                  + {
+                      + Action   = [
+                          + "ecr:GetAuthorizationToken",
+                          + "ecr:BatchCheckLayerAvailability",
+                          + "ecr:GetDownloadUrlForLayer",
+                          + "ecr:BatchGetImage",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "*"
+                      + Sid      = "PullContainerImages"
+                    },
+                  + {
+                      + Action   = [
+                          + "sagemaker:CreateTrainingJob",
+                          + "sagemaker:DescribeTrainingJob",
+                          + "sagemaker:StopTrainingJob",
+                          + "sagemaker:CreateProcessingJob",
+                          + "sagemaker:DescribeProcessingJob",
+                          + "sagemaker:StopProcessingJob",
+                          + "sagemaker:CreateModel",
+                          + "sagemaker:DescribeModel",
+                          + "sagemaker:CreateModelPackageGroup",
+                          + "sagemaker:DescribeModelPackageGroup",
+                          + "sagemaker:CreateModelPackage",
+                          + "sagemaker:DescribeModelPackage",
+                          + "sagemaker:UpdateModelPackage",
+                          + "sagemaker:AddTags",
+                          + "sagemaker:ListTags",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sagemaker:us-east-1:701145280839:*"
+                      + Sid      = "RunPipelineSteps"
+                    },
+                  + {
+                      + Action    = "iam:PassRole"
+                      + Condition = {
+                          + StringEquals = {
+                              + "iam:PassedToService" = "sagemaker.amazonaws.com"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "arn:aws:iam::701145280839:role/panic-sagemaker-execution"
+                      + Sid       = "PassOnlyThisRoleToSageMaker"
+                    },
+                  + {
+                      + Action   = [
+                          + "sagemaker-mlflow:CreateExperiment",
+                          + "sagemaker-mlflow:GetExperiment",
+                          + "sagemaker-mlflow:GetExperimentByName",
+                          + "sagemaker-mlflow:SearchExperiments",
+                          + "sagemaker-mlflow:SetExperimentTag",
+                          + "sagemaker-mlflow:CreateRun",
+                          + "sagemaker-mlflow:UpdateRun",
+                          + "sagemaker-mlflow:GetRun",
+                          + "sagemaker-mlflow:SearchRuns",
+                          + "sagemaker-mlflow:SetTag",
+                          + "sagemaker-mlflow:LogParam",
+                          + "sagemaker-mlflow:LogMetric",
+                          + "sagemaker-mlflow:LogBatch",
+                          + "sagemaker-mlflow:LogInputs",
+                          + "sagemaker-mlflow:LogOutputs",
+                          + "sagemaker-mlflow:GetMetricHistory",
+                          + "sagemaker-mlflow:ListArtifacts",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sagemaker:us-east-1:701145280839:mlflow-app/*"
+                      + Sid      = "TrackRunsInMlflowApp"
+                    },
+                  + {
+                      + Action    = [
+                          + "cloudwatch:PutMetricData",
+                        ]
+                      + Condition = {
+                          + StringEquals = {
+                              + "cloudwatch:namespace" = "PANIC/Evidently"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "*"
+                      + Sid       = "DriftReportMetrics"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-scheduler"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-scheduler"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "states:StartExecution",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:states:us-east-1:701145280839:stateMachine:panic-hourly"
+                      + Sid      = "StartHourlyWorkflow"
+                    },
+                  + {
+                      + Action   = [
+                          + "sagemaker:CreateProcessingJob",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sagemaker:us-east-1:701145280839:processing-job/panic-evidently-*"
+                      + Sid      = "StartDailyDriftReport"
+                    },
+                  + {
+                      + Action    = "iam:PassRole"
+                      + Condition = {
+                          + StringEquals = {
+                              + "iam:PassedToService" = "sagemaker.amazonaws.com"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "arn:aws:iam::701145280839:role/panic-sagemaker-execution"
+                      + Sid       = "PassSageMakerRoleToDriftReport"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_policy.this["panic-stepfunctions"] will be created
+  + resource "aws_iam_policy" "this" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "panic-stepfunctions"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "dynamodb:PutItem",
+                          + "dynamodb:UpdateItem",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:dynamodb:us-east-1:701145280839:table/panic-audit"
+                      + Sid      = "RecordDecisions"
+                    },
+                  + {
+                      + Action   = [
+                          + "lambda:InvokeFunction",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:lambda:us-east-1:701145280839:function:panic-request-approval"
+                      + Sid      = "AskForApproval"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+    }
+
+  # module.iam.aws_iam_role.this["panic-glue-etl"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "glue.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-glue-etl"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-hourly-states"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "states.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-hourly-states"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-lambda-api"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-lambda-api"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-lambda-approval"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-lambda-approval"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-lambda-monitor"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-lambda-monitor"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-lambda-predict"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-lambda-predict"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-lambda-score"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-lambda-score"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-lambda-sim"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-lambda-sim"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-mlflow"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "sagemaker.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-mlflow"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-sagemaker-execution"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "sagemaker.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-sagemaker-execution"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-scheduler"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Condition = {
+                          + StringEquals = {
+                              + "aws:SourceAccount" = "701145280839"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "scheduler.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-scheduler"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role.this["panic-stepfunctions"] will be created
+  + resource "aws_iam_role" "this" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "states.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "panic-stepfunctions"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags_all              = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-glue-etl"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-glue-etl"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-hourly-states"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-hourly-states"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-lambda-api"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-lambda-api"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-lambda-approval"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-lambda-approval"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-lambda-monitor"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-lambda-monitor"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-lambda-predict"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-lambda-predict"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-lambda-score"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-lambda-score"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-lambda-sim"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-lambda-sim"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-mlflow"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-mlflow"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-sagemaker-execution"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-sagemaker-execution"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-scheduler"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-scheduler"
+    }
+
+  # module.iam.aws_iam_role_policy_attachment.this["panic-stepfunctions"] will be created
+  + resource "aws_iam_role_policy_attachment" "this" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + role       = "panic-stepfunctions"
+    }
+
+  # module.storage.aws_dynamodb_table.audit will be created
+  + resource "aws_dynamodb_table" "audit" {
+      + arn              = (known after apply)
+      + billing_mode     = "PAY_PER_REQUEST"
+      + hash_key         = "entity_id"
+      + id               = (known after apply)
+      + name             = "panic-audit"
+      + range_key        = "event_time"
+      + read_capacity    = (known after apply)
+      + region           = "us-east-1"
+      + stream_arn       = (known after apply)
+      + stream_label     = (known after apply)
+      + stream_view_type = (known after apply)
+      + tags_all         = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + write_capacity   = (known after apply)
+
+      + attribute {
+          + name = "entity_id"
+          + type = "S"
+        }
+      + attribute {
+          + name = "event_time"
+          + type = "S"
+        }
+      + attribute {
+          + name = "status"
+          + type = "S"
+        }
+
+      + global_secondary_index {
+          + hash_key           = (known after apply)
+          + name               = "status-index"
+          + non_key_attributes = []
+          + projection_type    = "ALL"
+          + read_capacity      = (known after apply)
+          + write_capacity     = (known after apply)
+            # (1 unchanged attribute hidden)
+
+          + key_schema {
+              + attribute_name = "status"
+              + key_type       = "HASH"
+            }
+          + key_schema {
+              + attribute_name = "event_time"
+              + key_type       = "RANGE"
+            }
+
+          + warm_throughput (known after apply)
+        }
+
+      + global_table_witness (known after apply)
+
+      + point_in_time_recovery {
+          + enabled                 = true
+          + recovery_period_in_days = (known after apply)
+        }
+
+      + server_side_encryption (known after apply)
+
+      + ttl (known after apply)
+
+      + warm_throughput (known after apply)
+    }
+
+  # module.storage.aws_s3_bucket.data will be created
+  + resource "aws_s3_bucket" "data" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "panic-local-data"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "us-east-1"
+      + request_payer               = (known after apply)
+      + tags_all                    = {
+          + "environment" = "local"
+          + "managed_by"  = "terraform"
+          + "project"     = "panic"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # module.storage.aws_s3_bucket_lifecycle_configuration.data will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "data" {
+      + bucket                                 = (known after apply)
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + region                                 = "us-east-1"
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "expire-old-versions"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 7
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 30
+            }
+        }
+    }
+
+  # module.storage.aws_s3_bucket_public_access_block.data will be created
+  + resource "aws_s3_bucket_public_access_block" "data" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "us-east-1"
+      + restrict_public_buckets = true
+    }
+
+  # module.storage.aws_s3_bucket_server_side_encryption_configuration.data will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "data" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "us-east-1"
+
+      + rule {
+          + blocked_encryption_types = (known after apply)
+          + bucket_key_enabled       = (known after apply)
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "AES256"
+            }
+        }
+    }
+
+  # module.storage.aws_s3_bucket_versioning.data will be created
+  + resource "aws_s3_bucket_versioning" "data" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "us-east-1"
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+Plan: 42 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + audit_table = "panic-audit"
+  + bucket      = "panic-local-data"
+  + roles       = [
+      + "panic-glue-etl",
+      + "panic-hourly-states",
+      + "panic-lambda-api",
+      + "panic-lambda-approval",
+      + "panic-lambda-monitor",
+      + "panic-lambda-predict",
+      + "panic-lambda-score",
+      + "panic-lambda-sim",
+      + "panic-mlflow",
+      + "panic-sagemaker-execution",
+      + "panic-scheduler",
+      + "panic-stepfunctions",
+    ]
+module.iam.aws_iam_policy.this["panic-sagemaker-execution"]: Creating...
+module.iam.aws_iam_policy.this["panic-glue-etl"]: Creating...
+module.iam.aws_iam_policy.this["panic-lambda-monitor"]: Creating...
+module.iam.aws_iam_role.this["panic-lambda-api"]: Creating...
+module.iam.aws_iam_role.this["panic-lambda-predict"]: Creating...
+module.iam.aws_iam_policy.this["panic-lambda-sim"]: Creating...
+module.iam.aws_iam_policy.this["panic-lambda-api"]: Creating...
+module.iam.aws_iam_policy.this["panic-lambda-approval"]: Creating...
+module.storage.aws_s3_bucket.data: Creating...
+module.storage.aws_dynamodb_table.audit: Creating...
+module.storage.aws_s3_bucket.data: Creation complete after 6s [id=panic-local-data]
+module.iam.aws_iam_policy.this["panic-mlflow"]: Creating...
+module.iam.aws_iam_policy.this["panic-lambda-monitor"]: Creation complete after 8s [id=arn:aws:iam::000000000000:policy/panic-lambda-monitor]
+module.iam.aws_iam_policy.this["panic-sagemaker-execution"]: Creation complete after 8s [id=arn:aws:iam::000000000000:policy/panic-sagemaker-execution]
+module.iam.aws_iam_policy.this["panic-lambda-predict"]: Creating...
+module.iam.aws_iam_policy.this["panic-glue-etl"]: Creation complete after 8s [id=arn:aws:iam::000000000000:policy/panic-glue-etl]
+module.iam.aws_iam_policy.this["panic-lambda-api"]: Creation complete after 8s [id=arn:aws:iam::000000000000:policy/panic-lambda-api]
+module.iam.aws_iam_policy.this["panic-hourly-states"]: Creating...
+module.iam.aws_iam_policy.this["panic-lambda-approval"]: Creation complete after 8s [id=arn:aws:iam::000000000000:policy/panic-lambda-approval]
+module.iam.aws_iam_policy.this["panic-lambda-sim"]: Creation complete after 8s [id=arn:aws:iam::000000000000:policy/panic-lambda-sim]
+module.iam.aws_iam_role.this["panic-lambda-approval"]: Creating...
+module.iam.aws_iam_policy.this["panic-lambda-score"]: Creating...
+module.iam.aws_iam_role.this["panic-lambda-predict"]: Creation complete after 8s [id=panic-lambda-predict]
+module.iam.aws_iam_role.this["panic-lambda-score"]: Creating...
+module.iam.aws_iam_role.this["panic-lambda-api"]: Creation complete after 8s [id=panic-lambda-api]
+module.iam.aws_iam_policy.this["panic-scheduler"]: Creating...
+module.iam.aws_iam_role.this["panic-scheduler"]: Creating...
+module.iam.aws_iam_role.this["panic-hourly-states"]: Creating...
+module.iam.aws_iam_policy.this["panic-lambda-predict"]: Creation complete after 0s [id=arn:aws:iam::000000000000:policy/panic-lambda-predict]
+module.iam.aws_iam_policy.this["panic-hourly-states"]: Creation complete after 0s [id=arn:aws:iam::000000000000:policy/panic-hourly-states]
+module.iam.aws_iam_role.this["panic-lambda-sim"]: Creating...
+module.iam.aws_iam_role.this["panic-sagemaker-execution"]: Creating...
+module.iam.aws_iam_role.this["panic-lambda-score"]: Creation complete after 0s [id=panic-lambda-score]
+module.iam.aws_iam_policy.this["panic-lambda-score"]: Creation complete after 0s [id=arn:aws:iam::000000000000:policy/panic-lambda-score]
+module.iam.aws_iam_policy.this["panic-stepfunctions"]: Creating...
+module.iam.aws_iam_role.this["panic-hourly-states"]: Creation complete after 0s [id=panic-hourly-states]
+module.iam.aws_iam_role.this["panic-glue-etl"]: Creating...
+module.iam.aws_iam_role.this["panic-mlflow"]: Creating...
+module.iam.aws_iam_role.this["panic-scheduler"]: Creation complete after 0s [id=panic-scheduler]
+module.iam.aws_iam_role.this["panic-lambda-monitor"]: Creating...
+module.iam.aws_iam_policy.this["panic-scheduler"]: Creation complete after 0s [id=arn:aws:iam::000000000000:policy/panic-scheduler]
+module.iam.aws_iam_role.this["panic-stepfunctions"]: Creating...
+module.iam.aws_iam_role.this["panic-lambda-approval"]: Creation complete after 0s [id=panic-lambda-approval]
+module.storage.aws_s3_bucket_server_side_encryption_configuration.data: Creating...
+module.iam.aws_iam_policy.this["panic-stepfunctions"]: Creation complete after 0s [id=arn:aws:iam::000000000000:policy/panic-stepfunctions]
+module.storage.aws_s3_bucket_public_access_block.data: Creating...
+module.iam.aws_iam_role.this["panic-sagemaker-execution"]: Creation complete after 0s [id=panic-sagemaker-execution]
+module.storage.aws_s3_bucket_versioning.data: Creating...
+module.iam.aws_iam_role.this["panic-lambda-sim"]: Creation complete after 0s [id=panic-lambda-sim]
+module.iam.aws_iam_role.this["panic-mlflow"]: Creation complete after 0s [id=panic-mlflow]
+module.iam.aws_iam_role.this["panic-lambda-monitor"]: Creation complete after 0s [id=panic-lambda-monitor]
+module.storage.aws_s3_bucket_server_side_encryption_configuration.data: Creation complete after 0s [id=panic-local-data]
+module.iam.aws_iam_role.this["panic-glue-etl"]: Creation complete after 0s [id=panic-glue-etl]
+module.iam.aws_iam_role.this["panic-stepfunctions"]: Creation complete after 0s [id=panic-stepfunctions]
+module.storage.aws_s3_bucket_public_access_block.data: Creation complete after 0s [id=panic-local-data]
+module.iam.aws_iam_policy.this["panic-mlflow"]: Creation complete after 2s [id=arn:aws:iam::000000000000:policy/panic-mlflow]
+module.iam.aws_iam_role_policy_attachment.this["panic-hourly-states"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-predict"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-score"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-stepfunctions"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-approval"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-sim"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-monitor"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-api"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-hourly-states"]: Creation complete after 0s [id=panic-hourly-states/arn:aws:iam::000000000000:policy/panic-hourly-states]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-monitor"]: Creation complete after 0s [id=panic-lambda-monitor/arn:aws:iam::000000000000:policy/panic-lambda-monitor]
+module.iam.aws_iam_role_policy_attachment.this["panic-glue-etl"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-sagemaker-execution"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-predict"]: Creation complete after 0s [id=panic-lambda-predict/arn:aws:iam::000000000000:policy/panic-lambda-predict]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-sim"]: Creation complete after 0s [id=panic-lambda-sim/arn:aws:iam::000000000000:policy/panic-lambda-sim]
+module.iam.aws_iam_role_policy_attachment.this["panic-scheduler"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-mlflow"]: Creating...
+module.iam.aws_iam_role_policy_attachment.this["panic-stepfunctions"]: Creation complete after 0s [id=panic-stepfunctions/arn:aws:iam::000000000000:policy/panic-stepfunctions]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-api"]: Creation complete after 0s [id=panic-lambda-api/arn:aws:iam::000000000000:policy/panic-lambda-api]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-score"]: Creation complete after 0s [id=panic-lambda-score/arn:aws:iam::000000000000:policy/panic-lambda-score]
+module.iam.aws_iam_role_policy_attachment.this["panic-lambda-approval"]: Creation complete after 0s [id=panic-lambda-approval/arn:aws:iam::000000000000:policy/panic-lambda-approval]
+module.iam.aws_iam_role_policy_attachment.this["panic-glue-etl"]: Creation complete after 0s [id=panic-glue-etl/arn:aws:iam::000000000000:policy/panic-glue-etl]
+module.iam.aws_iam_role_policy_attachment.this["panic-sagemaker-execution"]: Creation complete after 0s [id=panic-sagemaker-execution/arn:aws:iam::000000000000:policy/panic-sagemaker-execution]
+module.iam.aws_iam_role_policy_attachment.this["panic-mlflow"]: Creation complete after 1s [id=panic-mlflow/arn:aws:iam::000000000000:policy/panic-mlflow]
+module.iam.aws_iam_role_policy_attachment.this["panic-scheduler"]: Creation complete after 1s [id=panic-scheduler/arn:aws:iam::000000000000:policy/panic-scheduler]
+module.storage.aws_s3_bucket_versioning.data: Creation complete after 2s [id=panic-local-data]
+module.storage.aws_s3_bucket_lifecycle_configuration.data: Creating...
+module.storage.aws_dynamodb_table.audit: Still creating... [00m10s elapsed]
+module.storage.aws_dynamodb_table.audit: Creation complete after 15s [id=panic-audit]
+module.storage.aws_s3_bucket_lifecycle_configuration.data: Still creating... [00m10s elapsed]
+module.storage.aws_s3_bucket_lifecycle_configuration.data: Still creating... [00m20s elapsed]
+module.storage.aws_s3_bucket_lifecycle_configuration.data: Still creating... [00m30s elapsed]
+module.storage.aws_s3_bucket_lifecycle_configuration.data: Still creating... [00m40s elapsed]
+module.storage.aws_s3_bucket_lifecycle_configuration.data: Still creating... [00m50s elapsed]
+module.storage.aws_s3_bucket_lifecycle_configuration.data: Creation complete after 55s [id=panic-local-data]
+
+Apply complete! Resources: 42 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+audit_table = "panic-audit"
+bucket = "panic-local-data"
+roles = tolist([
+  "panic-glue-etl",
+  "panic-hourly-states",
+  "panic-lambda-api",
+  "panic-lambda-approval",
+  "panic-lambda-monitor",
+  "panic-lambda-predict",
+  "panic-lambda-score",
+  "panic-lambda-sim",
+  "panic-mlflow",
+  "panic-sagemaker-execution",
+  "panic-scheduler",
+  "panic-stepfunctions",
+])
+
+== checks
+PASS  LocalStack account (not AWS): 000000000000
+PASS  panic-local-data versioning: Enabled
+PASS  panic-local-data public access blocked: 4/4 settings on
+PASS  panic-local-data encryption: AES256
+PASS  DynamoDB panic-audit: ACTIVE
+PASS  panic-audit status-index (pending approvals): status-index
+PASS  IAM roles: 12 of 12 exist 
+PASS  panic-glue-etl has its own policy: panic-glue-etl
+PASS  panic-hourly-states has its own policy: panic-hourly-states
+PASS  panic-lambda-api has its own policy: panic-lambda-api
+PASS  panic-lambda-approval has its own policy: panic-lambda-approval
+PASS  panic-lambda-monitor has its own policy: panic-lambda-monitor
+PASS  panic-lambda-predict has its own policy: panic-lambda-predict
+PASS  panic-lambda-score has its own policy: panic-lambda-score
+PASS  panic-lambda-sim has its own policy: panic-lambda-sim
+PASS  panic-mlflow has its own policy: panic-mlflow
+PASS  panic-sagemaker-execution has its own policy: panic-sagemaker-execution
+PASS  panic-scheduler has its own policy: panic-scheduler
+PASS  panic-stepfunctions has its own policy: panic-stepfunctions
+
+Result: PASSED (LocalStack validation complete)

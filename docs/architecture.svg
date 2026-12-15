@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns:c2pa="http://c2pa.org/manifest">
+<title>PANIC architecture, as built</title>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3F3F46"/></marker>
+<marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D97706"/></marker>
+</defs>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="40" y="52" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="30" fill="#18181B" text-anchor="start">PANIC on AWS: the system as built</text>
+<text x="40" y="80" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="16" fill="#52525B" text-anchor="start">Account 701145280839 · us-east-1 · every AWS service here is built by Terraform · all serverless: nothing runs between jobs</text>
+<rect x="40" y="100" width="1840" height="140" rx="14" fill="#6D28D9" fill-opacity="0.045" stroke="#6D28D9" stroke-opacity="0.35" stroke-width="1.2"/>
+<text x="60" y="124" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#6D28D9" text-anchor="start" letter-spacing="0.8">BUILD AND RELEASE · LAB 4</text>
+<rect x="60" y="136" width="330" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="60" y="146" width="4" height="72" rx="2" fill="#6D28D9"/>
+<text x="74" y="160" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#6D28D9" text-anchor="start">GitHub Actions CI</text>
+<text x="74" y="179" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">every push and pull request</text>
+<text x="74" y="196" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">lint · tests with AWS faked · secret scan</text>
+<text x="74" y="213" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">terraform fmt and validate</text>
+<rect x="440" y="136" width="210" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="440" y="146" width="4" height="72" rx="2" fill="#6D28D9"/>
+<text x="454" y="160" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#6D28D9" text-anchor="start">GitHub</text>
+<text x="454" y="179" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">HBM-failure-prediction</text>
+<text x="454" y="196" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">main is the record of</text>
+<text x="454" y="213" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">what should be running</text>
+<rect x="700" y="136" width="680" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8"/>
+<rect x="700" y="146" width="4" height="72" rx="2" fill="#6D28D9"/>
+<text x="714" y="160" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#6D28D9" text-anchor="start">CodePipeline · panic-cicd</text>
+<text x="1368" y="160" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="end">on pushes that change model code</text>
+<rect x="712" y="170" width="120" height="50" rx="7" fill="#6D28D9" fill-opacity="0.07" stroke="#6D28D9" stroke-opacity="0.45" stroke-width="1"/>
+<text x="772.0" y="189" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="13" fill="#6D28D9" text-anchor="middle">Source</text>
+<text x="772.0" y="205" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">GitHub</text>
+<rect x="856" y="170" width="330" height="50" rx="7" fill="#6D28D9" fill-opacity="0.07" stroke="#6D28D9" stroke-opacity="0.45" stroke-width="1"/>
+<text x="1021.0" y="189" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="13" fill="#6D28D9" text-anchor="middle">Build · CodeBuild panic-ci</text>
+<text x="1021.0" y="205" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">tests → train every level → pytest model gates</text>
+<rect x="1210" y="170" width="158" height="50" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+<text x="1289" y="189" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="13" fill="#92400E" text-anchor="middle">Manual approval</text>
+<text x="1289" y="205" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#92400E" text-anchor="middle">a person approves</text>
+<path d="M832 195 L854 195" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1186 195 L1208 195" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="1430" y="136" width="430" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="1430" y="146" width="4" height="72" rx="2" fill="#6D28D9"/>
+<text x="1444" y="160" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#6D28D9" text-anchor="start">Terraform</text>
+<text x="1444" y="179" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">9 modules · state in S3</text>
+<text x="1444" y="196" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">builds every AWS service on this page</text>
+<text x="1444" y="213" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">LocalStack checks storage and IAM with no AWS</text>
+<path d="M440 182 L392 182" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M650 182 L698 182" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="40" y="276" width="500" height="450" rx="14" fill="#0F766E" fill-opacity="0.045" stroke="#0F766E" stroke-opacity="0.35" stroke-width="1.2"/>
+<text x="60" y="300" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#0F766E" text-anchor="start" letter-spacing="0.8">TRAIN AND REGISTER · LABS 3 TO 5</text>
+<rect x="60" y="314" width="220" height="86" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="60" y="324" width="4" height="66" rx="2" fill="#0F766E"/>
+<text x="74" y="338" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#0F766E" text-anchor="start">Amazon S3</text>
+<text x="74" y="357" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">processed/calchas/</text>
+<text x="74" y="374" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">real HBM2 error history</text>
+<text x="74" y="391" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">Calchas, USENIX ATC 2024</text>
+<rect x="300" y="314" width="220" height="86" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="300" y="324" width="4" height="66" rx="2" fill="#0F766E"/>
+<text x="314" y="338" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#0F766E" text-anchor="start">MLflow App</text>
+<text x="314" y="357" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">panic-mlflow</text>
+<text x="314" y="374" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">every run: parameters,</text>
+<text x="314" y="391" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">metrics, split, threshold</text>
+<rect x="60" y="430" width="460" height="124" rx="9" fill="#FFFFFF" stroke="#D4D4D8"/>
+<rect x="60" y="440" width="4" height="104" rx="2" fill="#0F766E"/>
+<text x="74" y="454" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#0F766E" text-anchor="start">SageMaker Pipelines · panic-training</text>
+<rect x="72" y="468" width="92" height="72" rx="7" fill="#0F766E" fill-opacity="0.07" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1"/>
+<text x="118.0" y="487" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="13" fill="#0F766E" text-anchor="middle">Train</text>
+<text x="118.0" y="503" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">XGBoost</text>
+<text x="118.0" y="519" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">spot instance</text>
+<rect x="178" y="468" width="92" height="72" rx="7" fill="#0F766E" fill-opacity="0.07" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1"/>
+<text x="224.0" y="487" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="13" fill="#0F766E" text-anchor="middle">Evaluate</text>
+<text x="224.0" y="503" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">held-out</text>
+<text x="224.0" y="519" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">test set</text>
+<rect x="284" y="468" width="124" height="72" rx="7" fill="#0F766E" fill-opacity="0.07" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1"/>
+<text x="346.0" y="487" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="13" fill="#0F766E" text-anchor="middle">Gate</text>
+<text x="346.0" y="503" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">lift ≥ 10</text>
+<text x="346.0" y="519" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">recall ≥ 0.30</text>
+<rect x="422" y="468" width="86" height="72" rx="7" fill="#0F766E" fill-opacity="0.07" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1"/>
+<text x="465.0" y="487" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="13" fill="#0F766E" text-anchor="middle">Register</text>
+<text x="465.0" y="503" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">waits for</text>
+<text x="465.0" y="519" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="middle">approval</text>
+<path d="M164 504 L176 504" fill="none" stroke="#3F3F46" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M270 504 L282 504" fill="none" stroke="#3F3F46" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M408 504 L420 504" fill="none" stroke="#3F3F46" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="60" y="584" width="460" height="112" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="60" y="594" width="4" height="92" rx="2" fill="#0F766E"/>
+<text x="74" y="608" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#0F766E" text-anchor="start">SageMaker Model Registry</text>
+<text x="74" y="627" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">panic-row · panic-col · panic-bank · panic-server</text>
+<text x="74" y="644" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">nothing is served until a person approves it</text>
+<text x="74" y="661" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">v1 approved for row, col, bank</text>
+<rect x="340" y="664" width="140" height="22" rx="11" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+<circle cx="351" cy="672" r="3" fill="#D97706"/>
+<path d="M346.5 681 q4.5 -6.5 9 0" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+<text x="360" y="679.5" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="12" fill="#92400E" text-anchor="start">a person approves</text>
+<path d="M170 400 L170 428" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M410 430 L410 402" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="418" y="420" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="start">logs</text>
+<path d="M290 554 L290 582" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M960 220 L960 256 L550 256 L550 492 L522 492" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="968" y="252" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="start">CodeBuild starts panic-training</text>
+<rect x="560" y="276" width="800" height="450" rx="14" fill="#1D4ED8" fill-opacity="0.045" stroke="#1D4ED8" stroke-opacity="0.35" stroke-width="1.2"/>
+<text x="580" y="300" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#1D4ED8" text-anchor="start" letter-spacing="0.8">EVERY HOUR AT MINUTE 5 · LAB 2 DATA PIPELINE AND SERVING</text>
+<rect x="580" y="314" width="230" height="72" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="580" y="324" width="4" height="52" rx="2" fill="#1D4ED8"/>
+<text x="594" y="338" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">EventBridge Scheduler</text>
+<text x="594" y="357" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">cron(5 * * * ? *)</text>
+<text x="594" y="374" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">starts the hourly run</text>
+<rect x="580" y="410" width="760" height="144" rx="10" fill="#1D4ED8" fill-opacity="0.06" stroke="#1D4ED8" stroke-opacity="0.5" stroke-width="1.2"/>
+<text x="594" y="432" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">AWS Step Functions · panic-hourly</text>
+<rect x="592" y="444" width="172" height="98" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="592" y="454" width="4" height="78" rx="2" fill="#1D4ED8"/>
+<text x="604" y="468" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">1  Simulate the fleet</text>
+<text x="604" y="487" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="11.5" fill="#18181B" text-anchor="start">panic-sim-tick</text>
+<text x="604" y="504" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">Lambda · replays real</text>
+<text x="604" y="521" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">histories, hour by hour</text>
+<path d="M764 493 L778 493" fill="none" stroke="#3F3F46" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="780" y="444" width="172" height="98" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="780" y="454" width="4" height="78" rx="2" fill="#1D4ED8"/>
+<text x="792" y="468" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">2  Check and load</text>
+<text x="792" y="487" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="11.5" fill="#18181B" text-anchor="start">panic-validate-ingest</text>
+<text x="792" y="504" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">Glue · data contract,</text>
+<text x="792" y="521" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">bad rows quarantined</text>
+<path d="M952 493 L966 493" fill="none" stroke="#3F3F46" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="968" y="444" width="172" height="98" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="968" y="454" width="4" height="78" rx="2" fill="#1D4ED8"/>
+<text x="980" y="468" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">3  Score</text>
+<text x="980" y="487" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="11.5" fill="#18181B" text-anchor="start">panic-score-hour</text>
+<text x="980" y="504" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">Lambda · one call per</text>
+<text x="980" y="521" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">level to its endpoint</text>
+<path d="M1140 493 L1154 493" fill="none" stroke="#3F3F46" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="1156" y="444" width="172" height="98" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="1156" y="454" width="4" height="78" rx="2" fill="#1D4ED8"/>
+<text x="1168" y="468" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">4  Monitor</text>
+<text x="1168" y="487" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="11.5" fill="#18181B" text-anchor="start">panic-monitor</text>
+<text x="1168" y="504" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">Lambda · PSI drift, live</text>
+<text x="1168" y="521" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">recall, warning lead time</text>
+<path d="M695 386 L695 408" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="580" y="590" width="240" height="100" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="580" y="600" width="4" height="80" rx="2" fill="#1D4ED8"/>
+<text x="594" y="614" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">Amazon S3</text>
+<text x="594" y="633" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">panic-dev-data-…</text>
+<text x="594" y="650" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">landing · features · quarantine</text>
+<text x="594" y="667" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">scores · monitoring · reports</text>
+<rect x="840" y="590" width="240" height="100" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="840" y="600" width="4" height="80" rx="2" fill="#1D4ED8"/>
+<text x="854" y="614" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">SageMaker Feature Store</text>
+<text x="854" y="633" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12" fill="#18181B" text-anchor="start">panic-{row,col,bank}-features</text>
+<text x="854" y="650" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">online: latest per part</text>
+<text x="854" y="667" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">offline: full history</text>
+<rect x="1100" y="590" width="240" height="100" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="1100" y="600" width="4" height="80" rx="2" fill="#1D4ED8"/>
+<text x="1114" y="614" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">Serverless endpoints</text>
+<text x="1114" y="633" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">panic-row · col · bank</text>
+<text x="1114" y="650" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">+ a shadow slot for a challenger</text>
+<text x="1114" y="667" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">+ panic-bank-demo for the app</text>
+<path d="M678 542 L678 588" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M866 542 L866 588" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1024 590 L1024 544" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1120 542 L1120 588" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="684" y="570" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="start">writes</text>
+<text x="872" y="570" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="start">loads</text>
+<text x="1018" y="570" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="end">reads</text>
+<text x="1126" y="570" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="start">calls</text>
+<path d="M520 676 L550 676 L550 712 L1220 712 L1220 692" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="580" y="707" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="start">an approved version goes live by its number in terraform.tfvars</text>
+<path d="M1054 444 L1054 398 L1398 398" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="1064" y="392" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="start">a risky part starts one workflow (24 h dedup)</text>
+<rect x="1380" y="276" width="500" height="450" rx="14" fill="#BE185D" fill-opacity="0.045" stroke="#BE185D" stroke-opacity="0.35" stroke-width="1.2"/>
+<text x="1400" y="300" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#BE185D" text-anchor="start" letter-spacing="0.8">ACT AND SERVE · A HUMAN IN THE LOOP</text>
+<rect x="1400" y="314" width="460" height="160" rx="9" fill="#FFFFFF" stroke="#D4D4D8"/>
+<rect x="1400" y="324" width="4" height="140" rx="2" fill="#BE185D"/>
+<text x="1414" y="338" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#BE185D" text-anchor="start">AWS Step Functions · panic-actions</text>
+<text x="1414" y="357" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">one run per risky part, routed by level</text>
+<rect x="1414" y="371" width="66" height="21" rx="5" fill="#BE185D" fill-opacity="0.08"/>
+<text x="1447" y="386" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#BE185D" text-anchor="middle">row</text>
+<text x="1490" y="386" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#3F3F46" text-anchor="start">→ retire the row</text>
+<text x="1846" y="386" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="end">automatic</text>
+<rect x="1414" y="399" width="66" height="21" rx="5" fill="#BE185D" fill-opacity="0.08"/>
+<text x="1447" y="414" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#BE185D" text-anchor="middle">column</text>
+<text x="1490" y="414" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#3F3F46" text-anchor="start">→ take its pages offline</text>
+<text x="1846" y="414" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="end">automatic</text>
+<rect x="1414" y="427" width="66" height="21" rx="5" fill="#BE185D" fill-opacity="0.08"/>
+<text x="1447" y="442" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#BE185D" text-anchor="middle">bank</text>
+<text x="1490" y="442" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#3F3F46" text-anchor="start">→ email on-call, wait up to 24 h</text>
+<rect x="1712" y="428" width="131" height="22" rx="11" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+<circle cx="1723" cy="436" r="3" fill="#D97706"/>
+<path d="M1718.5 445 q4.5 -6.5 9 0" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+<text x="1732" y="443.5" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="12" fill="#92400E" text-anchor="start">a person decides</text>
+<text x="1414" y="464" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="12" fill="#52525B" text-anchor="start">approved: isolate the bank · rejected or expired: keep it, logged</text>
+<rect x="1400" y="500" width="220" height="84" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="1400" y="510" width="4" height="64" rx="2" fill="#BE185D"/>
+<text x="1414" y="524" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#BE185D" text-anchor="start">Amazon SNS</text>
+<text x="1414" y="543" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">panic-alerts</text>
+<text x="1414" y="560" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">emails the on-call person</text>
+<rect x="1640" y="500" width="220" height="84" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="1640" y="510" width="4" height="64" rx="2" fill="#BE185D"/>
+<text x="1654" y="524" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#BE185D" text-anchor="start">Amazon DynamoDB</text>
+<text x="1654" y="543" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">panic-audit</text>
+<text x="1654" y="560" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">every action: who and why</text>
+<rect x="1400" y="606" width="460" height="104" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="1400" y="616" width="4" height="84" rx="2" fill="#BE185D"/>
+<text x="1414" y="630" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#BE185D" text-anchor="start">API Gateway · HTTP API, IAM-signed</text>
+<text x="1414" y="649" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">panic-api</text>
+<text x="1414" y="666" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">GET /summary /alerts /scores → the operator dashboard</text>
+<text x="1414" y="683" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">POST /decisions → resumes a waiting bank</text>
+<text x="1414" y="700" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">POST /predict → one bank on panic-bank-demo (demo app)</text>
+<path d="M1510 474 L1510 498" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1750 474 L1750 498" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1630 606 L1630 476" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1400 670 L1342 670" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="40" y="746" width="1840" height="140" rx="14" fill="#B45309" fill-opacity="0.045" stroke="#B45309" stroke-opacity="0.35" stroke-width="1.2"/>
+<text x="60" y="770" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#B45309" text-anchor="start" letter-spacing="0.8">WATCH AND GOVERN · LABS 1, 5 AND 6</text>
+<rect x="60" y="782" width="440" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="60" y="792" width="4" height="72" rx="2" fill="#B45309"/>
+<text x="74" y="806" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#B45309" text-anchor="start">Amazon CloudWatch</text>
+<text x="74" y="825" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">dashboard PANIC · 8 alarms → email</text>
+<text x="74" y="842" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">hourly run missed, failed or slow · data quality</text>
+<text x="74" y="859" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">drift · live recall · alert storm · failed actions</text>
+<rect x="520" y="782" width="360" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="520" y="792" width="4" height="72" rx="2" fill="#B45309"/>
+<text x="534" y="806" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#B45309" text-anchor="start">Evidently drift report</text>
+<text x="534" y="825" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">daily at 06:30 UTC</text>
+<text x="534" y="842" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">Scheduler → SageMaker Processing job</text>
+<text x="534" y="859" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">every feature vs the test data, HTML in S3</text>
+<rect x="900" y="782" width="300" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="900" y="792" width="4" height="72" rx="2" fill="#B45309"/>
+<text x="914" y="806" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#B45309" text-anchor="start">Controlled rollout</text>
+<text x="914" y="825" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">terraform.tfvars</text>
+<text x="914" y="842" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">shadow, then promote by version</text>
+<text x="914" y="859" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">roll back: one line, old config kept</text>
+<rect x="1220" y="782" width="300" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="1220" y="792" width="4" height="72" rx="2" fill="#B45309"/>
+<text x="1234" y="806" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#B45309" text-anchor="start">AWS IAM</text>
+<text x="1234" y="825" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">infra/iam/*.json</text>
+<text x="1234" y="842" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">one least-privilege role per part</text>
+<text x="1234" y="859" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">every API request must be signed</text>
+<rect x="1540" y="782" width="320" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<rect x="1540" y="792" width="4" height="72" rx="2" fill="#B45309"/>
+<text x="1554" y="806" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#B45309" text-anchor="start">AWS Budgets</text>
+<text x="1554" y="825" font-family="'DejaVu Sans Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-weight="400" font-size="12.5" fill="#18181B" text-anchor="start">panic-monthly · $25</text>
+<text x="1554" y="842" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">about $21 a month at demo scale</text>
+<text x="1554" y="859" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#52525B" text-anchor="start">pause: teardown.ps1 keeps all data</text>
+<path d="M40 932 L84 932" stroke="#3F3F46" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="94" y="936" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#3F3F46" text-anchor="start">data or a call</text>
+<path d="M220 932 L264 932" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="274" y="936" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13" fill="#3F3F46" text-anchor="start">starts or resumes</text>
+<rect x="420" y="920" width="131" height="22" rx="11" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+<circle cx="431" cy="928" r="3" fill="#D97706"/>
+<path d="M426.5 937 q4.5 -6.5 9 0" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+<text x="440" y="935.5" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="12" fill="#92400E" text-anchor="start">a person decides</text>
+<text x="40" y="984" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="14" fill="#3F3F46" text-anchor="start">Live since Dec 14: model v1 for rows, columns and banks. Lift on unseen test data 167× · 126× · 78× (the gate is 10×). The server model has not passed the gate, so it does not serve.</text>
+<text x="40" y="1012" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="14" fill="#3F3F46" text-anchor="start">Measured: 375 part snapshots an hour, about 90 s per hourly run. At fleet scale (240,000 an hour) the design changes to Kinesis, Glue Spark and a Distributed Map: docs/scaling.md.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo4NjVhYWJkZi01NjFiLTRlZWUtYTE2Zi0xYmQxMzAwZmZiZTgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHWt1CuO0jRVvgcjUlfULUgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjMzhhMTZlMi0zYWMwLTQ0ZDktYjk0Mi1kNjNkNjI5NjU5M2RscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoopwC5Q+6r2vg6BmBKWe74QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdhuFhzxVMCpcODQmS3ensfgdgthoGlVJBBsa1WVXUAikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNkQKgVgeQzkVlbyV3uLbrwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIBlcGajnf926mxzMBDTARpHGVcUBLGCeGk4DD6M5wnOWZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GZg/Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjg2NWFhYmRmLTU2MWItNGVlZS1hMTZmLTFiZDEzMDBmZmJlOC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjkwMzUwOTFmLTgzNTQtNDdmYi05ODg0LTcxZjBlNDYyNWU5NXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB2G4WHPFUwKlw4NCZLd6ex+B2C2GgaVUkEGxrVZVdQCKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggphb+TXs5Vpi7sJ92vh9shReA6Qf70kcL3eHMUB5VOp+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggA4ZGZUViafRzpFounhgqalSVHLasT4GyUDA+kPadL/B0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQGcfkUsAWvh9v07Zxie14R5FA37PVO4OmJB35VCZfwOlEs449BF/xARb8xYmX8vwFTwWdFHb0UiukbMU/a+VZx0=</c2pa:manifest></metadata></svg>

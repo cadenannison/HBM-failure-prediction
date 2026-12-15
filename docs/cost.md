@@ -56,6 +56,12 @@ false negatives, drift, per level) and move the rest to the structured logs the 
 CloudWatch Logs Insights widgets (charged per GB scanned, pennies here). That brings the demo to about **$4 a month**.
 At fleet scale the metric count stays the same (it is per level, not per component), so it stops mattering.
 
+**CI/CD (added Dec 13).** CodePipeline `panic-cicd` and CodeBuild `panic-ci` add about **$1.80 a month** at eight
+model-code pushes a month (240 build minutes at $0.005, 248 action minutes at $0.002, one alarm; manual approval is
+free), plus about $0.02 of training per run. The serverless MLflow App adds nothing. Every line item with its rate,
+source and assumption, in the class's Lab 7 format: [cost-model.csv](cost-model.csv); what the numbers mean for the
+case: [value-scorecard.md](value-scorecard.md).
+
 **To the end of the course:** about 15 more days at the current rate is about $10, so the whole project stays near
 **$10 to $11** of usage. Teardown after December 17 is in the runbook.
 
@@ -135,4 +141,7 @@ Actions only help if they happen before the failure, and our scoring is hourly.
 - Amazon Kinesis Data Streams and Firehose: https://aws.amazon.com/kinesis/data-streams/pricing/ and https://aws.amazon.com/firehose/pricing/
 - Amazon S3: https://aws.amazon.com/s3/pricing/
 - AWS App Runner: https://aws.amazon.com/apprunner/pricing/
+- AWS CodeBuild: https://aws.amazon.com/codebuild/pricing/
+- AWS CodePipeline: https://aws.amazon.com/codepipeline/pricing/
+- SageMaker serverless MLflow (no additional cost): https://aws.amazon.com/blogs/aws/accelerate-ai-development-using-amazon-sagemaker-ai-with-serverless-mlflow/
 - AWS Pricing Calculator: https://calculator.aws/
