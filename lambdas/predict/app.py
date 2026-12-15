@@ -1,4 +1,4 @@
-"""Score one bank feature snapshot through the PANIC demo endpoint."""
+"""Score one bank, row or column snapshot through its configured PANIC endpoint."""
 
 import base64
 import json
@@ -16,6 +16,10 @@ ENDPOINT = os.environ["ENDPOINT_NAME"]
 FEATURE_NAMES = tuple(json.loads(os.environ["FEATURE_NAMES"]))
 MODEL_VERSION = int(os.environ["MODEL_VERSION"])
 THRESHOLD = float(os.environ["THRESHOLD"])
+MODELS = {
+    "bank": {"endpoint_name": ENDPOINT, "feature_names": FEATURE_NAMES, "threshold": THRESHOLD},
+    **json.loads(os.environ.get("ADDITIONAL_MODELS", "{}")),
+}
 RUNTIME = boto3.client(
     "sagemaker-runtime",
     config=Config(connect_timeout=3, read_timeout=22, retries={"total_max_attempts": 1}),
@@ -31,25 +35,30 @@ def model_input(event):
     if event.get("isBase64Encoded"):
         raw = base64.b64decode(raw, validate=True)
     payload = json.loads(raw)
-    if not isinstance(payload, dict) or payload.get("level") != "bank":
-        raise ValueError("level must be bank")
+    if not isinstance(payload, dict) or payload.get("level") not in ("bank", "row", "col"):
+        raise ValueError("level must be bank, row or col")
+    level = payload["level"]
+    if level not in MODELS:
+        raise ValueError("Model level is not configured")
+    model = MODELS[level]
+    feature_names = model["feature_names"]
 
     features = payload.get("features")
-    if not isinstance(features, dict) or features.keys() != set(FEATURE_NAMES):
-        raise ValueError("features must contain exactly the bank model's input fields")
+    if not isinstance(features, dict) or features.keys() != set(feature_names):
+        raise ValueError(f"features must contain exactly the {level} model's input fields")
 
     row = []
-    for name in FEATURE_NAMES:
+    for name in feature_names:
         value = features[name]
         if type(value) not in (int, float) or not math.isfinite(value):
             raise ValueError(f"{name} must be a finite number")
         row.append(str(value))
-    return ",".join(row).encode("ascii")
+    return level, model, ",".join(row).encode("ascii")
 
 
 def handler(event, context):
     try:
-        body = model_input(event)
+        level, model, body = model_input(event)
     except json.JSONDecodeError:
         return response(400, {"error": "Request body must be JSON"})
     except (TypeError, UnicodeError, OverflowError):
@@ -58,7 +67,7 @@ def handler(event, context):
         return response(400, {"error": str(error)})
 
     try:
-        prediction = RUNTIME.invoke_endpoint(EndpointName=ENDPOINT, ContentType="text/csv", Body=body)
+        prediction = RUNTIME.invoke_endpoint(EndpointName=model["endpoint_name"], ContentType="text/csv", Body=body)
         stream = prediction["Body"]
         try:
             score = float(stream.read())
@@ -76,9 +85,9 @@ def handler(event, context):
         return response(502, {"error": "Invalid prediction response"})
 
     return response(200, {
-        "level": "bank",
+        "level": level,
         "score": score,
-        "threshold": THRESHOLD,
-        "alert": score >= THRESHOLD,
+        "threshold": model["threshold"],
+        "alert": score >= model["threshold"],
         "model_version": MODEL_VERSION,
     })

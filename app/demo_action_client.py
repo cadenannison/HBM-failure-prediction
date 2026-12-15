@@ -2,6 +2,7 @@
 
 import re
 import json
+import logging
 import os
 from datetime import datetime
 from urllib.parse import urlsplit
@@ -13,13 +14,15 @@ from botocore.httpsession import URLLib3Session
 from botocore.session import get_session
 
 if __package__:
-    from .bank_scoring import bank_payload
+    from .bank_scoring import MODEL_FEATURES, model_payload
 else:
-    from bank_scoring import bank_payload
+    from bank_scoring import MODEL_FEATURES, model_payload
 
 
-def build_request(entity_id, server_id, event_time, features):
-    for value, prefix in ((entity_id, "demo-bank-"), (server_id, "demo-server-")):
+def build_request(entity_id, server_id, event_time, features, *, level="bank"):
+    if level not in MODEL_FEATURES:
+        raise ValueError("Choose bank, row or col.")
+    for value, prefix in ((entity_id, f"demo-{level}-"), (server_id, "demo-server-")):
         if not isinstance(value, str) or not re.fullmatch(re.escape(prefix) + r"[A-Za-z0-9_-]{1,128}", value):
             raise ValueError(f"Use a {prefix} identifier followed by letters, numbers, _ or -.")
     try:
@@ -29,7 +32,7 @@ def build_request(entity_id, server_id, event_time, features):
     if parsed.strftime("%Y-%m-%dT%H:%M:%SZ") != event_time:
         raise ValueError("Use a UTC observation time such as 2026-12-12T12:00:00Z.")
     return {"entity_id": entity_id, "server_id": server_id, "event_time": event_time,
-            "features": bank_payload(features)["features"]}
+            "features": model_payload(level, features)["features"]}
 
 
 def submit_demo_action(call, *, signed, entity_id, server_id, event_time, features):
@@ -63,12 +66,16 @@ def _signed_post(route, body, *, label, conflict, url=None, session=None, http=N
         if response.status_code == 409:
             return 409, {"error": conflict}
         if response.status_code not in (200, 202):
+            # The browser only sees a generic 503; keep the real upstream status and its short error text in the server log.
+            logging.getLogger(__name__).warning("%s %s returned HTTP %s: %.200s", label, route, response.status_code,
+                                                response.content)
             raise ConnectionError(f"{label} request unavailable or outcome unknown.")
         result = json.loads(response.content)
         if not isinstance(result, dict):
             raise ConnectionError(f"Invalid {label.lower()} response.")
         return response.status_code, result
     except (BotoCoreError, OSError, ValueError, UnicodeError) as error:
+        logging.getLogger(__name__).warning("%s %s failed before a response: %r", label, route, error)
         raise ConnectionError(f"{label} request unavailable or outcome unknown.") from error
 
 

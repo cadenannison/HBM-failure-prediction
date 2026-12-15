@@ -17,6 +17,17 @@
         "sagemaker:InvokeEndpoint"
       ],
       "Resource": "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-bank-demo"
+    },
+    {
+      "Sid": "InvokeRowAndColumnEndpoints",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:InvokeEndpoint"
+      ],
+      "Resource": [
+        "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-row",
+        "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-col"
+      ]
     }
   ]
 }
