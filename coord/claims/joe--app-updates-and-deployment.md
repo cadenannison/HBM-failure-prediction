@@ -1,13 +1,13 @@
-# Claim: Bank scoring integration and approval design
+# Claim: Live AWS fleet dashboard
 
 owner: joe
-agent: claude
+agent: codex
 claimed_by: agent
 branch: joe/app-updates-and-deployment
 stage: develop
 issue: (none)
 started: 2026-12-12
-expires: 2026-12-14
+expires: 2026-12-16
 tests: new-only
 paths:
 - ACTION_REVIEW.md
@@ -31,20 +31,19 @@ paths:
 - infra/iam/lambda-demo-action-policy.json
 - infra/terraform/modules/predict/main.tf
 - infra/terraform/modules/api/main.tf
-- infra/terraform/environments/dev/main.tf
-- infra/terraform/environments/dev/variables.tf
 - infra/terraform/environments/dev/terraform.tfvars
 - infra/rebuild.ps1
 - infra/teardown.ps1
-- infra/terraform/README.md
 - tests/test_demo_action_infra.py
 - infra/iam/lambda-demo-action-trust.json
 - PERSONAL_TODO.md
 - infra/terraform/bootstrap/.terraform.lock.hcl
-- infra/terraform/environments/dev/.terraform.lock.hcl
 - infra/prediction/**
 - build/preserved-prediction-cache/**
 - scripts/agents/guard.py
 - tests/test_guard_windows_paths.py
 - DEMO_WORK.md
 - coord/log/2026-12-12-joe--app-build-2.md
+- tests/test_live_dashboard.py
+- docs/adr/2026-12-14-joe-live-fleet-dashboard.md
+- coord/log/2026-12-14-joe--app-updates-and-deployment.md
