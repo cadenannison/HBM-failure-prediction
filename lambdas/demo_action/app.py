@@ -6,6 +6,7 @@ The workflow records automatic row/column actions and waits for bank approval.
 
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -26,6 +27,8 @@ for _level in ("row", "col"):
     MODEL_FEATURES[_level] = FEATURES + ("numtype",) + tuple(
         f"{kind}_{_level}_cell_number" for kind in ("ce", "uer", "ueo", "all")
     )
+LOGGER = logging.getLogger()
+LOGGER.setLevel(logging.INFO)
 runtime = boto3.client("sagemaker-runtime", config=Config(connect_timeout=3, read_timeout=19, retries={"total_max_attempts": 1}))
 stepfunctions = boto3.client("stepfunctions", config=Config(connect_timeout=2, read_timeout=3, retries={"total_max_attempts": 1}))
 
@@ -93,7 +96,8 @@ def handler(event, context):
         if (not isinstance(endpoint, str) or not endpoint or not state_machine
                 or not version.isdigit() or int(version) < 1 or not 0 < threshold < 1):
             raise ValueError("invalid action configuration")
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError) as error:
+        LOGGER.error("demo action not configured for level=%s: %r", level, error)
         return response(503, {"error": "Demo action is not configured."})
     try:
         body = ",".join(str(data["features"][name]) for name in MODEL_FEATURES[level]).encode("ascii")
@@ -105,7 +109,9 @@ def handler(event, context):
             stream.close()
         if not math.isfinite(score) or not 0 <= score <= 1:
             raise ValueError("invalid model response")
-    except (BotoCoreError, ClientError, KeyError, TypeError, ValueError):
+    except (BotoCoreError, ClientError, KeyError, TypeError, ValueError) as error:
+        # Logged so a cold endpoint, a timeout and an access-denied error can be told apart; the caller sees one message.
+        LOGGER.error("prediction failed level=%s endpoint=%s: %r", level, endpoint, error)
         return response(503, {"error": "Prediction is unavailable."})
     if score < threshold:
         return response(200, {"level": level, "alert": False, "score": score,
@@ -120,8 +126,10 @@ def handler(event, context):
     except ClientError as error:
         if error.response.get("Error", {}).get("Code") == "ExecutionAlreadyExists":
             return response(409, {"error": "An action for this demo observation already exists."})
+        LOGGER.error("start_execution failed level=%s: %r", level, error)
         return response(503, {"error": "Demo action is unavailable."})
-    except BotoCoreError:
+    except BotoCoreError as error:
+        LOGGER.error("start_execution failed level=%s: %r", level, error)
         return response(503, {"error": "Demo action is unavailable."})
     return response(202, {"level": level, "alert": True, "score": score, "threshold": threshold, "model_version": version,
                           "execution_arn": result["executionArn"], "status": "STARTED"})

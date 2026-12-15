@@ -146,12 +146,12 @@ module "workflows" {
 }
 
 module "predict" {
-  source             = "../../modules/predict"
-  repo_root          = local.repo_root
-  role_arn           = module.iam.role_arns["panic-lambda-predict"]
-  endpoint_name      = module.ml.demo_endpoint_name
-  model_version      = var.live_model_version
-  threshold          = var.model_thresholds[tostring(var.live_model_version)].bank
+  source        = "../../modules/predict"
+  repo_root     = local.repo_root
+  role_arn      = module.iam.role_arns["panic-lambda-predict"]
+  endpoint_name = module.ml.demo_endpoint_name
+  model_version = var.live_model_version
+  threshold     = var.model_thresholds[tostring(var.live_model_version)].bank
   additional_models = {
     for level in ["row", "col"] : level => {
       endpoint_name = "panic-${level}"

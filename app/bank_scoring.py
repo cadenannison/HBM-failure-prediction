@@ -2,6 +2,7 @@
 
 import math
 import json
+import logging
 import os
 import re
 from urllib.parse import urlsplit
@@ -129,10 +130,13 @@ def api_transport(payload, *, url=None, session=None, http=None):
         SigV4Auth(credentials.get_frozen_credentials(), "execute-api", "us-east-1").add_auth(request)
         response = (http or URLLib3Session(timeout=30)).send(request.prepare())
         if response.status_code != 200:
+            logging.getLogger(__name__).warning("Prediction route returned HTTP %s: %.200s", response.status_code,
+                                                response.content)
             raise ConnectionError("Prediction endpoint is unavailable.")
         try:
             return json.loads(response.content)
         except (ValueError, UnicodeError) as error:
             raise InvalidPrediction("Invalid prediction response.") from error
     except (BotoCoreError, OSError) as error:
+        logging.getLogger(__name__).warning("Prediction request failed before a response: %r", error)
         raise ConnectionError("Prediction endpoint is unavailable.") from error

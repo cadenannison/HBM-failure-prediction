@@ -54,7 +54,7 @@ async function refreshLive() {
   }
 }
 const actionLabels = { row: 'Row retired', column: 'Pages offlined', bank: 'Bank isolated' };
-const statuses = { healthy: 'No alert', watch: 'Watch', alert: 'Alert', workflow: 'AWS workflow started', action: 'Action taken', crashed: 'Crashed' };
+const statuses = { healthy: 'No alert', watch: 'Watch', alert: 'Alert', action: 'Action taken', crashed: 'Crashed' };
 const surprise = ['bank', 'row', 'column', 'miss', 'false-alarm'];
 const targets = byId('server');
 const eventLog = byId('event-log');
@@ -360,8 +360,14 @@ function applyReading(server, reading) {
     run.finished = true;
     run.executionArn = reading.execution_arn;
     if (level !== 'bank') {
-      server.status = 'workflow';
-      announce(server, `AWS ${level} action workflow started · automatic audit record; hardware action is simulated`, 'good');
+      // Row and column actions are automatic: a started workflow is the action, so account for the simulated saving once.
+      run.decision = 'approved';
+      server.status = 'action';
+      if (!run.avoidedCostCounted) {
+        totals.avoided++;
+        run.avoidedCostCounted = true;
+      }
+      announce(server, `AWS ${level} action workflow started · automatic audit record · simulated crash avoided`, 'good');
       refreshLive();
       return;
     }

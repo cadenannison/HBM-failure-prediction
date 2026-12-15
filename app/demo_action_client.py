@@ -2,6 +2,7 @@
 
 import re
 import json
+import logging
 import os
 from datetime import datetime
 from urllib.parse import urlsplit
@@ -65,12 +66,16 @@ def _signed_post(route, body, *, label, conflict, url=None, session=None, http=N
         if response.status_code == 409:
             return 409, {"error": conflict}
         if response.status_code not in (200, 202):
+            # The browser only sees a generic 503; keep the real upstream status and its short error text in the server log.
+            logging.getLogger(__name__).warning("%s %s returned HTTP %s: %.200s", label, route, response.status_code,
+                                                response.content)
             raise ConnectionError(f"{label} request unavailable or outcome unknown.")
         result = json.loads(response.content)
         if not isinstance(result, dict):
             raise ConnectionError(f"Invalid {label.lower()} response.")
         return response.status_code, result
     except (BotoCoreError, OSError, ValueError, UnicodeError) as error:
+        logging.getLogger(__name__).warning("%s %s failed before a response: %r", label, route, error)
         raise ConnectionError(f"{label} request unavailable or outcome unknown.") from error
 
 
