@@ -61,14 +61,11 @@ def prep_step(processing_instance, cleaning=False):
     """Reuse the existing code bundle/upload grant; validate all inputs in one Processing job."""
     # Extract only the named script, never arbitrary archive paths. Train receives
     # this same prep.py in its source bundle; no new S3 code key or IAM grant.
+    # SageMaker caps each ContainerEntrypoint string at 256 characters, so keep this compact.
     entrypoint = (
-        "import pathlib, runpy, tarfile, tempfile; "
-        "folder = tempfile.TemporaryDirectory(); "
-        "script = pathlib.Path(folder.name) / 'prep.py'; "
-        "bundle = tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz'); "
-        "script.write_bytes(bundle.extractfile('prep.py').read()); "
-        "bundle.close(); "
-        "runpy.run_path(str(script), run_name='__main__')"
+        "import tarfile,runpy;t=tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz');"
+        "open('/tmp/prep.py','wb').write(t.extractfile('prep.py').read());t.close();"
+        "runpy.run_path('/tmp/prep.py',run_name='__main__')"
     )
     data_uri = TRAIN_DATA if cleaning else {
         "Std:Join": {"On": "/", "Values": [

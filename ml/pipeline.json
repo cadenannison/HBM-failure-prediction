@@ -31,7 +31,7 @@
           "ContainerEntrypoint": [
             "python3",
             "-c",
-            "import pathlib, runpy, tarfile, tempfile; folder = tempfile.TemporaryDirectory(); script = pathlib.Path(folder.name) / 'prep.py'; bundle = tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz'); script.write_bytes(bundle.extractfile('prep.py').read()); bundle.close(); runpy.run_path(str(script), run_name='__main__')"
+            "import tarfile,runpy;t=tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz');open('/tmp/prep.py','wb').write(t.extractfile('prep.py').read());t.close();runpy.run_path('/tmp/prep.py',run_name='__main__')"
           ],
           "ContainerArguments": [
             "--input-dir",
@@ -110,7 +110,7 @@
           "ContainerEntrypoint": [
             "python3",
             "-c",
-            "import pathlib, runpy, tarfile, tempfile; folder = tempfile.TemporaryDirectory(); script = pathlib.Path(folder.name) / 'prep.py'; bundle = tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz'); script.write_bytes(bundle.extractfile('prep.py').read()); bundle.close(); runpy.run_path(str(script), run_name='__main__')"
+            "import tarfile,runpy;t=tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz');open('/tmp/prep.py','wb').write(t.extractfile('prep.py').read());t.close();runpy.run_path('/tmp/prep.py',run_name='__main__')"
           ],
           "ContainerArguments": [
             "--input-dir",
