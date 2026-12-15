@@ -48,3 +48,7 @@ paths:
 - docs/adr/2026-12-14-joe-live-fleet-dashboard.md
 - coord/log/2026-12-14-joe--app-updates-and-deployment.md
 - app/public/assets/fleet.css
+- tests/test_approval_modal.py
+- docs/adr/2026-12-14-joe-approval-dialog.md
+- tests/test_live_bank_replay.py
+- docs/adr/2026-12-14-joe-live-bank-replay.md
