@@ -1,6 +1,7 @@
 """Build the PANIC SageMaker Pipeline definition (no SageMaker SDK needed).
 
-For each level: Train -> Evaluate -> Check (lift >= MinLift and recall >= MinRecall) -> Register (pending approval).
+Clean drops hard-rule violations; Prep validates all four cleaned tables before any level can train. Then:
+Train -> Evaluate -> Check (lift >= MinLift and recall >= MinRecall) -> Register (pending approval).
 MinRecall is the recall floor the build plan names: a model that misses most failures never reaches the registry.
 Every registered version carries its lineage in CustomerMetadataProperties: the git commit this definition was built
 from, the training data URI and when the definition was built (the model artifact path adds the execution id).
@@ -56,6 +57,53 @@ def run_path(*parts):
                                                {"Get": "Execution.PipelineExecutionId"}, *parts]}}
 
 
+def prep_step(processing_instance, cleaning=False):
+    """Reuse the existing code bundle/upload grant; validate all inputs in one Processing job."""
+    # Extract only the named script, never arbitrary archive paths. Train receives
+    # this same prep.py in its source bundle; no new S3 code key or IAM grant.
+    entrypoint = (
+        "import pathlib, runpy, tarfile, tempfile; "
+        "folder = tempfile.TemporaryDirectory(); "
+        "script = pathlib.Path(folder.name) / 'prep.py'; "
+        "bundle = tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz'); "
+        "script.write_bytes(bundle.extractfile('prep.py').read()); "
+        "bundle.close(); "
+        "runpy.run_path(str(script), run_name='__main__')"
+    )
+    data_uri = TRAIN_DATA if cleaning else {
+        "Std:Join": {"On": "/", "Values": [
+            {"Get": "Steps.Clean.ProcessingOutputConfig.Outputs['cleaned'].S3Output.S3Uri"}, "data"]}}
+    arguments = (["--input-dir", "/opt/ml/processing/input/data", "--clean-output", "/opt/ml/processing/output"]
+                 if cleaning else ["--input-dir", "/opt/ml/processing/input/data",
+                                   "--report", "/opt/ml/processing/output/validation.json"])
+    step = {
+        "Name": "Clean" if cleaning else "Prep", "Type": "Processing",
+        "Arguments": {
+            "RoleArn": ROLE,
+            "ProcessingResources": {"ClusterConfig": {"InstanceType": processing_instance,
+                                                      "InstanceCount": 1, "VolumeSizeInGB": 5}},
+            "AppSpecification": {"ImageUri": IMAGE,
+                                 "ContainerEntrypoint": ["python3", "-c", entrypoint],
+                                 "ContainerArguments": arguments},
+            "ProcessingInputs": [
+                {"InputName": "data", "AppManaged": False, "S3Input": {
+                    "S3Uri": data_uri, "LocalPath": "/opt/ml/processing/input/data",
+                    "S3DataType": "S3Prefix", "S3InputMode": "File", "S3DataDistributionType": "FullyReplicated"}},
+                {"InputName": "code", "AppManaged": False, "S3Input": {
+                    "S3Uri": f"{CODE}/sourcedir.tar.gz", "LocalPath": "/opt/ml/processing/input/code",
+                    "S3DataType": "S3Prefix", "S3InputMode": "File", "S3DataDistributionType": "FullyReplicated"}},
+            ],
+            "ProcessingOutputConfig": {"Outputs": [{"OutputName": "cleaned" if cleaning else "validation", "AppManaged": False,
+                "S3Output": {"S3Uri": run_path("clean" if cleaning else "prep"), "LocalPath": "/opt/ml/processing/output",
+                             "S3UploadMode": "EndOfJob"}}]},
+            "StoppingCondition": {"MaxRuntimeInSeconds": 900},
+        },
+    }
+    if not cleaning:
+        step["DependsOn"] = ["Clean"]
+    return step
+
+
 def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLACEHOLDER):
     L = level.capitalize()
     model_uri = {"Get": f"Steps.Train{L}.ModelArtifacts.S3ModelArtifacts"}
@@ -66,10 +114,20 @@ def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLAC
             "RoleArn": ROLE,
             "HyperParameters": {"sagemaker_program": "train.py",
                                 "sagemaker_submit_directory": f"{CODE}/sourcedir.tar.gz",
-                                "sagemaker_region": REGION, "level": level},
+                                "sagemaker_region": REGION, "level": level,
+                                "cleaning-report": "/opt/ml/input/data/cleaning/cleaning.json",
+                                "prep-report": "/opt/ml/input/data/prep/validation.json"},
             "InputDataConfig": [{"ChannelName": "train", "InputMode": "File", "DataSource": {"S3DataSource": {
                 "S3DataType": "S3Prefix", "S3Uri": TRAIN_DATA,
-                "S3DataDistributionType": "FullyReplicated"}}}],
+                "S3DataDistributionType": "FullyReplicated"}}},
+                {"ChannelName": "prep", "InputMode": "File", "DataSource": {"S3DataSource": {
+                    "S3DataType": "S3Prefix", "S3Uri": {
+                        "Get": "Steps.Prep.ProcessingOutputConfig.Outputs['validation'].S3Output.S3Uri"},
+                    "S3DataDistributionType": "FullyReplicated"}}},
+                {"ChannelName": "cleaning", "InputMode": "File", "DataSource": {"S3DataSource": {
+                    "S3DataType": "S3Prefix", "S3Uri": {"Std:Join": {"On": "/", "Values": [
+                        {"Get": "Steps.Clean.ProcessingOutputConfig.Outputs['cleaned'].S3Output.S3Uri"}, "cleaning.json"]}},
+                    "S3DataDistributionType": "FullyReplicated"}}}],
             "OutputDataConfig": {"S3OutputPath": run_path("training", level)},
             "ResourceConfig": {"InstanceType": "ml.m5.large", "InstanceCount": 1, "VolumeSizeInGB": 5},
             "StoppingCondition": {"MaxRuntimeInSeconds": 1800, "MaxWaitTimeInSeconds": 3600},
@@ -78,8 +136,7 @@ def steps_for(level, after, processing_instance, lineage, mlflow_uri=MLFLOW_PLAC
             "Environment": {"MLFLOW_TRACKING_URI": mlflow_uri, "MLFLOW_EXPERIMENT_NAME": "panic-training"},
         },
     }
-    if after:
-        train["DependsOn"] = [after]
+    train["DependsOn"] = ["Prep"] + ([after] if after else [])
     evaluate = {
         "Name": f"Evaluate{L}", "Type": "Processing",
         "Arguments": {
@@ -161,7 +218,7 @@ def main():
     else:
         lineage = {"git_commit": a.commit or git_commit(), "training_data": TRAIN_DATA,
                    "definition_built_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    steps, after = [], None
+    steps, after = [prep_step(a.processing_instance, cleaning=True), prep_step(a.processing_instance)], None
     for level in LEVELS:
         steps += steps_for(level, after, a.processing_instance, lineage, a.mlflow_uri)
         if a.one_at_a_time:

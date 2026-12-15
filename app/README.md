@@ -132,7 +132,7 @@ Use `level: "row"` or `level: "col"` to score the other models. They require the
 | `row` | `numtype`, `ce_row_cell_number`, `uer_row_cell_number`, `ueo_row_cell_number`, `all_row_cell_number` |
 | `col` | `numtype`, `ce_col_cell_number`, `uer_col_cell_number`, `ueo_col_cell_number`, `all_col_cell_number` |
 
-All fields must be present, with no extra fields. The response includes `level`, `score`, `threshold`, `alert`, and `model_version`; the level matches the request, and the threshold and version are the live ones from `terraform.tfvars`. Feature values are finite JSON numbers. Replay labels stay in the simulator. If a cold endpoint exceeds the request budget, the app can retry the same snapshot after a `503`. An absent endpoint also returns `503`: this includes row/col while paused and bank while `demo_endpoint = false`.
+All fields must be present, with no extra fields. The response includes `level`, `score`, `threshold`, `alert`, and `model_version`; the level matches the request, and the threshold and version are the live ones from `terraform.tfvars`. Feature values are finite JSON numbers. For all three levels, power and temperature must be between 0 and 20; all other features, including `numtype` and the level-specific cell counts, must be whole numbers greater than or equal to zero. These rules match hourly inference and training cleaning and apply to both `/predict` and `/demo/actions`. Invalid snapshots are rejected rather than clipped or partially scored. Replay labels stay in the simulator. If a cold endpoint exceeds the request budget, the app can retry the same snapshot after a `503`. An absent endpoint also returns `503`: this includes row/col while paused and bank while `demo_endpoint = false`.
 
 ### Verify after deployment
 

@@ -52,6 +52,11 @@ def model_input(event):
         value = features[name]
         if type(value) not in (int, float) or not math.isfinite(value):
             raise ValueError(f"{name} must be a finite number")
+        if name in {"peak_power", "aver_power", "temp"}:
+            if not 0 <= value <= 20:
+                raise ValueError(f"{name} must be between 0 and 20")
+        elif value < 0 or value != int(value):
+            raise ValueError(f"{name} must be a whole number >= 0")
         row.append(str(value))
     return level, model, ",".join(row).encode("ascii")
 

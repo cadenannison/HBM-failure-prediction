@@ -62,13 +62,18 @@ def validate(raw):
     features = raw["features"]
     if not isinstance(features, dict) or set(features) != set(MODEL_FEATURES[level]):
         raise ValueError(f"Expected exactly the {level} feature fields.")
-    for value in features.values():
+    for name, value in features.items():
         try:
             valid = type(value) in (int, float) and math.isfinite(value)
         except OverflowError:
             valid = False
         if not valid:
             raise ValueError("Feature values must be finite numbers.")
+        if name in {"peak_power", "aver_power", "temp"}:
+            if not 0 <= value <= 20:
+                raise ValueError(f"{name} must be between 0 and 20")
+        elif value < 0 or value != int(value):
+            raise ValueError(f"{name} must be a whole number >= 0")
     return raw
 
 

@@ -24,6 +24,7 @@ locally), each run's parameters, metrics and metadata.json are logged to MLflow 
 fails training.
 """
 import argparse
+import io
 import json
 import os
 import sys
@@ -63,6 +64,8 @@ def parse_args():
     p.add_argument("--test-size", type=float, default=0.3)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--train-dir", default=os.environ.get("SM_CHANNEL_TRAIN", "/opt/ml/input/data/train"))
+    p.add_argument("--prep-report", default=None, help="Prep validation.json; reject data changed after Prep")
+    p.add_argument("--cleaning-report", default=None, help="Clean cleaning.json; reproduce audited row exclusions")
     p.add_argument("--model-dir", default=os.environ.get("SM_MODEL_DIR", "/opt/ml/model"))
     p.add_argument("--output-dir", default=os.environ.get("SM_OUTPUT_DATA_DIR", "/opt/ml/output/data"))
     return p.parse_args()
@@ -155,12 +158,13 @@ def fit_predictor(X, y, rows, features, seed, cfg=DEFAULTS):
     return xgb.train(params, xgb.DMatrix(X[rows], label=y[rows]), num_boost_round=cfg["num_round"]), params
 
 
-def fit_with_threshold(X, y, fit_idx, features, floor, seed, cfg=DEFAULTS):
+def fit_with_threshold(X, y, fit_idx, features, floor, seed, cfg=DEFAULTS, fold=None):
     """The v4 recipe: threshold from blocked cross-validation over fit_idx, then a final model on all of fit_idx.
 
     Returns (booster, params, threshold, rule, cross-validated scores for fit_idx).
     """
-    fold = blocked_folds(len(fit_idx), cfg["cv_folds"], seed + 1)
+    if fold is None:
+        fold = blocked_folds(len(fit_idx), cfg["cv_folds"], seed + 1)
     p_cv = np.zeros(len(fit_idx))
     for k in range(cfg["cv_folds"]):
         fold_model, _ = fit_predictor(X, y, fit_idx[fold != k], features, seed, cfg)
@@ -170,19 +174,40 @@ def fit_with_threshold(X, y, fit_idx, features, floor, seed, cfg=DEFAULTS):
     return model, params, threshold, rule, p_cv
 
 
+def source_partitions(source_count, positions, holdout, seed, folds):
+    """Apply original split/CV assignments before dropping rows, preserving replay exclusions."""
+    positions = np.asarray(positions, dtype=int)
+    fit, test = episode_safe_split(source_count, holdout, seed)
+    original_fit = np.flatnonzero(fit)
+    fit_idx, test_idx = np.flatnonzero(fit[positions]), np.flatnonzero(test[positions])
+    cv = blocked_folds(len(original_fit), folds, seed + 1)
+    return fit_idx, test_idx, cv[np.searchsorted(original_fit, positions[fit_idx])]
+
+
 def main():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from prep import cleaned_training_input, training_input
+
     a = parse_args()
     floor = a.precision_floor if a.precision_floor is not None else PRECISION_FLOOR[a.level]
-    data = pd.read_csv(os.path.join(a.train_dir, FILES[a.level]))
+    cleaning = None
+    if getattr(a, "cleaning_report", None):
+        content, cleaning = cleaned_training_input(a.train_dir, a.level, a.cleaning_report, a.prep_report)
+        data_validation = cleaning["cleaned"]
+    else:
+        content, data_validation = training_input(a.train_dir, a.level, a.prep_report)
+    data = pd.read_csv(io.BytesIO(content))
     label = data.columns[-1]
     features = list(data.columns[:-1])
     X = data[features].astype(float).values
     y = data[label].astype(int).values
 
-    fit_mask, test_mask = episode_safe_split(len(y), a.test_size, a.seed)
-    fit_idx, test_idx = np.where(fit_mask)[0], np.where(test_mask)[0]
     cfg = {k: getattr(a, k) for k in DEFAULTS}
-    model, params, threshold, rule, p_cv = fit_with_threshold(X, y, fit_idx, features, floor, a.seed, cfg)
+    source_count = cleaning["source_row_count"] if cleaning else len(y)
+    rejected = {item["source_row"] for item in cleaning["rejected_rows"]} if cleaning else set()
+    positions = [i for i in range(source_count) if i not in rejected]
+    fit_idx, test_idx, fold = source_partitions(source_count, positions, a.test_size, a.seed, a.cv_folds)
+    model, params, threshold, rule, p_cv = fit_with_threshold(X, y, fit_idx, features, floor, a.seed, cfg, fold)
 
     p_test = model.predict(xgb.DMatrix(X[test_idx]))
     test = scores(y[test_idx], p_test, threshold)
@@ -199,6 +224,8 @@ def main():
 
     metadata = {
         "project": "PANIC", "recipe": RECIPE, "level": a.level, "label": label, "features": features,
+        "data_validation": data_validation,
+        "data_cleaning": cleaning,
         "alert_threshold": threshold, "threshold_rule": rule, "precision_floor": floor, "margin": a.margin,
         "split": "episode-safe: 50 contiguous stretches of the file, 30% held out for test; threshold from "
                  f"{a.cv_folds}-fold blocked cross-validation over the rest; final model trained on all of the rest",

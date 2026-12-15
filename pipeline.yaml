@@ -308,6 +308,7 @@ Resources:
                 FilePaths:
                   Includes:
                     - ml/train.py
+                    - ml/prep.py
                     - ml/tracking.py
                     - ml/evaluate.py
                     - reliability/approve.py

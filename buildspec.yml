@@ -53,8 +53,8 @@ phases:
       - export COMMIT_SHA="$CODEBUILD_RESOLVED_SOURCE_VERSION"
       - export SHORT_SHA=$(echo "$COMMIT_SHA" | cut -c1-7)
 
-      # The code the pipeline definition points at: train.py + tracking.py as sourcedir.tar.gz, and evaluate.py
-      - tar -czf sourcedir.tar.gz -C ml train.py tracking.py
+      # Prep and Train share this bundle; the existing upload permission remains sufficient.
+      - tar -czf sourcedir.tar.gz -C ml train.py tracking.py prep.py
       - aws s3 cp sourcedir.tar.gz "s3://${DATA_BUCKET}/artifacts/code/sourcedir.tar.gz"
       - aws s3 cp ml/evaluate.py "s3://${DATA_BUCKET}/artifacts/code/evaluate.py"
 

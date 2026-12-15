@@ -80,6 +80,11 @@ def model_payload(level, features):
             valid = False
         if not valid:
             raise ValueError(f"{name} must be a finite number.")
+        if name in {"peak_power", "aver_power", "temp"}:
+            if not 0 <= value <= 20:
+                raise ValueError(f"{name} must be between 0 and 20.")
+        elif value < 0 or value != int(value):
+            raise ValueError(f"{name} must be a whole number >= 0.")
     return {"level": level, "features": {name: features[name] for name in names}}
 
 

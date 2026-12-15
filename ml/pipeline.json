@@ -15,6 +15,177 @@
   ],
   "Steps": [
     {
+      "Name": "Clean",
+      "Type": "Processing",
+      "Arguments": {
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "-c",
+            "import pathlib, runpy, tarfile, tempfile; folder = tempfile.TemporaryDirectory(); script = pathlib.Path(folder.name) / 'prep.py'; bundle = tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz'); script.write_bytes(bundle.extractfile('prep.py').read()); bundle.close(); runpy.run_path(str(script), run_name='__main__')"
+          ],
+          "ContainerArguments": [
+            "--input-dir",
+            "/opt/ml/processing/input/data",
+            "--clean-output",
+            "/opt/ml/processing/output"
+          ]
+        },
+        "ProcessingInputs": [
+          {
+            "InputName": "data",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+              "LocalPath": "/opt/ml/processing/input/data",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "cleaned",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "clean"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/output",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
+      }
+    },
+    {
+      "Name": "Prep",
+      "Type": "Processing",
+      "Arguments": {
+        "RoleArn": "arn:aws:iam::701145280839:role/panic-sagemaker-execution",
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceType": "ml.t3.medium",
+            "InstanceCount": 1,
+            "VolumeSizeInGB": 5
+          }
+        },
+        "AppSpecification": {
+          "ImageUri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+          "ContainerEntrypoint": [
+            "python3",
+            "-c",
+            "import pathlib, runpy, tarfile, tempfile; folder = tempfile.TemporaryDirectory(); script = pathlib.Path(folder.name) / 'prep.py'; bundle = tarfile.open('/opt/ml/processing/input/code/sourcedir.tar.gz'); script.write_bytes(bundle.extractfile('prep.py').read()); bundle.close(); runpy.run_path(str(script), run_name='__main__')"
+          ],
+          "ContainerArguments": [
+            "--input-dir",
+            "/opt/ml/processing/input/data",
+            "--report",
+            "/opt/ml/processing/output/validation.json"
+          ]
+        },
+        "ProcessingInputs": [
+          {
+            "InputName": "data",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": {
+                "Std:Join": {
+                  "On": "/",
+                  "Values": [
+                    {
+                      "Get": "Steps.Clean.ProcessingOutputConfig.Outputs['cleaned'].S3Output.S3Uri"
+                    },
+                    "data"
+                  ]
+                }
+              },
+              "LocalPath": "/opt/ml/processing/input/data",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          },
+          {
+            "InputName": "code",
+            "AppManaged": false,
+            "S3Input": {
+              "S3Uri": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
+              "LocalPath": "/opt/ml/processing/input/code",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File",
+              "S3DataDistributionType": "FullyReplicated"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "validation",
+              "AppManaged": false,
+              "S3Output": {
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      "s3://panic-dev-data-701145280839/artifacts/pipeline",
+                      {
+                        "Get": "Execution.PipelineExecutionId"
+                      },
+                      "prep"
+                    ]
+                  }
+                },
+                "LocalPath": "/opt/ml/processing/output",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 900
+        }
+      },
+      "DependsOn": [
+        "Clean"
+      ]
+    },
+    {
       "Name": "TrainRow",
       "Type": "Training",
       "Arguments": {
@@ -27,7 +198,9 @@
           "sagemaker_program": "train.py",
           "sagemaker_submit_directory": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
           "sagemaker_region": "us-east-1",
-          "level": "row"
+          "level": "row",
+          "cleaning-report": "/opt/ml/input/data/cleaning/cleaning.json",
+          "prep-report": "/opt/ml/input/data/prep/validation.json"
         },
         "InputDataConfig": [
           {
@@ -37,6 +210,40 @@
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
                 "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          },
+          {
+            "ChannelName": "prep",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": {
+                  "Get": "Steps.Prep.ProcessingOutputConfig.Outputs['validation'].S3Output.S3Uri"
+                },
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          },
+          {
+            "ChannelName": "cleaning",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      {
+                        "Get": "Steps.Clean.ProcessingOutputConfig.Outputs['cleaned'].S3Output.S3Uri"
+                      },
+                      "cleaning.json"
+                    ]
+                  }
+                },
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -71,7 +278,10 @@
           "MLFLOW_TRACKING_URI": "__MLFLOW_TRACKING_URI__",
           "MLFLOW_EXPERIMENT_NAME": "panic-training"
         }
-      }
+      },
+      "DependsOn": [
+        "Prep"
+      ]
     },
     {
       "Name": "EvaluateRow",
@@ -261,7 +471,9 @@
           "sagemaker_program": "train.py",
           "sagemaker_submit_directory": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
           "sagemaker_region": "us-east-1",
-          "level": "col"
+          "level": "col",
+          "cleaning-report": "/opt/ml/input/data/cleaning/cleaning.json",
+          "prep-report": "/opt/ml/input/data/prep/validation.json"
         },
         "InputDataConfig": [
           {
@@ -271,6 +483,40 @@
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
                 "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          },
+          {
+            "ChannelName": "prep",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": {
+                  "Get": "Steps.Prep.ProcessingOutputConfig.Outputs['validation'].S3Output.S3Uri"
+                },
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          },
+          {
+            "ChannelName": "cleaning",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      {
+                        "Get": "Steps.Clean.ProcessingOutputConfig.Outputs['cleaned'].S3Output.S3Uri"
+                      },
+                      "cleaning.json"
+                    ]
+                  }
+                },
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -305,7 +551,10 @@
           "MLFLOW_TRACKING_URI": "__MLFLOW_TRACKING_URI__",
           "MLFLOW_EXPERIMENT_NAME": "panic-training"
         }
-      }
+      },
+      "DependsOn": [
+        "Prep"
+      ]
     },
     {
       "Name": "EvaluateCol",
@@ -495,7 +744,9 @@
           "sagemaker_program": "train.py",
           "sagemaker_submit_directory": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
           "sagemaker_region": "us-east-1",
-          "level": "bank"
+          "level": "bank",
+          "cleaning-report": "/opt/ml/input/data/cleaning/cleaning.json",
+          "prep-report": "/opt/ml/input/data/prep/validation.json"
         },
         "InputDataConfig": [
           {
@@ -505,6 +756,40 @@
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
                 "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          },
+          {
+            "ChannelName": "prep",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": {
+                  "Get": "Steps.Prep.ProcessingOutputConfig.Outputs['validation'].S3Output.S3Uri"
+                },
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          },
+          {
+            "ChannelName": "cleaning",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      {
+                        "Get": "Steps.Clean.ProcessingOutputConfig.Outputs['cleaned'].S3Output.S3Uri"
+                      },
+                      "cleaning.json"
+                    ]
+                  }
+                },
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -539,7 +824,10 @@
           "MLFLOW_TRACKING_URI": "__MLFLOW_TRACKING_URI__",
           "MLFLOW_EXPERIMENT_NAME": "panic-training"
         }
-      }
+      },
+      "DependsOn": [
+        "Prep"
+      ]
     },
     {
       "Name": "EvaluateBank",
@@ -729,7 +1017,9 @@
           "sagemaker_program": "train.py",
           "sagemaker_submit_directory": "s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz",
           "sagemaker_region": "us-east-1",
-          "level": "server"
+          "level": "server",
+          "cleaning-report": "/opt/ml/input/data/cleaning/cleaning.json",
+          "prep-report": "/opt/ml/input/data/prep/validation.json"
         },
         "InputDataConfig": [
           {
@@ -739,6 +1029,40 @@
               "S3DataSource": {
                 "S3DataType": "S3Prefix",
                 "S3Uri": "s3://panic-dev-data-701145280839/processed/calchas/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          },
+          {
+            "ChannelName": "prep",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": {
+                  "Get": "Steps.Prep.ProcessingOutputConfig.Outputs['validation'].S3Output.S3Uri"
+                },
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          },
+          {
+            "ChannelName": "cleaning",
+            "InputMode": "File",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": {
+                  "Std:Join": {
+                    "On": "/",
+                    "Values": [
+                      {
+                        "Get": "Steps.Clean.ProcessingOutputConfig.Outputs['cleaned'].S3Output.S3Uri"
+                      },
+                      "cleaning.json"
+                    ]
+                  }
+                },
                 "S3DataDistributionType": "FullyReplicated"
               }
             }
@@ -773,7 +1097,10 @@
           "MLFLOW_TRACKING_URI": "__MLFLOW_TRACKING_URI__",
           "MLFLOW_EXPERIMENT_NAME": "panic-training"
         }
-      }
+      },
+      "DependsOn": [
+        "Prep"
+      ]
     },
     {
       "Name": "EvaluateServer",
