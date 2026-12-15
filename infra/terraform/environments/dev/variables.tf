@@ -108,6 +108,20 @@ variable "alert_emails" {
   description = "Who the panic-alerts topic emails (alarms, action requests). Each address confirms once by email."
 }
 
+# ---- Retraining triggers (module retraining). Both are off while paused. ----
+
+variable "retraining" {
+  type = object({
+    weekly_enabled = bool
+    drift_enabled  = bool
+  })
+  default = {
+    weekly_enabled = false
+    drift_enabled  = true
+  }
+  description = "weekly_enabled: a training run every Sunday. drift_enabled: a run when panic-drift or panic-live-recall enters ALARM. Runs only register versions; a person approves them."
+}
+
 # ---- Daily Evidently drift report ----
 
 variable "evidently" {

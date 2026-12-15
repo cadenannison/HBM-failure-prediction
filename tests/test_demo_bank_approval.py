@@ -52,3 +52,34 @@ def test_api_does_not_accept_a_claimed_approver_without_signed_identity(monkeypa
     assert response["statusCode"] == 403
     db.get_item.assert_not_called()
     steps.send_task_success.assert_not_called()
+
+
+def _decide_as(monkeypatch, user, entity_id, name):
+    db, steps = Mock(), Mock()
+    clients = {"dynamodb": db, "stepfunctions": steps}
+    monkeypatch.setattr(boto3, "client", lambda service: clients[service])
+    decide = load("lambdas/decide/app.py", name)
+    db.get_item.return_value = {"Item": {"status": {"S": "PENDING_APPROVAL"}, "task_token": {"S": "tok"}}}
+    event = {"requestContext": {"authorizer": {"iam": {"userArn": f"arn:aws:iam::701145280839:user/{user}"}}},
+             "body": json.dumps({"entity_id": entity_id, "event_time": "2026-12-14T20:00:00Z", "decision": "approve"})}
+    return decide.handler(event, None), db, steps
+
+
+def test_the_shared_demo_identity_cannot_decide_a_real_fleet_bank(monkeypatch):
+    for entity in ("bank-0001", "demo-row-1", "Demo-bank-1", ""):
+        response, db, steps = _decide_as(monkeypatch, "panic-demo-app", entity, "demo_identity_real_bank")
+        assert response["statusCode"] == 403 and "demo" in response["body"]
+        db.get_item.assert_not_called()
+        steps.send_task_success.assert_not_called()
+
+
+def test_the_shared_demo_identity_can_decide_a_demo_bank(monkeypatch):
+    response, _, steps = _decide_as(monkeypatch, "panic-demo-app", "demo-bank-run1-h3", "demo_identity_demo_bank")
+    assert response["statusCode"] == 200
+    assert json.loads(steps.send_task_success.call_args.kwargs["output"])["approver"] == "panic-demo-app"
+
+
+def test_a_named_operator_can_still_decide_a_real_bank(monkeypatch):
+    response, _, steps = _decide_as(monkeypatch, "panic-joe", "bank-0001", "operator_real_bank")
+    assert response["statusCode"] == 200
+    steps.send_task_success.assert_called_once()

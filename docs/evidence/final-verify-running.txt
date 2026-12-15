@@ -1,4 +1,4 @@
-PANIC verify --expect running, account 701145280839, 2026-12-14 19:15 UTC
+PANIC verify --expect running, account 701145280839, 2026-12-15 00:00 UTC
 
 == Account
 PASS  account: 701145280839
@@ -20,10 +20,10 @@ PASS  feature group panic-row-features: Created
 == Training, tracking, registry (Labs 3, 4)
 PASS  MLflow App panic-mlflow: Created
 PASS  SageMaker pipeline panic-training: Active
-PASS  last training run: Succeeded 2026-12-13 22:49Z
-PASS  registry panic-row: 1 Approved
-PASS  registry panic-col: 1 Approved
-PASS  registry panic-bank: 1 Approved
+PASS  last training run: Succeeded 2026-12-14 16:39Z
+PASS  registry panic-row: 1 Approved, 1 PendingManualApproval
+PASS  registry panic-col: 1 Approved, 1 PendingManualApproval
+PASS  registry panic-bank: 1 Approved, 1 PendingManualApproval
 PASS  registry panic-server: no versions yet
 
 == Serving (Lab 5)
@@ -55,7 +55,7 @@ PASS  dashboard PANIC: exists
 
 == CI/CD (Lab 4)
 PASS  CloudFormation panic-cicd: CREATE_COMPLETE
-WARN  GitHub connection panic-github: PENDING
-WARN  last CodeBuild run: no builds yet
+PASS  GitHub connection panic-github: AVAILABLE
+PASS  last CodeBuild run: SUCCEEDED 2026-12-14 16:37Z
 
-Result: PASSED (0 fail, 2 warn, 50 lines)
+Result: PASSED (0 fail, 0 warn, 50 lines)

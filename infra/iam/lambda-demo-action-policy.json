@@ -8,10 +8,14 @@
       "Resource": "arn:aws:logs:us-east-1:701145280839:log-group:/aws/lambda/panic-demo-action:*"
     },
     {
-      "Sid": "ScoreDemoBank",
+      "Sid": "ScoreDemoModels",
       "Effect": "Allow",
       "Action": "sagemaker:InvokeEndpoint",
-      "Resource": "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-bank-demo"
+      "Resource": [
+        "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-bank-demo",
+        "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-row",
+        "arn:aws:sagemaker:us-east-1:701145280839:endpoint/panic-col"
+      ]
     },
     {
       "Sid": "StartExistingActionWorkflow",

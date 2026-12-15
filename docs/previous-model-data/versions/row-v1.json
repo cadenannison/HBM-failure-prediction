@@ -1,0 +1,136 @@
+{
+  "level": "row",
+  "version": 1,
+  "status": "Approved",
+  "live": true,
+  "registered_utc": "2026-12-14T05:58:20Z",
+  "approval_note": "Approved by RJ after approve.py check: lift 167.1, precision 0.26 (floor 0.10), recall 0.64, first model for this level, commit 55e5cd24799f",
+  "registry": {
+    "model_package_arn": "arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-row/1",
+    "model_data_url": "s3://panic-dev-data-701145280839/artifacts/pipeline/mh14t1hpsks5/training/row/pipelines-mh14t1hpsks5-TrainRow-Jzint0Ytcs/output/model.tar.gz",
+    "image": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1",
+    "lineage": {
+      "definition_built_utc": "2026-12-14T05:33:24Z",
+      "git_commit": "55e5cd24799fc44a58b5fe978ddc9b657924bdb5",
+      "level": "row",
+      "project": "panic",
+      "training_data": "s3://panic-dev-data-701145280839/processed/calchas/"
+    }
+  },
+  "evaluation": {
+    "level": "row",
+    "f1": 0.3711340206185567,
+    "precision": 0.2608695652173913,
+    "recall": 0.6428571428571429,
+    "average_precision": 0.24780169956798284,
+    "lift": 167.08029593371245,
+    "meets_precision_floor": 1,
+    "precision_floor": 0.1,
+    "recipe": "v4",
+    "alert_threshold": 0.96,
+    "paper_f1": 0.78,
+    "test_positives": 28,
+    "true_alerts": 18,
+    "false_alerts": 51,
+    "binary_classification_metrics": {
+      "f1": {
+        "value": 0.3711340206185567,
+        "standard_deviation": "NaN"
+      },
+      "precision": {
+        "value": 0.2608695652173913,
+        "standard_deviation": "NaN"
+      },
+      "recall": {
+        "value": 0.6428571428571429,
+        "standard_deviation": "NaN"
+      },
+      "average_precision": {
+        "value": 0.24780169956798284,
+        "standard_deviation": "NaN"
+      }
+    }
+  },
+  "training": {
+    "project": "PANIC",
+    "recipe": "v4",
+    "level": "row",
+    "label": "label_row_p1h_l0",
+    "features": [
+      "Peak Power",
+      "Aver Power",
+      "Temp",
+      "CE_Row",
+      "CE_Col",
+      "CE_Cell",
+      "UER_Row",
+      "UER_Col",
+      "UER_Cell",
+      "UEO_Row",
+      "UEO_Col",
+      "UEO_Cell",
+      "All_Row",
+      "All_Col",
+      "All_Cell",
+      "SID_0",
+      "SID_1",
+      "NumType",
+      "CE_Row_cell_number",
+      "UER_Row_cell_number",
+      "UEO_Row_cell_number",
+      "All_Row_cell_number"
+    ],
+    "alert_threshold": 0.96,
+    "threshold_rule": "most failures caught with precision >= aim (cross-validated)",
+    "precision_floor": 0.1,
+    "margin": 2.0,
+    "split": "episode-safe: 50 contiguous stretches of the file, 30% held out for test; threshold from 4-fold blocked cross-validation over the rest; final model trained on all of the rest",
+    "params": {
+      "objective": "binary:logistic",
+      "eval_metric": "aucpr",
+      "tree_method": "hist",
+      "max_depth": 3,
+      "eta": 0.05,
+      "subsample": 0.7,
+      "colsample_bytree": 0.7,
+      "min_child_weight": 10,
+      "reg_lambda": 5,
+      "seed": 0,
+      "scale_pos_weight": 265.9757575757576,
+      "monotone_constraints": "(0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1)"
+    },
+    "num_round": 300,
+    "xgboost_version": "1.7.4",
+    "metrics": {
+      "test": {
+        "precision": 0.2608695652173913,
+        "recall": 0.6428571428571429,
+        "f1": 0.3711340206185567,
+        "average_precision": 0.24780169956798284,
+        "true_alerts": 18,
+        "false_alerts": 51,
+        "missed": 10,
+        "examples": 18879,
+        "positives": 28,
+        "meets_precision_floor": true,
+        "lift": 167.08029593371245
+      },
+      "cross_validated": {
+        "precision": 0.21822033898305085,
+        "recall": 0.6242424242424243,
+        "f1": 0.32339089481946626,
+        "average_precision": 0.24861777239259633,
+        "true_alerts": 103,
+        "false_alerts": 369,
+        "missed": 62,
+        "examples": 44051,
+        "positives": 165,
+        "meets_precision_floor": true,
+        "lift": 66.37491813131066
+      },
+      "paper_f1": 0.78,
+      "note": "scored at the real ratio of healthy to failing parts (no thinning)"
+    },
+    "trained_at": "2026-12-14T05:52:36+00:00"
+  }
+}

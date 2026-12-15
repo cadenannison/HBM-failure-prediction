@@ -81,6 +81,44 @@ resource "aws_lambda_permission" "invoke" {
   source_arn    = each.key == "demo_action" ? "${aws_apigatewayv2_api.this.execution_arn}/$default/POST/demo/actions" : "${aws_apigatewayv2_api.this.execution_arn}/*/*"
 }
 
+# The identity the hosted demo app (Vercel) signs its API calls with. It exists only while demo_actions_enabled is true, so
+# pausing or tearing down removes it. It may invoke exactly the six routes the app uses and nothing else. Its access key
+# is created by hand and pasted into Vercel, never here: a key made by Terraform would sit in the state file.
+# panic-decide additionally refuses this identity for any request that is not a demo-bank-* one (lambdas/decide).
+resource "aws_iam_user" "demo_app" {
+  count         = var.demo_actions_enabled ? 1 : 0
+  name          = "panic-demo-app" # lambdas/decide/app.py DEMO_CALLER must match
+  path          = "/panic-demo/"
+  force_destroy = true # teardown still works after someone made an access key by hand
+}
+
+resource "aws_iam_user_policy" "demo_app" {
+  count = var.demo_actions_enabled ? 1 : 0
+  name  = "invoke-demo-routes"
+  user  = aws_iam_user.demo_app[0].name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid    = "InvokeTheSixDemoRoutes"
+      Effect = "Allow"
+      Action = ["execute-api:Invoke"]
+      Resource = [
+        "${aws_apigatewayv2_api.this.execution_arn}/$default/GET/summary",
+        "${aws_apigatewayv2_api.this.execution_arn}/$default/GET/alerts",
+        "${aws_apigatewayv2_api.this.execution_arn}/$default/GET/scores",
+        "${aws_apigatewayv2_api.this.execution_arn}/$default/POST/predict",
+        "${aws_apigatewayv2_api.this.execution_arn}/$default/POST/demo/actions",
+        "${aws_apigatewayv2_api.this.execution_arn}/$default/POST/decisions",
+      ]
+    }]
+  })
+}
+
+output "demo_app_user_name" {
+  description = "IAM user for the hosted demo app; null unless demo_actions_enabled. Make its access key by hand."
+  value       = var.demo_actions_enabled ? aws_iam_user.demo_app[0].name : null
+}
+
 output "api_id" {
   value = aws_apigatewayv2_api.this.id
 }
