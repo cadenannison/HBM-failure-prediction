@@ -1,0 +1,251 @@
+[Container] 2026/12/14 23:37:55.780997 Running on CodeBuild On-demand
+	[Container] 2026/12/14 23:37:55.781071 Waiting for agent ping
+	[Container] 2026/12/14 23:37:55.882540 Waiting for DOWNLOAD_SOURCE
+	[Container] 2026/12/14 23:38:03.440670 Phase is DOWNLOAD_SOURCE
+	[Container] 2026/12/14 23:38:03.443184 CODEBUILD_SRC_DIR=/codebuild/output/src121217998/src
+	[Container] 2026/12/14 23:38:03.443708 YAML location is /codebuild/output/src121217998/src/buildspec.yml
+	[Container] 2026/12/14 23:38:03.447121 Setting HTTP client timeout to higher timeout for S3 source
+	[Container] 2026/12/14 23:38:03.447266 Processing environment variables
+	[Container] 2026/12/14 23:38:03.477153 Expanded report group name panic-test-reports
+	[Container] 2026/12/14 23:38:03.477191 Found report group name panic-test-reports
+	[Container] 2026/12/14 23:38:03.477214 Adding prefix panic-ci for report group name panic-test-reports
+	[Container] 2026/12/14 23:38:03.600376 Selecting 'python' runtime version '3.12' based on manual selections...
+	[Container] 2026/12/14 23:38:03.600460 Running command echo "Installing Python version 3.12 ..."
+	Installing Python version 3.12 ...
+	
+	[Container] 2026/12/14 23:38:03.612011 Running command pyenv global $PYTHON_312_VERSION
+	
+	[Container] 2026/12/14 23:38:04.278686 Moving to directory /codebuild/output/src121217998/src
+	[Container] 2026/12/14 23:38:04.279444 Expanded cache path /root/.cache/pip/**/*
+	[Container] 2026/12/14 23:38:04.281770 Registering with agent
+	[Container] 2026/12/14 23:38:04.281780 Phases found in YAML: 4
+	[Container] 2026/12/14 23:38:04.281785  POST_BUILD: 5 commands
+	[Container] 2026/12/14 23:38:04.281789  INSTALL: 4 commands
+	[Container] 2026/12/14 23:38:04.281791  PRE_BUILD: 5 commands
+	[Container] 2026/12/14 23:38:04.281793  BUILD: 11 commands
+	[Container] 2026/12/14 23:38:04.281959 Phase complete: DOWNLOAD_SOURCE State: SUCCEEDED
+	[Container] 2026/12/14 23:38:04.281966 Phase context status code:  Message: 
+	[Container] 2026/12/14 23:38:04.318913 Entering phase INSTALL
+	[Container] 2026/12/14 23:38:04.320177 Running command echo "Build started at $(date -u) for commit $CODEBUILD_RESOLVED_SOURCE_VERSION"
+	Build started at Mon Dec 14 23:38:04 UTC 2026 for commit 0f9a25948629245c226da80eacb711ef8029f052
+	
+	[Container] 2026/12/14 23:38:04.323796 Running command python -m pip install --quiet --upgrade pip
+	WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+	
+	[Container] 2026/12/14 23:38:22.030666 Running command python -m pip install --quiet -r requirements-dev.txt bandit
+	WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+	
+	[Container] 2026/12/14 23:38:50.190704 Running command aws sts get-caller-identity
+	{
+	    "UserId": "AROA2GP4D6FD7QUIV6CXS:AWSCodeBuild-e551c6c3-0c75-4f36-a99a-2f15bf8a7482",
+	    "Account": "701145280839",
+	    "Arn": "arn:aws:sts::701145280839:assumed-role/panic-codebuild/AWSCodeBuild-e551c6c3-0c75-4f36-a99a-2f15bf8a7482"
+	}
+	
+	[Container] 2026/12/14 23:38:59.215254 Phase complete: INSTALL State: SUCCEEDED
+	[Container] 2026/12/14 23:38:59.215284 Phase context status code:  Message: 
+	[Container] 2026/12/14 23:38:59.253044 Entering phase PRE_BUILD
+	[Container] 2026/12/14 23:38:59.253993 Running command echo "PRE_BUILD - lint, unit tests, security scan"
+	PRE_BUILD - lint, unit tests, security scan
+	
+	[Container] 2026/12/14 23:38:59.259851 Running command mkdir -p reports
+	
+	[Container] 2026/12/14 23:38:59.265905 Running command python -m ruff check --select E9,F63,F7,F82,F401,F811,F841 app glue lambdas ml monitoring sim reliability tests scripts
+	All checks passed!
+	
+	[Container] 2026/12/14 23:38:59.545806 Running command python -m pytest -q -p no:cacheprovider --junitxml=reports/unit-tests.xml
+	........................................................................ [ 20%]
+	........................................................................ [ 40%]
+	........................................................................ [ 61%]
+	........................................................................ [ 81%]
+	................................................................         [100%]
+	352 passed in 45.61s
+	
+	[Container] 2026/12/14 23:39:46.065406 Running command bandit -q -r app glue lambdas ml monitoring sim reliability -lll --skip B324
+	
+	[Container] 2026/12/14 23:39:46.637802 Phase complete: PRE_BUILD State: SUCCEEDED
+	[Container] 2026/12/14 23:39:46.637820 Phase context status code:  Message: 
+	[Container] 2026/12/14 23:39:46.672223 Entering phase BUILD
+	[Container] 2026/12/14 23:39:46.673125 Running command echo "BUILD - train, evaluate, register, gate"
+	BUILD - train, evaluate, register, gate
+	
+	[Container] 2026/12/14 23:39:46.678572 Running command export COMMIT_SHA="$CODEBUILD_RESOLVED_SOURCE_VERSION"
+	
+	[Container] 2026/12/14 23:39:46.684059 Running command export SHORT_SHA=$(echo "$COMMIT_SHA" | cut -c1-7)
+	
+	[Container] 2026/12/14 23:39:46.690784 Running command tar -czf sourcedir.tar.gz -C ml train.py tracking.py
+	
+	[Container] 2026/12/14 23:39:46.766211 Running command aws s3 cp sourcedir.tar.gz "s3://${DATA_BUCKET}/artifacts/code/sourcedir.tar.gz"
+	Completed 6.9 KiB/6.9 KiB (79.5 KiB/s) with 1 file(s) remainingupload: ./sourcedir.tar.gz to s3://panic-dev-data-701145280839/artifacts/code/sourcedir.tar.gz
+	
+	[Container] 2026/12/14 23:39:47.724552 Running command aws s3 cp ml/evaluate.py "s3://${DATA_BUCKET}/artifacts/code/evaluate.py"
+	Completed 2.1 KiB/2.1 KiB (32.6 KiB/s) with 1 file(s) remainingupload: ml/evaluate.py to s3://panic-dev-data-701145280839/artifacts/code/evaluate.py
+	
+	[Container] 2026/12/14 23:39:48.478024 Running command EXECUTION_ARN=$(aws sagemaker start-pipeline-execution \
+	  --pipeline-name "${PIPELINE_NAME}" \
+	  --pipeline-execution-display-name "codebuild-${SHORT_SHA}" \
+	  --pipeline-execution-description "CodeBuild ${CODEBUILD_BUILD_ID} commit ${COMMIT_SHA}" \
+	  --query PipelineExecutionArn --output text)
+	echo "Pipeline execution: ${EXECUTION_ARN}"
+	echo "${EXECUTION_ARN}" > /tmp/pipeline_execution_arn.txt
+	
+	Pipeline execution: arn:aws:sagemaker:us-east-1:701145280839:pipeline/panic-training/execution/b6x7cjpw08nn
+	
+	[Container] 2026/12/14 23:39:49.769712 Running command EXECUTION_ARN=$(cat /tmp/pipeline_execution_arn.txt)
+	ELAPSED=0
+	while true; do
+	  STATUS=$(aws sagemaker describe-pipeline-execution --pipeline-execution-arn "${EXECUTION_ARN}" \
+	           --query PipelineExecutionStatus --output text)
+	  echo "  [${ELAPSED}s] ${STATUS}"
+	  [ "${STATUS}" = "Executing" ] || break
+	  if [ "${ELAPSED}" -ge "${MAX_WAIT_SECONDS}" ]; then echo "Timed out after ${ELAPSED}s"; STATUS=TimedOut; break; fi
+	  sleep 30
+	  ELAPSED=$((ELAPSED + 30))
+	done
+	aws sagemaker list-pipeline-execution-steps --pipeline-execution-arn "${EXECUTION_ARN}" \
+	  --query "PipelineExecutionSteps[].[StepName,StepStatus,FailureReason]" --output table
+	echo "${STATUS}" > /tmp/pipeline_status.txt
+	
+	  [0s] Executing
+	  [30s] Executing
+	  [60s] Executing
+	  [90s] Executing
+	  [120s] Executing
+	  [150s] Executing
+	  [180s] Executing
+	  [210s] Executing
+	  [240s] Executing
+	  [270s] Executing
+	  [300s] Executing
+	  [330s] Executing
+	  [360s] Executing
+	  [390s] Executing
+	  [420s] Executing
+	  [450s] Executing
+	  [480s] Executing
+	  [510s] Succeeded
+	-----------------------------------------
+	|      ListPipelineExecutionSteps       |
+	+-----------------+-------------+-------+
+	|  RegisterCol    |  Succeeded  |  None |
+	|  CheckCol       |  Succeeded  |  None |
+	|  RegisterRow    |  Succeeded  |  None |
+	|  CheckServer    |  Succeeded  |  None |
+	|  CheckRow       |  Succeeded  |  None |
+	|  RegisterBank   |  Succeeded  |  None |
+	|  CheckBank      |  Succeeded  |  None |
+	|  EvaluateCol    |  Succeeded  |  None |
+	|  EvaluateServer |  Succeeded  |  None |
+	|  EvaluateRow    |  Succeeded  |  None |
+	|  EvaluateBank   |  Succeeded  |  None |
+	|  TrainCol       |  Succeeded  |  None |
+	|  TrainServer    |  Succeeded  |  None |
+	|  TrainRow       |  Succeeded  |  None |
+	|  TrainBank      |  Succeeded  |  None |
+	+-----------------+-------------+-------+
+	
+	[Container] 2026/12/14 23:48:34.997837 Running command python scripts/ci_collect.py \
+	  --execution-arn "$(cat /tmp/pipeline_execution_arn.txt)" \
+	  --out "${GATES_DIR}" \
+	  --registered-out /tmp/registered_packages.txt \
+	  --commit "${COMMIT_SHA}" --build-id "${CODEBUILD_BUILD_ID}"
+	echo "Registered by this run:"; cat /tmp/registered_packages.txt
+	
+	row: registered arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-row/2
+	col: registered arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-col/2
+	bank: registered arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-bank/2
+	server: not registered (train Succeeded)
+	Registered by this run:
+	arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-row/2
+	arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-col/2
+	arn:aws:sagemaker:us-east-1:701145280839:model-package/panic-bank/2
+	
+	[Container] 2026/12/14 23:48:38.889545 Running command [ "$(cat /tmp/pipeline_status.txt)" = "Succeeded" ] || { echo "Pipeline $(cat /tmp/pipeline_status.txt)"; exit 1; }
+	
+	[Container] 2026/12/14 23:48:38.895308 Running command python -m pytest tests/gates -v -rw --tb=short -p no:cacheprovider \
+	  --eval-metrics-dir "${GATES_DIR}" \
+	  --junitxml=reports/model-gates.xml
+	
+	============================= test session starts ==============================
+	platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.7.0 -- /root/.pyenv/versions/3.12.16/bin/python
+	rootdir: /
+	plugins: platformdirs-4.14.9
+	collecting ... collected 22 items
+	
+	tests/gates/test_model_gate.py::test_the_run_registered_a_version[row] PASSED [  4%]
+	tests/gates/test_model_gate.py::test_the_run_registered_a_version[col] PASSED [  9%]
+	tests/gates/test_model_gate.py::test_the_run_registered_a_version[bank] PASSED [ 13%]
+	tests/gates/test_model_gate.py::test_the_version_passes_the_promotion_rules[row] PASSED [ 18%]
+	tests/gates/test_model_gate.py::test_the_version_passes_the_promotion_rules[col] PASSED [ 22%]
+	tests/gates/test_model_gate.py::test_the_version_passes_the_promotion_rules[bank] PASSED [ 27%]
+	tests/gates/test_model_gate.py::test_advisory_level_is_reported_without_blocking[server] PASSED [ 31%]
+	tests/gates/test_model_gate.py::test_model_loads_with_the_features_its_metadata_lists[row] PASSED [ 36%]
+	tests/gates/test_model_gate.py::test_model_loads_with_the_features_its_metadata_lists[col] PASSED [ 40%]
+	tests/gates/test_model_gate.py::test_model_loads_with_the_features_its_metadata_lists[bank] PASSED [ 45%]
+	tests/gates/test_model_gate.py::test_predictions_are_probabilities[row] PASSED [ 50%]
+	tests/gates/test_model_gate.py::test_predictions_are_probabilities[col] PASSED [ 54%]
+	tests/gates/test_model_gate.py::test_predictions_are_probabilities[bank] PASSED [ 59%]
+	tests/gates/test_model_gate.py::test_the_alert_threshold_is_a_probability[row] PASSED [ 63%]
+	tests/gates/test_model_gate.py::test_the_alert_threshold_is_a_probability[col] PASSED [ 68%]
+	tests/gates/test_model_gate.py::test_the_alert_threshold_is_a_probability[bank] PASSED [ 72%]
+	tests/gates/test_model_gate.py::test_more_errors_never_lower_the_risk_score[row] PASSED [ 77%]
+	tests/gates/test_model_gate.py::test_more_errors_never_lower_the_risk_score[col] PASSED [ 81%]
+	tests/gates/test_model_gate.py::test_more_errors_never_lower_the_risk_score[bank] PASSED [ 86%]
+	tests/gates/test_model_gate.py::test_scores_are_stable_across_calls[row] PASSED [ 90%]
+	tests/gates/test_model_gate.py::test_scores_are_stable_across_calls[col] PASSED [ 95%]
+	tests/gates/test_model_gate.py::test_scores_are_stable_across_calls[bank] PASSED [100%]
+	
+	=============================== warnings summary ===============================
+	codebuild/output/src121217998/src/tests/gates/test_model_gate.py::test_advisory_level_is_reported_without_blocking[server]
+	  /codebuild/output/src121217998/src/tests/gates/test_model_gate.py:103: UserWarning: server: not registered by this run (its lift is below the gate, as in every run so far)
+	    warnings.warn(f"{level}: not registered by this run (its lift is below the gate, as in every run so far)")
+	
+	-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+	- generated xml file: /codebuild/output/src121217998/src/reports/model-gates.xml -
+	======================== 22 passed, 1 warning in 1.20s =========================
+	
+	[Container] 2026/12/14 23:48:40.411418 Phase complete: BUILD State: SUCCEEDED
+	[Container] 2026/12/14 23:48:40.411437 Phase context status code:  Message: 
+	[Container] 2026/12/14 23:48:40.449665 Entering phase POST_BUILD
+	[Container] 2026/12/14 23:48:40.450553 Running command echo "POST_BUILD - build succeeding = ${CODEBUILD_BUILD_SUCCEEDING}"
+	POST_BUILD - build succeeding = 1
+	
+	[Container] 2026/12/14 23:48:40.455663 Running command export COMMIT_SHA="$CODEBUILD_RESOLVED_SOURCE_VERSION"
+	
+	[Container] 2026/12/14 23:48:40.460972 Running command if [ "${CODEBUILD_BUILD_SUCCEEDING}" = "0" ] && [ -s /tmp/registered_packages.txt ]; then
+	  for PKG in $(cat /tmp/registered_packages.txt); do
+	    aws sagemaker update-model-package --model-package-arn "${PKG}" \
+	      --model-approval-status Rejected \
+	      --approval-description "Auto-rejected: CodeBuild ${CODEBUILD_BUILD_ID} (commit ${COMMIT_SHA}) failed after registering it."
+	    echo "Rejected ${PKG}"
+	  done
+	fi
+	
+	
+	[Container] 2026/12/14 23:48:40.465787 Running command aws cloudwatch put-metric-data --namespace PANIC/CI --metric-name BuildSucceeded \
+	  --dimensions Project=${PROJECT}-ci --value "${CODEBUILD_BUILD_SUCCEEDING}" --unit Count
+	
+	
+	[Container] 2026/12/14 23:48:41.114573 Running command cp /tmp/gates/*.json reports/ 2>/dev/null || true
+	
+	[Container] 2026/12/14 23:48:41.120622 Phase complete: POST_BUILD State: SUCCEEDED
+	[Container] 2026/12/14 23:48:41.120635 Phase context status code:  Message: 
+	[Container] 2026/12/14 23:48:41.261601 Expanding base directory path: .
+	[Container] 2026/12/14 23:48:41.262477 Assembling file list
+	[Container] 2026/12/14 23:48:41.262487 Expanding .
+	[Container] 2026/12/14 23:48:41.263453 Expanding file paths for base directory .
+	[Container] 2026/12/14 23:48:41.263460 Assembling file list
+	[Container] 2026/12/14 23:48:41.263462 Expanding reports/**/*
+	[Container] 2026/12/14 23:48:41.264515 Found 6 file(s)
+	[Container] 2026/12/14 23:48:41.266196 Preparing to copy TEST report panic-test-reports
+	[Container] 2026/12/14 23:48:41.266205 Expanding base directory path:  .
+	[Container] 2026/12/14 23:48:41.267026 Assembling file list
+	[Container] 2026/12/14 23:48:41.267035 Expanding .
+	[Container] 2026/12/14 23:48:41.268056 Expanding file paths for base directory .
+	[Container] 2026/12/14 23:48:41.268062 Assembling file list
+	[Container] 2026/12/14 23:48:41.268064 Expanding reports/*.xml
+	[Container] 2026/12/14 23:48:41.269093 Found 2 file(s)
+	[Container] 2026/12/14 23:48:41.269102 Report export config is NO_EXPORT, skip exporting reports
+	[Container] 2026/12/14 23:48:41.269470 Phase complete: UPLOAD_ARTIFACTS State: SUCCEEDED
+	[Container] 2026/12/14 23:48:41.269477 Phase context status code:  Message: 
+
