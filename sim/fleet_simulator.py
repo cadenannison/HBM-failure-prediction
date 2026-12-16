@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "..", "sources", "03-dataset", "calchas-data")
+DATA = os.path.join(HERE, "..", "sources", "02-dataset", "calchas-data")
 FILES = {"row": "data_for_row-level_prediction.csv", "col": "data_for_col-level_prediction.csv",
          "bank": "data_for_bank-level_prediction.csv"}
 BANK_KEY = ["Datacenter", "Server", "Name", "Stack", "SID", "PcId", "BankGroup", "BankArray"]

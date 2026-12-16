@@ -29,7 +29,7 @@ python sim/fleet_simulator.py --start 2026-12-01T00:00:00Z --hours 6 --out build
 python glue/validate_and_ingest.py --local-root build/sim
 
 # Train the row model exactly as the pipeline does (prints precision, recall, lift)
-python ml/train.py --level row --train-dir sources/03-dataset/calchas-data/processed_data --model-dir build/m --output-dir build/o
+python ml/train.py --level row --train-dir sources/02-dataset/calchas-data/processed_data --model-dir build/m --output-dir build/o
 
 # The evaluation study behind docs/evaluation.md (needs scikit-learn; 2 seeds takes about a minute)
 python -m pip install scikit-learn

@@ -96,7 +96,7 @@ def test_terraform_uploads_what_a_fresh_account_is_missing():
     make = load("ml/make_pipeline.py", "panic_make_pipeline_host")
     prefix = make.TRAIN_DATA.removeprefix(f"s3://{BUCKET}/")
     assert f'key          = "{prefix}${{each.key}}"' in data  # training data where the pipeline reads it
-    train = sorted(p.name for p in (ROOT / "sources" / "03-dataset" / "calchas-data" / "processed_data").glob("*.csv"))
+    train = sorted(p.name for p in (ROOT / "sources" / "02-dataset" / "calchas-data" / "processed_data").glob("*.csv"))
     assert train == sorted(f"data_for_{lv}-level_prediction.csv" for lv in make.LEVELS)
     assert 'key          = "simulation/pool/${each.key}"' in data  # the replay pool the simulator Lambda reads
     assert re.search(r'pool_dir\s*=\s*"\$\{local\.repo_root\}/build/pool"', text(DEV / "main.tf"))

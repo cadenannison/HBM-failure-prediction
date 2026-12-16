@@ -1,0 +1,39 @@
+# Claim: Fix submission directory references
+
+owner: joe
+agent: claude
+claimed_by: agent
+branch: joe/docs
+stage: docs
+issue: (none)
+started: 2026-12-15
+expires: 2026-12-17
+tests: modify
+paths:
+- README.md
+- screenshots/.gitkeep
+- sources/02-dataset/**
+- sources/dataset/**
+- sources/.gitmodules
+- sources/README.md
+- infra/terraform/modules/data/main.tf
+- infra/01-s3-bucket.ps1
+- sim/fleet_simulator.py
+- ml/evaluation_study.py
+- ml/leak_audit.py
+- tests/conftest.py
+- tests/test_host_account.py
+- docs/evaluation.md
+- docs/testing-guide.md
+- sources/01-final-project/**
+- sources/03-research/**
+- sources/04-diagrams/**
+- sources/05-explainers/**
+- sources/01-course-material/**
+- sources/02-final-project/**
+- sources/03-dataset/**
+- sources/04-research/**
+- sources/05-diagrams/**
+- sources/06-explainers/**
+- AGENTS.md
+- scripts/agents/coord.py
