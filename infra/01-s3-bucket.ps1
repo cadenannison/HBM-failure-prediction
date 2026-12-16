@@ -17,6 +17,6 @@ aws s3api put-bucket-tagging --bucket $Bucket --tagging "TagSet=[{Key=project,Va
 aws s3api get-bucket-encryption --bucket $Bucket
 
 # Data: raw/ is never edited; processed/ holds the paper's ready-made tables
-aws s3 cp "sources\03-dataset\calchas-data\raw_data\dataset(opensource).csv" "s3://$Bucket/raw/calchas/events.csv"
-aws s3 sync "sources\03-dataset\calchas-data\processed_data" "s3://$Bucket/processed/calchas/"
+aws s3 cp "sources\02-dataset\calchas-data\raw_data\dataset(opensource).csv" "s3://$Bucket/raw/calchas/events.csv"
+aws s3 sync "sources\02-dataset\calchas-data\processed_data" "s3://$Bucket/processed/calchas/"
 aws s3 ls "s3://$Bucket/" --recursive --human-readable --summarize

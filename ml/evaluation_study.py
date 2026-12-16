@@ -37,7 +37,7 @@ import tracking  # noqa: E402
 from train import (FILES, PAPER_F1, PRECISION_FLOOR, dup_safe_split, episode_safe_split,  # noqa: E402
                    fit_with_threshold, scores)
 
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sources", "03-dataset", "calchas-data",
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sources", "02-dataset", "calchas-data",
                     "processed_data")
 RF_EXTRA = {"row": {}, "col": {}, "bank": {"min_samples_split": 10},
             "server": {"min_samples_leaf": 100, "min_samples_split": 100}}

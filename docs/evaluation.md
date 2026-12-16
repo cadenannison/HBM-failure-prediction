@@ -156,5 +156,5 @@ Run locally the row lift is 177x rather than SageMaker's 167x: the same split, a
 ```
 python ml/evaluation_study.py --seeds 5 --out build/evaluation_study.json   # every table above, a few minutes
 python ml/leak_audit.py --out docs/evidence/final-leak-audit.txt              # section 6, about a minute
-python ml/train.py --level row --train-dir sources/03-dataset/calchas-data/processed_data --model-dir build/m --output-dir build/o
+python ml/train.py --level row --train-dir sources/02-dataset/calchas-data/processed_data --model-dir build/m --output-dir build/o
 ```

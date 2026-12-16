@@ -29,7 +29,7 @@ import xgboost as xgb
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from train import FILES, PRECISION_FLOOR, episode_safe_split, fit_with_threshold, scores  # noqa: E402
 
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sources", "03-dataset", "calchas-data",
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sources", "02-dataset", "calchas-data",
                     "processed_data")
 NEAR_ROWS = 24     # the processed tables are ordered by component, then hour: 24 rows is a day of one part
 NULL_LIFT = 3.0    # a model trained on shuffled labels must stay under this
