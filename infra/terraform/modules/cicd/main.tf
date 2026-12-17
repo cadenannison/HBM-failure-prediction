@@ -1,5 +1,5 @@
-# PANIC CI/CD (Lab 4): CodePipeline + CodeBuild + manual approval, defined in the repo-root pipeline.yaml
-# (CloudFormation, the class's template layout) and deployed here so one `tf.ps1 apply` builds it with the rest.
+# PANIC CI/CD: CodePipeline + CodeBuild + manual approval, defined in the repo-root pipeline.yaml
+# (CloudFormation, template layout) and deployed here so one `tf.ps1 apply` builds it with the rest.
 #   artifacts bucket   CodePipeline's working bucket, not the data bucket (deleted with its contents on destroy)
 #   GitHub connection  created PENDING; a person authorizes it once in the console (pipeline.yaml header)
 #   panic-cicd stack   CodeBuild project + role, pipeline + role, approvals topic, build-failure alarm

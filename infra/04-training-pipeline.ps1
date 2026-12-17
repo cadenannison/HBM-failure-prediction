@@ -11,7 +11,7 @@ $acct = aws sts get-caller-identity --query Account --output text
 if ($acct -ne "278634873542") { Write-Host "Wrong account: $acct"; exit 1 }
 
 # One-time: registry groups
-foreach ($l in "row","col","bank","server") { aws sagemaker create-model-package-group --model-package-group-name "panic-$l" --model-package-group-description "PANIC $l-level HBM failure predictor" --tags Key=project,Value=panic Key=course,Value=cs401r }
+foreach ($l in "row","col","bank","server") { aws sagemaker create-model-package-group --model-package-group-name "panic-$l" --model-package-group-description "PANIC $l-level HBM failure predictor" --tags Key=project,Value=panic }
 
 # Code the pipeline steps run
 New-Item -ItemType Directory -Force build | Out-Null
@@ -21,7 +21,7 @@ aws s3 cp ml\evaluate.py s3://panic-dev-data-278634873542/artifacts/code/evaluat
 
 # Build, create (or update) and run the pipeline
 python ml\make_pipeline.py --processing-instance ml.t3.medium
-aws sagemaker create-pipeline --pipeline-name panic-training --pipeline-definition file://build/pipeline.json --role-arn arn:aws:iam::278634873542:role/panic-sagemaker-execution --pipeline-description "PANIC: train, evaluate, gate and register the 4 HBM failure predictors" --tags Key=project,Value=panic Key=course,Value=cs401r
+aws sagemaker create-pipeline --pipeline-name panic-training --pipeline-definition file://build/pipeline.json --role-arn arn:aws:iam::278634873542:role/panic-sagemaker-execution --pipeline-description "PANIC: train, evaluate, gate and register the 4 HBM failure predictors" --tags Key=project,Value=panic
 # later changes: aws sagemaker update-pipeline --pipeline-name panic-training --pipeline-definition file://build/pipeline.json --role-arn arn:aws:iam::278634873542:role/panic-sagemaker-execution
 $Run = aws sagemaker start-pipeline-execution --pipeline-name panic-training --query PipelineExecutionArn --output text; $Run
 do { Start-Sleep 30; $s = aws sagemaker describe-pipeline-execution --pipeline-execution-arn $Run --query PipelineExecutionStatus --output text; "$(Get-Date -Format T)  $s" } while ($s -eq "Executing")

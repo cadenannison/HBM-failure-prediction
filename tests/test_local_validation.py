@@ -1,4 +1,4 @@
-"""The LocalStack check (class Labs 1 and 2): environments/local builds the same modules as dev, against the emulator.
+"""The LocalStack check: environments/local builds the same modules as dev, against the emulator.
 
 Text checks only: no Docker and no terraform binary needed.
 """

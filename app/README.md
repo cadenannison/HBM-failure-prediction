@@ -44,7 +44,7 @@ Restrict access to the deployed app before configuring AWS credentials and the l
 
 ### Hosted demo with a password
 
-For the class demo, a hosted copy puts one shared password in front of everything and then performs real actions with a demo-only AWS identity. This is a convenience, not operator authentication: everyone who knows the password acts as the same identity, and the audit log records that identity as the approver.
+For a demo, a hosted copy puts one shared password in front of everything and then performs real actions with a demo-only AWS identity. This is a convenience, not operator authentication: everyone who knows the password acts as the same identity, and the audit log records that identity as the approver.
 
 Set these on the host (Vercel project settings, never in a tracked file):
 

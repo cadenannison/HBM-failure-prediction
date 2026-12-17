@@ -1,6 +1,6 @@
 # XOps plan
 
-Owner: Caden Annison (MLOps and reliability). Draft for the design document, Dec 14. Every claim names the file that proves it.
+Owner: Caden Annison (MLOps and reliability). Draft, Dec 14. Every claim names the file that proves it.
 
 **Bottom line.** A model reaches production only by passing three checks in order: the pipeline's lift and recall gate, Caden's approval after a champion comparison, and a 24-hour shadow gate before promotion. Nothing is approved by a machine, and rollback is a recorded `terraform.tfvars` change. The training pipeline with both gate thresholds, the registry, the endpoints and the MLflow App are deployed (`docs/evidence/`). CodePipeline has never run, the Prep step and the retraining triggers are not applied, and no evidence shows a promotion or rollback.
 
@@ -64,9 +64,9 @@ The pipeline trains on the fixed Calchas tables, so a drift-triggered run does n
 
 ## 4. Lineage
 
-Status: **Built, not yet applied** as a verified record: no evidence file shows a version's metadata. Every registered version carries `git_commit`, `training_data` (the S3 URI) and `definition_built_utc` in its metadata; a CodePipeline run adds `ci_commit`, `ci_build` and `pipeline_execution` (`scripts/ci_collect.py`, the class's lab4-lineage step). The execution id is in the model artifact path (`ml/make_pipeline.py`). `approve.py` fails a version with a missing or `-dirty` commit (`reliability/approve.py`). A content hash of the training data is recorded only by the Prep step on `caden/prep`.
+Status: **Built, not yet applied** as a verified record: no evidence file shows a version's metadata. Every registered version carries `git_commit`, `training_data` (the S3 URI) and `definition_built_utc` in its metadata; a CodePipeline run adds `ci_commit`, `ci_build` and `pipeline_execution` (`scripts/ci_collect.py`, lineage step). The execution id is in the model artifact path (`ml/make_pipeline.py`). `approve.py` fails a version with a missing or `-dirty` commit (`reliability/approve.py`). A content hash of the training data is recorded only by the Prep step on `caden/prep`.
 
-## 5. XOps maturity (course Levels 0 to 4)
+## 5. XOps maturity (Levels 0 to 4)
 
 | Area | Level | Evidence | Gap | One investment |
 |---|---|---|---|---|

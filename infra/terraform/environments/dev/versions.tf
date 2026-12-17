@@ -31,6 +31,6 @@ provider "aws" {
   allowed_account_ids = [var.account_id] # refuse to run against any other account
 
   default_tags {
-    tags = { project = "panic", course = "cs401r", managed_by = "terraform" }
+    tags = { project = "panic", managed_by = "terraform" }
   }
 }

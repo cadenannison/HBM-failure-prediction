@@ -1,4 +1,4 @@
-# PANIC Makefile: the class's local-validate target (Labs 1 and 2), for macOS and Linux.
+# PANIC Makefile: the local-validate target, for macOS and Linux.
 # Windows: powershell -ExecutionPolicy Bypass -File scripts\validate-local.ps1 (same checks).
 #   make local-validate   apply storage + IAM to LocalStack, check them, save docs/evidence/final-localstack-output.txt
 #   make local-clean      stop LocalStack and forget the local state

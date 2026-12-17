@@ -1,6 +1,6 @@
 # Working agreement for coding agents (and people)
 
-This repository is PANIC, a four-person class project for CS 401R. Read `README.md`, `docs/contracts.md`,
+This repository is PANIC, a four-person project. Read `README.md`, `docs/contracts.md`,
 `docs/testing-guide.md` and `coord/README.md` before changing anything. Claude Code reads this file through
 `CLAUDE.md`; Codex reads it directly. Both run the same guard (`scripts/agents/guard.py`) before every shell command
 and edit, so a rule below that the guard enforces will be blocked, not just discouraged.
@@ -33,7 +33,7 @@ and edit, so a rule below that the guard enforces will be blocked, not just disc
 4. **Contracts are fixed.** S3 prefixes, CSV columns, endpoint names, environment variables and metric names in
    `docs/contracts.md` change only when the task says to change that contract. A contract change needs a person to
    create `.agent-allow/contracts`, tell the lanes that use the contract, and add a line to
-   `sources/01-final-project/decisions-log.md`.
+   `docs/decisions-log.md`.
 5. **No secrets in the repo.** No keys, tokens, account passwords or `.env` files; do not read `.env`. CI runs a
    secret scan.
 6. **Keep teardown honest.** A new AWS resource goes into both `infra/rebuild.ps1` and `infra/teardown.ps1`.

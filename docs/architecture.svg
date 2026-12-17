@@ -8,7 +8,7 @@
 <text x="40" y="52" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="30" fill="#18181B" text-anchor="start">PANIC on AWS: the system as built</text>
 <text x="40" y="80" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="16" fill="#52525B" text-anchor="start">Account 701145280839 · us-east-1 · every AWS service here is built by Terraform · all serverless: nothing runs between jobs</text>
 <rect x="40" y="100" width="1840" height="140" rx="14" fill="#6D28D9" fill-opacity="0.045" stroke="#6D28D9" stroke-opacity="0.35" stroke-width="1.2"/>
-<text x="60" y="124" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#6D28D9" text-anchor="start" letter-spacing="0.8">BUILD AND RELEASE · LAB 4</text>
+<text x="60" y="124" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#6D28D9" text-anchor="start" letter-spacing="0.8">BUILD AND RELEASE</text>
 <rect x="60" y="136" width="330" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
 <rect x="60" y="146" width="4" height="72" rx="2" fill="#6D28D9"/>
 <text x="74" y="160" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#6D28D9" text-anchor="start">GitHub Actions CI</text>
@@ -45,7 +45,7 @@
 <path d="M440 182 L392 182" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
 <path d="M650 182 L698 182" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="40" y="276" width="500" height="450" rx="14" fill="#0F766E" fill-opacity="0.045" stroke="#0F766E" stroke-opacity="0.35" stroke-width="1.2"/>
-<text x="60" y="300" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#0F766E" text-anchor="start" letter-spacing="0.8">TRAIN AND REGISTER · LABS 3 TO 5</text>
+<text x="60" y="300" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#0F766E" text-anchor="start" letter-spacing="0.8">TRAIN AND REGISTER</text>
 <rect x="60" y="314" width="220" height="86" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
 <rect x="60" y="324" width="4" height="66" rx="2" fill="#0F766E"/>
 <text x="74" y="338" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#0F766E" text-anchor="start">Amazon S3</text>
@@ -97,7 +97,7 @@
 <path d="M960 220 L960 256 L550 256 L550 492 L522 492" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#ah)"/>
 <text x="968" y="252" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#3F3F46" text-anchor="start">CodeBuild starts panic-training</text>
 <rect x="560" y="276" width="800" height="450" rx="14" fill="#1D4ED8" fill-opacity="0.045" stroke="#1D4ED8" stroke-opacity="0.35" stroke-width="1.2"/>
-<text x="580" y="300" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#1D4ED8" text-anchor="start" letter-spacing="0.8">EVERY HOUR AT MINUTE 5 · LAB 2 DATA PIPELINE AND SERVING</text>
+<text x="580" y="300" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#1D4ED8" text-anchor="start" letter-spacing="0.8">EVERY HOUR AT MINUTE 5 · DATA PIPELINE AND SERVING</text>
 <rect x="580" y="314" width="230" height="72" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
 <rect x="580" y="324" width="4" height="52" rx="2" fill="#1D4ED8"/>
 <text x="594" y="338" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#1D4ED8" text-anchor="start">EventBridge Scheduler</text>
@@ -207,7 +207,7 @@
 <path d="M1630 606 L1630 476" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#ah)"/>
 <path d="M1400 670 L1342 670" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="40" y="746" width="1840" height="140" rx="14" fill="#B45309" fill-opacity="0.045" stroke="#B45309" stroke-opacity="0.35" stroke-width="1.2"/>
-<text x="60" y="770" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#B45309" text-anchor="start" letter-spacing="0.8">WATCH AND GOVERN · LABS 1, 5 AND 6</text>
+<text x="60" y="770" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="12" fill="#B45309" text-anchor="start" letter-spacing="0.8">WATCH AND GOVERN</text>
 <rect x="60" y="782" width="440" height="92" rx="9" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
 <rect x="60" y="792" width="4" height="72" rx="2" fill="#B45309"/>
 <text x="74" y="806" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="15" fill="#B45309" text-anchor="start">Amazon CloudWatch</text>

@@ -45,7 +45,7 @@ output "alarms" {
 }
 
 output "cicd" {
-  description = "CodePipeline (Lab 4). The GitHub connection is PENDING until authorized once in the console."
+  description = "CodePipeline. The GitHub connection is PENDING until authorized once in the console."
   value = {
     pipeline            = module.cicd.pipeline_name
     codebuild_project   = module.cicd.codebuild_project

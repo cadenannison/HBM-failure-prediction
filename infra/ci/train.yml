@@ -1,5 +1,5 @@
-# PANIC continuous delivery for the models (Lab 4): code push -> test -> build -> train -> evaluate -> register.
-# Superseded Dec 13 by the class's CodePipeline + CodeBuild (pipeline.yaml, buildspec.yml), which adds the pytest model
+# PANIC continuous delivery for the models: code push -> test -> build -> train -> evaluate -> register.
+# Superseded Dec 13 by CodePipeline + CodeBuild (pipeline.yaml, buildspec.yml), which adds the pytest model
 # gates and auto-rejects what a failed build registered. Kept as a fallback; it is not in .github/workflows.
 # A change to the training code on main runs the tests, packages ml/train.py and ml/tracking.py, uploads them, and
 # runs the SageMaker pipeline: train every level, evaluate on held-out failure episodes, gate on lift >= 10 and

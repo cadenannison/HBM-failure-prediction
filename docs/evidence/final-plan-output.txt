@@ -177,12 +177,11 @@ Terraform will perform the following actions:
       + policy_body   = (known after apply)
       + region        = "us-east-1"
       + tags_all      = {
-          + "course"     = "cs401r"
           + "managed_by" = "terraform"
           + "project"    = "panic"
         }
       + template_body = <<-EOT
-            # PANIC CI/CD stack (CS 401R Lab 4 pattern: CodePipeline + CodeBuild + manual approval)
+            # PANIC CI/CD stack (CodePipeline + CodeBuild + manual approval)
             #
             #   Source (GitHub, push to main that touches the model code)
             #     -> Build: CodeBuild runs buildspec.yml
@@ -572,7 +571,6 @@ Terraform will perform the following actions:
       + provider_type     = "GitHub"
       + region            = "us-east-1"
       + tags_all          = {
-          + "course"     = "cs401r"
           + "managed_by" = "terraform"
           + "project"    = "panic"
         }
@@ -597,7 +595,6 @@ Terraform will perform the following actions:
       + region                      = "us-east-1"
       + request_payer               = (known after apply)
       + tags_all                    = {
-          + "course"     = "cs401r"
           + "managed_by" = "terraform"
           + "project"    = "panic"
         }
@@ -698,7 +695,7 @@ Terraform will perform the following actions:
   # module.data.aws_s3_object.glue_script will be updated in-place
   ~ resource "aws_s3_object" "glue_script" {
         id                                    = "panic-dev-data-701145280839/artifacts/code/glue/validate_and_ingest.py"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/glue/validate_and_ingest.py" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/glue/validate_and_ingest.py"
+      ~ source                                = "<repo>/glue/validate_and_ingest.py" -> "<repo>/glue/validate_and_ingest.py"
         tags                                  = {}
       ~ version_id                            = "lrxJ2cLyd0OqgR.kjFRBgFrhqCozCHnX" -> (known after apply)
         # (28 unchanged attributes hidden)
@@ -707,7 +704,7 @@ Terraform will perform the following actions:
   # module.data.aws_s3_object.replay_pool["bank/addresses.csv"] will be updated in-place
   ~ resource "aws_s3_object" "replay_pool" {
         id                                    = "panic-dev-data-701145280839/simulation/pool/bank/addresses.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/bank/addresses.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/bank/addresses.csv"
+      ~ source                                = "<repo>/build/pool/bank/addresses.csv" -> "<repo>/build/pool/bank/addresses.csv"
         tags                                  = {}
       ~ version_id                            = "oCVoS0qk4sq4H6LygV27LlJld_LyBf7M" -> (known after apply)
         # (28 unchanged attributes hidden)
@@ -716,7 +713,7 @@ Terraform will perform the following actions:
   # module.data.aws_s3_object.replay_pool["bank/sequence.csv"] will be updated in-place
   ~ resource "aws_s3_object" "replay_pool" {
         id                                    = "panic-dev-data-701145280839/simulation/pool/bank/sequence.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/bank/sequence.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/bank/sequence.csv"
+      ~ source                                = "<repo>/build/pool/bank/sequence.csv" -> "<repo>/build/pool/bank/sequence.csv"
         tags                                  = {}
       ~ version_id                            = "vAen5oF1Iz_4aE6x4CzyM6kmAlF.uAjB" -> (known after apply)
         # (28 unchanged attributes hidden)
@@ -725,7 +722,7 @@ Terraform will perform the following actions:
   # module.data.aws_s3_object.replay_pool["col/addresses.csv"] will be updated in-place
   ~ resource "aws_s3_object" "replay_pool" {
         id                                    = "panic-dev-data-701145280839/simulation/pool/col/addresses.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/col/addresses.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/col/addresses.csv"
+      ~ source                                = "<repo>/build/pool/col/addresses.csv" -> "<repo>/build/pool/col/addresses.csv"
         tags                                  = {}
       ~ version_id                            = "wstfw3vCHK22eGuVauzAS054LyB3ep4b" -> (known after apply)
         # (28 unchanged attributes hidden)
@@ -734,7 +731,7 @@ Terraform will perform the following actions:
   # module.data.aws_s3_object.replay_pool["col/sequence.csv"] will be updated in-place
   ~ resource "aws_s3_object" "replay_pool" {
         id                                    = "panic-dev-data-701145280839/simulation/pool/col/sequence.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/col/sequence.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/col/sequence.csv"
+      ~ source                                = "<repo>/build/pool/col/sequence.csv" -> "<repo>/build/pool/col/sequence.csv"
         tags                                  = {}
       ~ version_id                            = "lcQTF.zthmE68.1oUR0aNZFZHemYj81e" -> (known after apply)
         # (28 unchanged attributes hidden)
@@ -743,7 +740,7 @@ Terraform will perform the following actions:
   # module.data.aws_s3_object.replay_pool["row/addresses.csv"] will be updated in-place
   ~ resource "aws_s3_object" "replay_pool" {
         id                                    = "panic-dev-data-701145280839/simulation/pool/row/addresses.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/row/addresses.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/row/addresses.csv"
+      ~ source                                = "<repo>/build/pool/row/addresses.csv" -> "<repo>/build/pool/row/addresses.csv"
         tags                                  = {}
       ~ version_id                            = "GvcAOq3AeOQJqhF1MOalGhH99RQJDBG5" -> (known after apply)
         # (28 unchanged attributes hidden)
@@ -752,7 +749,7 @@ Terraform will perform the following actions:
   # module.data.aws_s3_object.replay_pool["row/sequence.csv"] will be updated in-place
   ~ resource "aws_s3_object" "replay_pool" {
         id                                    = "panic-dev-data-701145280839/simulation/pool/row/sequence.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/build/pool/row/sequence.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/build/pool/row/sequence.csv"
+      ~ source                                = "<repo>/build/pool/row/sequence.csv" -> "<repo>/build/pool/row/sequence.csv"
         tags                                  = {}
       ~ version_id                            = "Kmetk7lFwivfI0sptSU5x3Z0Omx0HNj9" -> (known after apply)
         # (28 unchanged attributes hidden)
@@ -762,7 +759,7 @@ Terraform will perform the following actions:
   ~ resource "aws_s3_object" "training_data" {
       ~ etag                                  = "61232c0ba803afa9dcb4067ddcc09af1" -> "4ec021f8a1561f3d96a42f54a1d61fd5"
         id                                    = "panic-dev-data-701145280839/processed/calchas/data_for_bank-level_prediction.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_bank-level_prediction.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_bank-level_prediction.csv"
+      ~ source                                = "<repo>/sources/03-dataset/calchas-data/processed_data/data_for_bank-level_prediction.csv" -> "<repo>/sources/03-dataset/calchas-data/processed_data/data_for_bank-level_prediction.csv"
         tags                                  = {}
       ~ version_id                            = "CRacjIQ9dxU2d6LYbBmYETv2owHBhBOh" -> (known after apply)
         # (27 unchanged attributes hidden)
@@ -772,7 +769,7 @@ Terraform will perform the following actions:
   ~ resource "aws_s3_object" "training_data" {
       ~ etag                                  = "87374abd55cec5a3ed21332a99bdf039" -> "25889d32d7dcb42d6c65eefaee98e3bb"
         id                                    = "panic-dev-data-701145280839/processed/calchas/data_for_col-level_prediction.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_col-level_prediction.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_col-level_prediction.csv"
+      ~ source                                = "<repo>/sources/03-dataset/calchas-data/processed_data/data_for_col-level_prediction.csv" -> "<repo>/sources/03-dataset/calchas-data/processed_data/data_for_col-level_prediction.csv"
         tags                                  = {}
       ~ version_id                            = "Qw4_zDyVHcVj1NgE5IbUV6e3oqLHuaRg" -> (known after apply)
         # (27 unchanged attributes hidden)
@@ -782,7 +779,7 @@ Terraform will perform the following actions:
   ~ resource "aws_s3_object" "training_data" {
       ~ etag                                  = "fca8a09ff41e873758e308d2b2f16f59" -> "eda617d56160be25ff60b8c0ced57fb6"
         id                                    = "panic-dev-data-701145280839/processed/calchas/data_for_row-level_prediction.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_row-level_prediction.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_row-level_prediction.csv"
+      ~ source                                = "<repo>/sources/03-dataset/calchas-data/processed_data/data_for_row-level_prediction.csv" -> "<repo>/sources/03-dataset/calchas-data/processed_data/data_for_row-level_prediction.csv"
         tags                                  = {}
       ~ version_id                            = "vwQvks9y3IXzA8UQrEs60TT9sfPjdEIR" -> (known after apply)
         # (27 unchanged attributes hidden)
@@ -792,7 +789,7 @@ Terraform will perform the following actions:
   ~ resource "aws_s3_object" "training_data" {
       ~ etag                                  = "92e52bbccd9a2ffe97176e7702ee6dc1-2" -> "7e1c13f954b603d01b398edc9e99f7b0"
         id                                    = "panic-dev-data-701145280839/processed/calchas/data_for_server-level_prediction.csv"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_server-level_prediction.csv" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/sources/03-dataset/calchas-data/processed_data/data_for_server-level_prediction.csv"
+      ~ source                                = "<repo>/sources/03-dataset/calchas-data/processed_data/data_for_server-level_prediction.csv" -> "<repo>/sources/03-dataset/calchas-data/processed_data/data_for_server-level_prediction.csv"
         tags                                  = {}
       ~ version_id                            = "avjE52CsmIry5XUdJpQEU.QDcyAGwFYs" -> (known after apply)
         # (27 unchanged attributes hidden)
@@ -870,7 +867,6 @@ Terraform will perform the following actions:
       + region                = "us-east-1"
       + role_arn              = "arn:aws:iam::701145280839:role/panic-sagemaker-execution"
       + tags_all              = {
-          + "course"     = "cs401r"
           + "managed_by" = "terraform"
           + "project"    = "panic"
         }
@@ -879,7 +875,7 @@ Terraform will perform the following actions:
   # module.monitoring.aws_s3_object.evidently_code will be updated in-place
   ~ resource "aws_s3_object" "evidently_code" {
         id                                    = "panic-dev-data-701145280839/artifacts/code/monitoring/evidently_report.py"
-      ~ source                                = "C:/Users/joefg/OneDrive/Desktop/Fall 2026/CS 401R/HBM-failure-prediction/monitoring/evidently_report.py" -> "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/monitoring/evidently_report.py"
+      ~ source                                = "<repo>/monitoring/evidently_report.py" -> "<repo>/monitoring/evidently_report.py"
         tags                                  = {}
       ~ version_id                            = "nR5D.s.qZQTYQKIxDZARstq_yiiZ8d8B" -> (known after apply)
         # (28 unchanged attributes hidden)
@@ -897,7 +893,7 @@ Terraform will perform the following actions:
       + output_sha256       = (known after apply)
       + output_sha512       = (known after apply)
       + output_size         = (known after apply)
-      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/predict/app.py"
+      + source_file         = "<repo>/lambdas/predict/app.py"
       + type                = "zip"
     }
 
@@ -913,7 +909,6 @@ Terraform will perform the following actions:
       + retention_in_days           = 30
       + skip_destroy                = false
       + tags_all                    = {
-          + "course"     = "cs401r"
           + "managed_by" = "terraform"
           + "project"    = "panic"
         }
@@ -942,7 +937,7 @@ Terraform will perform the following actions:
       + output_sha256       = (known after apply)
       + output_sha512       = (known after apply)
       + output_size         = (known after apply)
-      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/api/app.py"
+      + source_file         = "<repo>/lambdas/api/app.py"
       + type                = "zip"
     }
 
@@ -958,7 +953,7 @@ Terraform will perform the following actions:
       + output_sha256       = (known after apply)
       + output_sha512       = (known after apply)
       + output_size         = (known after apply)
-      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/decide/app.py"
+      + source_file         = "<repo>/lambdas/decide/app.py"
       + type                = "zip"
     }
 
@@ -974,7 +969,7 @@ Terraform will perform the following actions:
       + output_sha256       = (known after apply)
       + output_sha512       = (known after apply)
       + output_size         = (known after apply)
-      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/monitor/app.py"
+      + source_file         = "<repo>/lambdas/monitor/app.py"
       + type                = "zip"
     }
 
@@ -990,7 +985,7 @@ Terraform will perform the following actions:
       + output_sha256       = (known after apply)
       + output_sha512       = (known after apply)
       + output_size         = (known after apply)
-      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/request_approval/app.py"
+      + source_file         = "<repo>/lambdas/request_approval/app.py"
       + type                = "zip"
     }
 
@@ -1006,7 +1001,7 @@ Terraform will perform the following actions:
       + output_sha256       = (known after apply)
       + output_sha512       = (known after apply)
       + output_size         = (known after apply)
-      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/score_hour/app.py"
+      + source_file         = "<repo>/lambdas/score_hour/app.py"
       + type                = "zip"
     }
 
@@ -1022,7 +1017,7 @@ Terraform will perform the following actions:
       + output_sha256       = (known after apply)
       + output_sha512       = (known after apply)
       + output_size         = (known after apply)
-      + source_file         = "C:/Users/Administrator/Documents/CS 401R/HBM-failure-prediction/lambdas/sim_tick/app.py"
+      + source_file         = "<repo>/lambdas/sim_tick/app.py"
       + type                = "zip"
     }
 

@@ -1,7 +1,7 @@
 <#
 Permanent teardown, separate from the reversible teardown.ps1 pause.
 Default: read-only inventory saved to build/destroy-plan.json.
-See docs/destroy.md before using -Execute. This script never installs dependencies.
+Review that plan before using -Execute. This script never installs dependencies.
 #>
 [CmdletBinding()]
 param(

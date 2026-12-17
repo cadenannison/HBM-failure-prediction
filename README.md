@@ -2,11 +2,12 @@
 
 **PANIC** (Predictive Anomaly Notification for Interposer Components) is an early-warning system for high-bandwidth memory (HBM) failures in AI accelerator fleets. Its purpose is to identify components at risk before an uncorrectable error interrupts a training job, giving operators time to respond.
 
-Built for BYU CS 401R, Fall 2026 by RJ Gammoh, Tom Esplin, Caden Annison, and Joe Gerard.
+Built in Fall 2026 by RJ Gammoh, Tom Esplin, Caden Annison, and Joe Gerard.
 
 ## Explore the project
 
-- [Live demo](https://panic-kappa.vercel.app/) — sign in with `give-us-100-percent-dr-t`.
+- [Abstract](abstract.md)
+- [Live demo](https://panic-kappa.vercel.app/) — password protected; ask the team for access.
 - [Project slide deck](https://docs.google.com/presentation/d/1xM-EsMViAZMKFt2WHN2yqwXHJ81HBHoR-Ut1YGrP-xo/edit?slide=id.h69ac0e9aff88bc21_0_3#slide=id.h69ac0e9aff88bc21_0_3)
 - [Demo video](https://drive.google.com/file/d/1GaamJooWJydZ-TbzLihbs_1L_KATh2nP/view?usp=sharing)
 - [Architecture](docs/architecture.md) · [Evaluation](docs/evaluation.md) · [Cost and projected value](docs/cost.md) · [Evidence](docs/evidence/)
@@ -38,19 +39,16 @@ In the demo, select a server and a component type, choose **Inject failure**, th
 | `tests/` | Local tests and model quality gates. |
 | `scripts/` | Project checks, verification, and team coordination tooling. |
 | `docs/` | Architecture, evaluation, operations, security, cost, decisions, and evidence. |
-| `screenshots/` | Placeholder for project and demo screenshots. |
-| `sources/` | Project documents, data, research, diagrams, and explainers. |
+| `screenshots/` | Screenshots of the running system. |
+| `sources/` | Dataset, data notes, and research. |
 | `coord/` | Team work claims, hand-backs, and templates. |
 
 The `sources/` directory contains:
 
 | Directory | Contents |
 | --- | --- |
-| `sources/01-final-project/` | Project charter, plans, team roles, feedback, and decisions. |
 | `sources/02-dataset/` | Calchas dataset, data notes, and exploratory baseline. |
 | `sources/03-research/` | Prior work, dataset research, and economic context. |
-| `sources/04-diagrams/` | Project diagrams and their HTML sources. |
-| `sources/05-explainers/` | Plain-language project story and AWS service reference. |
 
 ## Run locally
 
@@ -72,4 +70,4 @@ Open `http://127.0.0.1:5050`. Live predictions require the configured AWS API; s
 
 ## Data
 
-The project uses the Calchas HBM error dataset from Wu et al., “Removing Obstacles before Breaking Through the Memory Wall: A Close Look at HBM Errors in the Field,” USENIX ATC 2024. The source repository does not state a license; the data is used here for coursework.
+The project uses the Calchas HBM error dataset from Wu et al., “Removing Obstacles before Breaking Through the Memory Wall: A Close Look at HBM Errors in the Field,” USENIX ATC 2024. The source repository does not state a license, so reuse rights are unclear; cite the paper.

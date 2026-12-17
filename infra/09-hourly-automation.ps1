@@ -19,16 +19,16 @@ aws s3 sync build\pool s3://panic-dev-data-278634873542/simulation/pool
 
 # Roles: tick Lambda, hourly workflow, scheduler
 $roles = @(@("panic-lambda-sim","lambda-trust.json","lambda-sim-policy.json"), @("panic-hourly-states","states-trust.json","hourly-states-policy.json"), @("panic-scheduler","scheduler-trust.json","scheduler-policy.json"))
-foreach ($r in $roles) { aws iam create-role --role-name $r[0] --assume-role-policy-document "file://infra/iam/$($r[1])" --tags Key=project,Value=panic Key=course,Value=cs401r --query Role.Arn --output text; aws iam create-policy --policy-name $r[0] --policy-document "file://infra/iam/$($r[2])" --tags Key=project,Value=panic Key=course,Value=cs401r --query Policy.Arn --output text; aws iam attach-role-policy --role-name $r[0] --policy-arn "arn:aws:iam::278634873542:policy/$($r[0])" }
+foreach ($r in $roles) { aws iam create-role --role-name $r[0] --assume-role-policy-document "file://infra/iam/$($r[1])" --tags Key=project,Value=panic --query Role.Arn --output text; aws iam create-policy --policy-name $r[0] --policy-document "file://infra/iam/$($r[2])" --tags Key=project,Value=panic --query Policy.Arn --output text; aws iam attach-role-policy --role-name $r[0] --policy-arn "arn:aws:iam::278634873542:policy/$($r[0])" }
 Start-Sleep 15
 
 # Tick Lambda
 Compress-Archive -Path "lambdas\sim_tick\app.py" -DestinationPath "build\sim_tick.zip" -Force
-aws lambda create-function --function-name panic-sim-tick --runtime python3.12 --handler app.handler --role arn:aws:iam::278634873542:role/panic-lambda-sim --zip-file fileb://build/sim_tick.zip --timeout 120 --memory-size 256 --environment "Variables={BUCKET=panic-dev-data-278634873542}" --tags project=panic,course=cs401r --query FunctionArn --output text
+aws lambda create-function --function-name panic-sim-tick --runtime python3.12 --handler app.handler --role arn:aws:iam::278634873542:role/panic-lambda-sim --zip-file fileb://build/sim_tick.zip --timeout 120 --memory-size 256 --environment "Variables={BUCKET=panic-dev-data-278634873542}" --tags project=panic --query FunctionArn --output text
 
 # Hourly workflow: check the definition, create it, run it once by hand
 aws stepfunctions validate-state-machine-definition --definition file://statemachine/panic-hourly.asl.json --type STANDARD
-aws stepfunctions create-state-machine --name panic-hourly --type STANDARD --definition file://statemachine/panic-hourly.asl.json --role-arn arn:aws:iam::278634873542:role/panic-hourly-states --tags key=project,value=panic key=course,value=cs401r --query stateMachineArn --output text
+aws stepfunctions create-state-machine --name panic-hourly --type STANDARD --definition file://statemachine/panic-hourly.asl.json --role-arn arn:aws:iam::278634873542:role/panic-hourly-states --tags key=project,value=panic --query stateMachineArn --output text
 $Exec = aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-1:278634873542:stateMachine:panic-hourly --query executionArn --output text
 do { Start-Sleep 20; $s = aws stepfunctions describe-execution --execution-arn $Exec --query status --output text; "$(Get-Date -Format T)  $s" } while ($s -eq "RUNNING")
 aws stepfunctions describe-execution --execution-arn $Exec --query output --output text

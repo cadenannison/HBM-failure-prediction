@@ -43,7 +43,7 @@ is the one check for people, agents and CI. Anyone can see who is doing what wit
 | `templates/` | claim, log, request and ADR templates | people (tooling) |
 
 ADRs live in `docs/adr/` as `YYYY-MM-DD-<lane>-<slug>.md`. Contract changes also get a line in
-`sources/02-final-project/decisions-log.md`. The old `cross_lane:` claim field is still read if it is there, but
+`docs/decisions-log.md`. The old `cross_lane:` claim field is still read if it is there, but
 nothing requires it.
 
 ## What the guard blocks (agents only)
@@ -70,13 +70,13 @@ straight to `main`. Turn them on once per clone: `python scripts/agents/coord.py
 `tooling`, `contracts`, `deps`, `tests`, `aws-read`. Example: `mkdir -p .agent-allow && touch .agent-allow/aws-read`.
 These are the cases where a person says yes.
 
-## Mapping to the class process
+## Mapping to the development process
 
-| Class idea | Here |
+| Process idea | Here |
 |---|---|
 | AISDLC stage | the claim's `stage:` (define, data, prepare, design, develop, evaluate, deploy, monitor, docs) |
 | Stage gate with explicit pass criteria | `python scripts/check.py` plus the pull request checklist |
 | Gate owner | any teammate may review; if the PR touches another lane's files, ping that owner first (`coord.py review` lists them) |
 | Build steps and handoffs (team plan) | GitHub issues, plus optional `coord/requests/` for a change someone else should make |
-| Decisions log and ADRs | `sources/02-final-project/decisions-log.md` and `docs/adr/` |
+| Decisions log and ADRs | `docs/decisions-log.md` and `docs/adr/` |
 | PRR evidence | `coord/log/` hand-backs, ADRs and CI runs |

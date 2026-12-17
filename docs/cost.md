@@ -59,10 +59,10 @@ At fleet scale the metric count stays the same (it is per level, not per compone
 **CI/CD (added Dec 13).** CodePipeline `panic-cicd` and CodeBuild `panic-ci` add about **$1.80 a month** at eight
 model-code pushes a month (240 build minutes at $0.005, 248 action minutes at $0.002, one alarm; manual approval is
 free), plus about $0.02 of training per run. The serverless MLflow App adds nothing. Every line item with its rate,
-source and assumption, in the class's Lab 7 format: [cost-model.csv](cost-model.csv); what the numbers mean for the
+source and assumption, in [cost-model.csv](cost-model.csv); what the numbers mean for the
 case: [value-scorecard.md](value-scorecard.md).
 
-**To the end of the course:** about 15 more days at the current rate is about $10, so the whole project stays near
+**Short-term run rate:** another 15 days at the current rate is about $10, keeping the total near
 **$10 to $11** of usage. Teardown after December 17 is in the runbook.
 
 ## 3. At fleet scale: monthly cost of the design in scaling.md

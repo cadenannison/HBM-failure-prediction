@@ -9,7 +9,7 @@
 
 PANIC was built by hand in account `278634873542` (runbooks `infra/01` to `infra/11`, Dec 1 to 2) and paused on
 Dec 3. On Dec 9 the same system was written as Terraform (`infra/terraform`) that adopted the hand-built copy through
-`imports.tf`, plus the class tools it had skipped: an MLflow App for every training run, a daily Evidently report,
+`imports.tf`, plus the tools it had skipped: an MLflow App for every training run, a daily Evidently report,
 an AWS Budget, S3 lifecycle rules and a GitHub `Train` workflow over OIDC. RJ is now hosting the project in his own
 account, `701145280839`, which has none of it.
 
@@ -43,7 +43,7 @@ account, `701145280839`, which has none of it.
 
 ## Why
 
-- One `terraform apply` from an empty account is the strongest evidence that the code is the system (Lab 1, Part B),
+- One `terraform apply` from an empty account is the strongest evidence that the code is the system,
   and it is the only way to stand PANIC up in a new account without rerunning eleven hand runbooks.
 - Keeping the adopt path costs a variable and keeps the Dec 9 adoption reproducible for the report.
 - Lineage placeholders keep `ml/pipeline.json` identical on every machine (CI checks it is current) while each

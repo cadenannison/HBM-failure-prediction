@@ -1,4 +1,4 @@
-# PANIC Terraform bootstrap: the S3 bucket that stores the state of environments/dev (the Lab 1 "remote state" step).
+# PANIC Terraform bootstrap: the S3 bucket that stores the state of environments/dev (remote state).
 # A backend cannot create the bucket it lives in, so this tiny root module runs once, with local state, before
 # anything else:
 #   terraform -chdir=infra/terraform/bootstrap init
@@ -19,7 +19,7 @@ provider "aws" {
   region              = "us-east-1"
   allowed_account_ids = ["701145280839"]
   default_tags {
-    tags = { project = "panic", course = "cs401r", managed_by = "terraform" }
+    tags = { project = "panic", managed_by = "terraform" }
   }
 }
 

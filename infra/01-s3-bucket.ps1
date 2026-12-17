@@ -13,7 +13,7 @@ if ($acct -ne "278634873542") { Write-Host "Wrong account: $acct"; exit 1 }
 aws s3api create-bucket --bucket $Bucket
 aws s3api put-public-access-block --bucket $Bucket --public-access-block-configuration "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true"
 aws s3api put-bucket-versioning --bucket $Bucket --versioning-configuration Status=Enabled
-aws s3api put-bucket-tagging --bucket $Bucket --tagging "TagSet=[{Key=project,Value=panic},{Key=course,Value=cs401r}]"
+aws s3api put-bucket-tagging --bucket $Bucket --tagging "TagSet=[{Key=project,Value=panic}]"
 aws s3api get-bucket-encryption --bucket $Bucket
 
 # Data: raw/ is never edited; processed/ holds the paper's ready-made tables

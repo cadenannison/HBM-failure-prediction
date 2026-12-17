@@ -1,4 +1,4 @@
-"""scripts/verify.py: the deployment and teardown evidence check (class pattern: verify-lab2, verify-lab6-teardown).
+"""scripts/verify.py: the deployment and teardown evidence check.
 
 Stub AWS clients: a healthy running stack, a correct teardown, a teardown that left things on, and an empty account.
 """

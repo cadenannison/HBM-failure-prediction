@@ -13,8 +13,8 @@ $B = "panic-dev-data-278634873542"
 
 # Permissions (one time): SageMaker role v2 adds the Feature Store offline store; new Glue role
 aws iam create-policy-version --policy-arn arn:aws:iam::278634873542:policy/panic-sagemaker-execution --policy-document file://infra/iam/sagemaker-execution-policy.json --set-as-default
-aws iam create-role --role-name panic-glue-etl --assume-role-policy-document file://infra/iam/glue-trust.json --description "PANIC Glue job: check incoming telemetry, load Feature Store" --tags Key=project,Value=panic Key=course,Value=cs401r
-aws iam create-policy --policy-name panic-glue-etl --policy-document file://infra/iam/glue-etl-policy.json --description "Least-privilege access for the PANIC Glue job" --tags Key=project,Value=panic Key=course,Value=cs401r
+aws iam create-role --role-name panic-glue-etl --assume-role-policy-document file://infra/iam/glue-trust.json --description "PANIC Glue job: check incoming telemetry, load Feature Store" --tags Key=project,Value=panic
+aws iam create-policy --policy-name panic-glue-etl --policy-document file://infra/iam/glue-etl-policy.json --description "Least-privilege access for the PANIC Glue job" --tags Key=project,Value=panic
 aws iam attach-role-policy --role-name panic-glue-etl --policy-arn arn:aws:iam::278634873542:policy/panic-glue-etl
 
 # Feature Store (one time)

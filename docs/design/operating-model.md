@@ -1,6 +1,6 @@
 # Operating model: monitoring and reliability
 
-Owner: Caden Annison (MLOps and reliability). Draft for the design document, Dec 14. Every claim names the file that proves it.
+Owner: Caden Annison (MLOps and reliability). Draft, Dec 14. Every claim names the file that proves it.
 
 **Bottom line.** PANIC promises four things (scores within 15 minutes, clean telemetry, finished actions, kept precision) and watches them with eight tiered alarms. If PANIC cannot be trusted, the hardware's own ECC and sparing carry on as before. The alarms, dashboard, drift check and daily report schedule are deployed, and all eight alarms were armed with none firing on Dec 14 (`docs/evidence/final-verify-running.txt`). No drill or load test has run, so no evidence yet shows an alarm firing or its email arriving.
 
@@ -98,7 +98,7 @@ During demo week the on-call is whoever last ran `infra/rebuild.ps1`, until they
 |---|---|---|
 | Three failure drills: drift, broken telemetry, telemetry falling apart | Open: none has run | `docs/testing-guide.md`, Level 4 |
 | Drill script | Built, not yet applied: on branch `caden/drills`, not on `main` | `infra/12-drills.ps1` (that branch) |
-| Load test at twice today's fleet | Open | `docs/lanes/mlops-reliability-plan.md`, prompt 10 |
+| Load test at twice today's fleet | Open | Not scheduled |
 | Incident notes folder | Open: does not exist yet (owner Caden) | `docs/runbook.md` names it |
 
 ## Open items

@@ -6,7 +6,7 @@
 
 ## Context
 
-The build plan named an Evidently drift job, as in Lab 6. The hourly workflow already ends in a monitor Lambda that
+The build plan named an Evidently drift job. The hourly workflow already ends in a monitor Lambda that
 joins scores with the truth for live precision and recall.
 
 ## Decision

@@ -10,12 +10,12 @@ Lambda compute,Platform and tooling,10000,GB-seconds,1.66667e-05,0.166667,"docs/
 CloudWatch custom metrics,Platform and tooling,53,metric months,0.3,15.9,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)",63 metrics less 10 free. Trimming to the 15 the alarms read saves about $12 (docs/cost.md).
 CloudWatch alarms (panic-*),Platform and tooling,8,alarm metric months,0.1,0.8,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)",As costed in docs/cost.md: 18 alarm metrics less 10 free.
 CloudWatch alarm panic-ci-build-failure,Platform and tooling,1,alarm months,0.1,0.1,CloudWatch pricing,One standard-resolution alarm (pipeline.yaml).
-Daily Evidently drift report,Platform and tooling,1.5,instance hours,0.05,0.075,"SageMaker Processing ml.t3.medium list price (class Lab 7 rate pull, 2026-11-29)",30 runs at about 3 minutes each; PANIC's run time not yet measured.
+Daily Evidently drift report,Platform and tooling,1.5,instance hours,0.05,0.075,"SageMaker Processing ml.t3.medium list price (rate pull, 2026-11-29)",30 runs at about 3 minutes each; PANIC's run time not yet measured.
 MLflow App panic-mlflow,Platform and tooling,1,app month,0.0,0.0,"AWS News Blog, serverless MLflow",Serverless MLflow is offered at no additional cost; artifacts land in the data bucket.
 CodeBuild panic-ci,Platform and tooling,240,build minutes,0.005,1.2,aws.amazon.com/codebuild/pricing (general1.small Linux),"Eight builds of about 30 minutes (5 install and tests, 15 to 25 waiting on training). 100 free minutes ignored."
 CodePipeline panic-cicd (V2),Platform and tooling,248,action execution minutes,0.002,0.496,aws.amazon.com/codepipeline/pricing,Eight runs: Source about 1 minute plus Build about 30. Manual approval is not charged; 100 free minutes ignored.
 "DynamoDB, SQS, API Gateway, SNS, Scheduler, logs",Platform and tooling,1,month,0.1,0.1,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)",Tiny volumes; upper bound.
-Model approvals and weekly review,Human labor,2,staff hours,80,160,Class Lab 7 rate card ($80 an hour),"Demo scale: about eight approvals (approve.py check, registry, pipeline approval) and a weekly look at the SLO report."
+Model approvals and weekly review,Human labor,2,staff hours,80,160,Assumed rate card ($80 an hour),"Demo scale: about eight approvals (approve.py check, registry, pipeline approval) and a weekly look at the SLO report."
 Compute (training) subtotal,Reconciliation,0,reference USD,0.16,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
 Compute (inference) subtotal,Reconciliation,0,reference USD,0.2,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
 "Data pipeline, storage and transfer subtotal",Reconciliation,0,reference USD,1.943586,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.

@@ -8,10 +8,6 @@
     {
       "Key": "project",
       "Value": "panic"
-    },
-    {
-      "Key": "course",
-      "Value": "cs401r"
     }
   ],
   "AlarmDescription": "P2. No successful hourly PANIC run for two hours: the schedule is off or every run is failing. Check EventBridge Scheduler > panic-hourly. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-hourly-missed",

@@ -1,5 +1,5 @@
 # environments/local: the same modules as environments/dev, pointed at LocalStack (docker-compose.yml) instead of
-# AWS. Class pattern (Labs 1 and 2, `make local-validate`): prove the modules apply cleanly before they touch the
+# AWS. `make local-validate`: prove the modules apply cleanly before they touch the
 # account. Nothing here costs money. No backend block: local state, thrown away after each run.
 
 terraform {

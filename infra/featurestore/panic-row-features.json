@@ -123,10 +123,6 @@
     {
       "Key": "project",
       "Value": "panic"
-    },
-    {
-      "Key": "course",
-      "Value": "cs401r"
     }
   ]
 }

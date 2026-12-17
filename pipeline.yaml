@@ -1,4 +1,4 @@
-# PANIC CI/CD stack (CS 401R Lab 4 pattern: CodePipeline + CodeBuild + manual approval)
+# PANIC CI/CD stack (CodePipeline + CodeBuild + manual approval)
 #
 #   Source (GitHub, push to main that touches the model code)
 #     -> Build: CodeBuild runs buildspec.yml
@@ -11,7 +11,7 @@
 #   A failed build alarms (AWS/CodeBuild FailedBuilds) to the approvals topic.
 #
 # Deployed by Terraform (infra/terraform/modules/cicd, aws_cloudformation_stack "panic-cicd") with every parameter
-# filled in, so `tf.ps1 apply` builds it with the rest of PANIC. The class's way works too:
+# filled in, so `tf.ps1 apply` builds it with the rest of PANIC. A direct deploy works too:
 #   aws cloudformation deploy --template-file pipeline.yaml --stack-name panic-cicd --capabilities CAPABILITY_NAMED_IAM \
 #     --parameter-overrides GitHubConnectionArn=<arn> ArtifactsBucket=panic-dev-cicd-701145280839
 #
@@ -20,8 +20,7 @@
 # then the Source stage fails and nothing else runs.
 #
 # Deploying a model stays where it was: after approval, put the version in terraform.tfvars and apply
-# (docs/runbook.md). Stage 4 of the class template (deploy from the pipeline) stays out for the same reason it
-# was a TODO there: PANIC's serving is Terraform's job.
+# (docs/runbook.md). A deploy stage in the pipeline is left out on purpose: PANIC's serving is Terraform's job.
 
 AWSTemplateFormatVersion: "2010-09-09"
 Description: PANIC CI/CD - CodePipeline, CodeBuild, model approval
@@ -206,7 +205,7 @@ Resources:
               Service: codepipeline.amazonaws.com
             Action: sns:Publish
             Resource: !Ref ModelApprovalTopic
-          # Without this the alarm goes red and cannot tell anyone (the class's defect 74)
+          # Without this the alarm goes red and cannot tell anyone
           - Sid: AllowCloudWatchAlarmNotifications
             Effect: Allow
             Principal:

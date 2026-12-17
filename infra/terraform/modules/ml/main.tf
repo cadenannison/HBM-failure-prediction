@@ -1,4 +1,4 @@
-# PANIC ML layer: MLflow experiment tracking (Lab 3), the training pipeline, the Model Registry groups (Labs 4, 5)
+# PANIC ML layer: MLflow experiment tracking, the training pipeline, the Model Registry groups
 # and the serverless endpoints for the live and shadow models.
 #
 # Release flow: the pipeline registers a version as PendingManualApproval; a person approves it in the registry;

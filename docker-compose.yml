@@ -1,4 +1,4 @@
-# LocalStack for the local Terraform check (class Labs 1 and 2: make local-validate). Nothing here touches AWS.
+# LocalStack for the local Terraform check (make local-validate). Nothing here touches AWS.
 #   Start:  docker compose up -d --wait
 #   Run:    powershell -ExecutionPolicy Bypass -File scripts\validate-local.ps1   (or: make local-validate)
 #   Stop:   docker compose down          (no volume: stopping throws everything away)

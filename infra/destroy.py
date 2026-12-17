@@ -1,6 +1,6 @@
 """Plan or permanently destroy PANIC resources. Planning is the default.
 
-Unlike teardown.ps1, this deletes data and identities. See docs/destroy.md.
+Unlike teardown.ps1, this deletes data and identities.
 Only fixed handlers below can mutate AWS; a plan cannot supply executable API calls.
 """
 import argparse

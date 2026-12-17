@@ -1,4 +1,4 @@
-# PANIC monitoring (Lab 6) and cost control (Lab 1):
+# PANIC monitoring and cost control:
 #   panic-alerts SNS topic   every alarm and every bank approval request emails on-call
 #   six CloudWatch alarms    from infra/monitoring/alarms/*.json (muted while paused)
 #   PANIC dashboard          infra/monitoring/dashboard.json
@@ -124,7 +124,7 @@ resource "aws_cloudwatch_dashboard" "panic" {
   dashboard_body = file("${var.repo_root}/infra/monitoring/dashboard.json")
 }
 
-# ---- Daily Evidently drift report (Lab 6). Evidently is pandas, so the cheapest processing instance is enough. ----
+# ---- Daily Evidently drift report. Evidently is pandas, so the cheapest processing instance is enough. ----
 resource "aws_s3_object" "evidently_code" {
   bucket       = var.bucket
   key          = "artifacts/code/monitoring/evidently_report.py"
@@ -186,7 +186,7 @@ resource "aws_scheduler_schedule" "drift_report" {
   depends_on = [aws_s3_object.evidently_code]
 }
 
-# ---- Cost alarm (Lab 1). Credits are excluded so the alarm tracks real usage, not the credit-netted bill. ----
+# ---- Cost alarm. Credits are excluded so the alarm tracks real usage, not the credit-netted bill. ----
 resource "aws_budgets_budget" "monthly" {
   count        = length(var.budget_alert_emails) > 0 ? 1 : 0
   name         = "panic-monthly"

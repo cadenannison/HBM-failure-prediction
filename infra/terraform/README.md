@@ -1,8 +1,8 @@
 # PANIC infrastructure as code (Terraform)
 
-PANIC was built by hand first, one AWS CLI runbook at a time (`infra/01` to `infra/11`, Dec 1 to 2), the way Lab 1
-Part A builds the platform in the console. This folder is Part B: the same system as Terraform code, with remote state,
-modules, and the class tools the hand-built version skipped (MLflow, Evidently, AWS Budgets, CD from GitHub).
+PANIC was built by hand first, one AWS CLI runbook at a time (`infra/01` to `infra/11`, Dec 1 to 2). This folder is
+the same system as Terraform code, with remote state,
+modules, and the tools the hand-built version skipped (MLflow, Evidently, AWS Budgets, CD from GitHub).
 
 **Where it runs: RJ's AWS account `701145280839` (since Dec 10), built from an empty account by this code.** The
 hand-built copy in the old account (`278634873542`) stays paused; `imports.tf` can adopt it instead of building
@@ -17,40 +17,40 @@ infra/terraform/
   modules/
     storage/              data bucket (versioning, encryption, lifecycle) + DynamoDB audit log     never destroyed
     iam/                  one least-privilege role per component, from infra/iam/*.json
-    data/                 Glue job, Feature Store groups, training data + replay pool upload        Lab 2
-    ml/                   MLflow App, training pipeline, Model Registry, serverless endpoints      Labs 3, 4, 5
+    data/                 Glue job, Feature Store groups, training data + replay pool upload
+    ml/                   MLflow App, training pipeline, Model Registry, serverless endpoints
     workflows/            six Lambdas, panic-hourly + panic-actions workflows, hourly schedule
     api/                  IAM-signed operator API, including the demo app's POST /predict
     predict/              the demo app's on-demand bank prediction Lambda (was infra/prediction)
-    monitoring/           SNS + email, eight alarms, dashboard, Evidently drift report, Budget     Labs 1, 6
+    monitoring/           SNS + email, eight alarms, dashboard, Evidently drift report, Budget
   tf.ps1                  runs terraform with your `aws login` credentials (Windows); also `tf.ps1 iam ...`
 infra/iam/                IAM policy documents the stack reads; also Tom's team-users stack (not applied here)
 infra/train.ps1           one training run by hand: upload code, run the pipeline, print what to approve and set
 ```
 
-## Where each class tool lives
+## Where each tool lives
 
-| Class tool | In PANIC | File |
+| Tool | In PANIC | File |
 |---|---|---|
-| Terraform, modules, S3 remote state (Lab 1) | the whole stack | this folder |
-| AWS Budgets (Lab 1) | monthly cost alarm by email | modules/monitoring |
-| S3 lifecycle rules (Lab 2) | old object versions and abandoned uploads expire | modules/storage |
-| Glue + Feature Store (Lab 2) | data contract job, online + offline feature groups | modules/data |
-| MLflow App (Lab 3) | every training run and evaluation-study result tracked | modules/ml, ml/tracking.py |
-| Model Registry with human approval (Labs 3 to 5) | groups panic-row/col/bank/server | modules/ml |
-| CI on every push and pull request (Lab 4) | GitHub Actions `CI` (tests, lint, secret scan, Terraform validate) | infra/ci/ci.yml |
-| CD: CodePipeline + CodeBuild + manual approval, pytest model gates (Lab 4) | stack `panic-cicd`: push to model code, test, train, gate, auto-reject, approve | modules/cicd, pipeline.yaml, buildspec.yml, tests/gates |
-| Local validation with LocalStack (Labs 1, 2) | storage + IAM modules applied to the emulator | environments/local, docker-compose.yml, scripts/validate-local.ps1 |
-| Verify and teardown evidence (all labs) | PASS/FAIL per check, saved under docs/evidence | scripts/verify.py |
-| Controlled deployment (Lab 5) | shadow endpoints, promote and roll back by version number | terraform.tfvars |
-| CloudWatch alarms and dashboard (Lab 6) | eight alarms, PANIC dashboard (plus the CI build-failure alarm in panic-cicd) | modules/monitoring |
-| Evidently drift (Lab 6) | daily report over every feature, HTML in S3 | monitoring/evidently_report.py |
+| Terraform, modules, S3 remote state | the whole stack | this folder |
+| AWS Budgets | monthly cost alarm by email | modules/monitoring |
+| S3 lifecycle rules | old object versions and abandoned uploads expire | modules/storage |
+| Glue + Feature Store | data contract job, online + offline feature groups | modules/data |
+| MLflow App | every training run and evaluation-study result tracked | modules/ml, ml/tracking.py |
+| Model Registry with human approval | groups panic-row/col/bank/server | modules/ml |
+| CI on every push and pull request | GitHub Actions `CI` (tests, lint, secret scan, Terraform validate) | infra/ci/ci.yml |
+| CD: CodePipeline + CodeBuild + manual approval, pytest model gates | stack `panic-cicd`: push to model code, test, train, gate, auto-reject, approve | modules/cicd, pipeline.yaml, buildspec.yml, tests/gates |
+| Local validation with LocalStack | storage + IAM modules applied to the emulator | environments/local, docker-compose.yml, scripts/validate-local.ps1 |
+| Verify and teardown evidence (every stage) | PASS/FAIL per check, saved under docs/evidence | scripts/verify.py |
+| Controlled deployment | shadow endpoints, promote and roll back by version number | terraform.tfvars |
+| CloudWatch alarms and dashboard | eight alarms, PANIC dashboard (plus the CI build-failure alarm in panic-cicd) | modules/monitoring |
+| Evidently drift | daily report over every feature, HTML in S3 | monitoring/evidently_report.py |
 
-Not used, on purpose: **a VPC with a NAT gateway (Labs 1, 2).** Every PANIC component is a managed serverless
+Not used, on purpose: **a VPC with a NAT gateway.** Every PANIC component is a managed serverless
 service reached over AWS's network with IAM, so nothing would run inside the VPC, and a NAT gateway alone is about
 $32 a month. With real fleet data, the next step would be a VPC with PrivateLink endpoints.
 **A DynamoDB lock table for state.** Terraform 1.10+ locks state with a file in S3 (`use_lockfile`); the
-lock table Lab 1 used is deprecated.
+lock table older setups use is deprecated.
 
 ## Building PANIC in the host account (once)
 
@@ -164,7 +164,7 @@ hyperparameters, the split, the XGBoost version, cross-validated and held-out me
 From a laptop: `pip install -r requirements-mlflow.txt`, set `MLFLOW_TRACKING_URI` to the App ARN, then
 `python ml/train.py ...` or `python ml/evaluation_study.py --seeds 5` (experiment `panic-evaluation-study`: every
 model, split and test ratio side by side). For offline work use `sqlite:///build/mlflow.db` and `mlflow ui`.
-This is the serverless MLflow App (no charge), not the MLflow Tracking Server ($0.60 an hour) that Lab 3 warns about.
+This is the serverless MLflow App (no charge), not the MLflow Tracking Server ($0.60 an hour).
 
 ## Evidently
 
@@ -186,9 +186,9 @@ them can't write to `.github/`).
   PendingManualApproval). `infra/train.ps1` does the same from a laptop. It signs in to AWS with GitHub's OIDC token for the `panic-github-deploy` role, which
   can only upload the two code files and start and watch `panic-training`.
 
-### CodePipeline (Lab 4), since Dec 13
+### CodePipeline, since Dec 13
 
-`tf.ps1 apply` also builds the `panic-cicd` CloudFormation stack from the repo-root `pipeline.yaml`, the class's
+`tf.ps1 apply` also builds the `panic-cicd` CloudFormation stack from the repo-root `pipeline.yaml`, a
 template layout: CodeBuild project `panic-ci` (runs `buildspec.yml`), pipeline `panic-cicd` (Source, Build,
 ManualApproval), approvals topic `panic-model-approvals` (alert_emails are subscribed) and the
 `panic-ci-build-failure` alarm. A push to `main` that changes the model code (`ml/train.py`, `ml/tracking.py`,

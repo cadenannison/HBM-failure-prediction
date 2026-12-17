@@ -37,9 +37,9 @@ foreach ($l in "row","col","bank") { $u = aws sagemaker describe-model-package -
 foreach ($l in "row","col","bank") { aws sagemaker update-model-package --model-package-arn "$Pkg/panic-$l/$V" --model-approval-status Approved --approval-description "Approved for shadow: recipe v4, episode-safe split, lift above 10, precision floor met on held-out episodes" }
 
 # ---- 2. Shadow endpoints with v4 (scored beside v3, never acted on) ----
-foreach ($l in "row","col","bank") { aws sagemaker create-model --model-name "panic-$l-v$V" --execution-role-arn $Role --primary-container "ModelPackageName=$Pkg/panic-$l/$V" --tags Key=project,Value=panic Key=course,Value=cs401r --query ModelArn --output text }
-foreach ($l in "row","col","bank") { aws sagemaker create-endpoint-config --endpoint-config-name "panic-$l-v$V" --production-variants "VariantName=AllTraffic,ModelName=panic-$l-v$V,ServerlessConfig={MemorySizeInMB=2048,MaxConcurrency=5}" --tags Key=project,Value=panic Key=course,Value=cs401r --query EndpointConfigArn --output text }
-foreach ($l in "row","col","bank") { aws sagemaker create-endpoint --endpoint-name "panic-$l-shadow" --endpoint-config-name "panic-$l-v$V" --tags Key=project,Value=panic Key=course,Value=cs401r --query EndpointArn --output text }
+foreach ($l in "row","col","bank") { aws sagemaker create-model --model-name "panic-$l-v$V" --execution-role-arn $Role --primary-container "ModelPackageName=$Pkg/panic-$l/$V" --tags Key=project,Value=panic --query ModelArn --output text }
+foreach ($l in "row","col","bank") { aws sagemaker create-endpoint-config --endpoint-config-name "panic-$l-v$V" --production-variants "VariantName=AllTraffic,ModelName=panic-$l-v$V,ServerlessConfig={MemorySizeInMB=2048,MaxConcurrency=5}" --tags Key=project,Value=panic --query EndpointConfigArn --output text }
+foreach ($l in "row","col","bank") { aws sagemaker create-endpoint --endpoint-name "panic-$l-shadow" --endpoint-config-name "panic-$l-v$V" --tags Key=project,Value=panic --query EndpointArn --output text }
 foreach ($l in "row","col","bank") { aws sagemaker wait endpoint-in-service --endpoint-name "panic-$l-shadow"; if ($LASTEXITCODE -eq 0) { "panic-$l-shadow is InService" } else { "panic-$l-shadow FAILED" } }
 $T = @{}; foreach ($l in "row","col","bank") { $u = aws sagemaker describe-model-package --model-package-name "$Pkg/panic-$l/$V" --query ModelMetrics.ModelQuality.Statistics.S3Uri --output text; $T[$l] = ((aws s3 cp $u - | Out-String) | ConvertFrom-Json).alert_threshold }; $T
 

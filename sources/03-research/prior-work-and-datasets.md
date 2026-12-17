@@ -29,7 +29,7 @@ Conclusion: Calchas is the only public HBM dataset with correctable errors, addr
 ## Why it matters now
 
 - Meta Llama 3 405B, 54 days on 16,384 H100s: 419 unexpected interruptions, 72 from HBM3 (17.2%), roughly one interruption every 3 hours.
-- HBM supply is tight and expected to stay that way through at least 2027, so fleets are run harder and longer (Dr. T's point).
+- HBM supply is tight and expected to stay that way through at least 2027, so fleets are run harder and longer.
 
 ## Sources
 

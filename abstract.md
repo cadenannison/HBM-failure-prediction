@@ -1,4 +1,4 @@
-#Abstract
+# Abstract
 PANIC (Predictive Anomaly Notification for Interposer Components) is an early-warning system designed to reduce disruptions caused by high-bandwidth memory (HBM) failures in large AI training clusters. An HBM failure can interrupt a distributed training job and waste substantial compute capacity. PANIC uses memory-error histories, temperature, and power measurements to identify components at risk before an uncorrectable error occurs.
 
 The system combines an AWS data pipeline, machine-learning inference, and an auditable action workflow. Telemetry is validated and loaded into a feature store, while separate models score memory rows, columns, and banks. Models are evaluated on held-out failure episodes and pass quality gates before deployment. The demonstration automates simulated row and column actions while requiring human approval for bank isolation. Monitoring tracks data quality, feature drift, prediction performance, and workflow reliability. In a recorded 24-hour demonstration, all hourly workflows succeeded, averaging approximately 93 seconds per execution.

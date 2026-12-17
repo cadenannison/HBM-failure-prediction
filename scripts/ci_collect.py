@@ -1,7 +1,6 @@
 """Collect what one panic-training run produced, for CodeBuild's model gates (buildspec.yml, build phase).
 
-The class's Lab 4 buildspec downloads the run's evaluation_metrics.json and model artifact, attaches lineage, and
-then runs tests/test_model.py against them. PANIC trains four levels in one run, so this does the downloading for
+The model gates need each run's evaluation_metrics.json, model artifact and lineage. PANIC trains four levels in one run, so this does the downloading for
 each level and leaves the judging to tests/gates/test_model_gate.py:
 
     python scripts/ci_collect.py --execution-arn <arn> --out /tmp/gates --registered-out /tmp/registered.txt \
@@ -15,7 +14,7 @@ and lists every package ARN this run registered in --registered-out, so post_bui
 A level whose Register step did not run (the pipeline's own lift and recall check stopped it) is written with
 "registered": false.
 
-Lineage (the class's scripts/lab4-lineage.py): with --commit, each registered version also records ci_commit,
+Lineage: with --commit, each registered version also records ci_commit,
 ci_build and pipeline_execution in its CustomerMetadataProperties, next to the git_commit and training_data the
 pipeline definition already records. The existing properties are read and sent back with the new ones, so nothing
 the pipeline wrote is lost.

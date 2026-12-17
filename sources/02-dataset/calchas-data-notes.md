@@ -1,9 +1,9 @@
 # Calchas HBM error dataset: notes
 
-- Repo: https://github.com/wrl297/Calchas (linked here as the `Calchas/` submodule, commit 9d3955c)
-- Data: copied exactly from that commit into `calchas-data/`, so it's here even without the submodule
+- Repo: https://github.com/wrl297/Calchas
+- Data: copied exactly from commit 9d3955c into `calchas-data/`
 - Paper: Wu et al., "Removing Obstacles before Breaking Through the Memory Wall: A Close Look at HBM Errors in the Field," USENIX ATC 2024. https://usenix.org/system/files/atc24-wu-ronglong.pdf
-- License: none stated. Cite the paper; coursework use only.
+- License: none stated, so reuse rights are unclear. Cite the paper.
 - Decision: this is the **only** real dataset for PANIC. SmartMem (DDR4) was dropped. Scale comes from a synthetic fleet simulator tuned to these patterns.
 
 ## Raw log: `calchas-data/raw_data/dataset(opensource).csv`
@@ -47,8 +47,8 @@ python baseline.py "calchas-data/processed_data"
 
 Result (Oct 30): row-level F1 about 0.69. Prints rows, positives, precision, recall and F1 for each level.
 
-## How it scales (for the design doc)
+## How it scales
 
 - The full Calchas collection behind the paper is about 460M events (about 630K per day); only this sample is public.
-- The scale test in the Gantt chart targets 630K errors per day through Kinesis.
+- The planned scale test targets 630K errors per day through Kinesis.
 - Fleet sizes: H100 = 5 HBM3 stacks, B200 = 8. Meta's 16,384-GPU cluster ≈ 82K stacks. xAI Colossus 1 ≈ 1.3M stacks.

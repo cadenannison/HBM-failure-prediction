@@ -5,7 +5,7 @@ changes a model, a threshold or an approval and healthy hardware gets drained, o
 availability (scores arrive too late to act on). Every component runs under its own least-privilege role, every
 human action goes through IAM-signed requests and lands in an append-only audit table, and nothing in the pipeline can
 approve a model. The two biggest open gaps are account hygiene, not design: three team admin users without MFA and
-an old lab admin user with a long-lived access key. The class's Lab 5 format: STRIDE threat model, data
+an old admin user with a long-lived access key. It covers a STRIDE threat model, data
 classification, privacy impact.
 
 ## STRIDE threat model
@@ -20,7 +20,7 @@ classification, privacy impact.
 | CI credentials leak from GitHub and are used against the account. | Information disclosure | L | H | No AWS keys are stored in GitHub. CodePipeline pulls through a CodeConnections app; GitHub Actions signs in with short-lived OIDC tokens limited to `main`. | `aws_codeconnections_connection`, `infra/iam/github-deploy-trust.json` (repo and branch conditions); gitleaks in CI. |
 | A burst of requests or a stuck workflow delays the hourly scores past the point where a warning helps. | Denial of service | M | H | Serverless endpoints with capped concurrency; the scorer catches up every unscored hour; freshness SLO with alarms on failed, missed and slow runs. | `endpoint_max_concurrency` (Terraform), `panic-hourly-failed/missed/slow` alarms, SLO 1 in [slo.md](slo.md). API Gateway default throttling only (gap: no per-caller limit). |
 | A compromised Lambda or CI job widens its own access. | Elevation of privilege | L | H | One role per component with only its actions and prefixes; roles cannot pass roles they do not need; CodeBuild cannot create or update the training pipeline (Terraform owns it). | `infra/iam/*.json` plus `execution-boundaries.tf`; `tests/test_cicd.py` fails if CodeBuild gains `CreatePipeline`, `UpdatePipeline` or `iam:PassRole`. |
-| A person with an admin user and no MFA, or a leaked long-lived key, changes anything. | Elevation of privilege | M | H | Turn on MFA for every human user; delete the lab user's access key; use `aws login` sessions instead of keys. | IAM. **Open:** at last inventory (Dec 13) three PANIC admin users had no MFA and the lab admin user had an active access key. Root has MFA. |
+| A person with an admin user and no MFA, or a leaked long-lived key, changes anything. | Elevation of privilege | M | H | Turn on MFA for every human user; delete the old user's access key; use `aws login` sessions instead of keys. | IAM. **Open:** at last inventory (Dec 13) three PANIC admin users had no MFA and the old admin user had an active access key. Root has MFA. |
 
 ## Data classification
 
