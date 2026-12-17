@@ -1,14 +1,14 @@
 line_item,category,usage_quantity,unit,rate_usd,monthly_cost_usd,source,assumption
-SageMaker training and evaluation (CI runs),Compute (training),8,pipeline runs,0.02,0.16,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026); buildspec.yml","Eight CodePipeline runs a month (pushes that change ml/ or the gates). Four levels on Spot ml.m5.large plus evaluation, about $0.02 a run as measured."
-"Serverless inference, 3 live + 3 shadow",Compute (inference),1,month at one call an hour per endpoint,0.2,0.2,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)","Upper bound at $0.00004 per second at 2 GB; the 150,000-second free tier is ignored."
+SageMaker training and evaluation (CI runs),Compute (training),8,pipeline runs,0.02,0.16,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026); buildspec.yml","Eight CodePipeline runs a month (pushes that change ml/ or the gates). Four levels on Spot ml.m5.large plus evaluation, about $0.02 a run as measured before the Clean and Prep steps, which add under a cent."
+"Serverless inference, 3 live + demo",Compute (inference),1,month at one call an hour per endpoint,0.2,0.2,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)","Upper bound at $0.00004 per second at 2 GB; the 150,000-second free tier is ignored. A shadow model would add three endpoints."
 Glue data contract (Python shell),"Data pipeline, storage and transfer",730,hourly runs,0.00045833,0.334581,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)",0.0625 DPU x 1-minute minimum x $0.44 per DPU-hour.
 Feature Store online writes and reads,"Data pipeline, storage and transfer",274000,requests,2.1898e-06,0.600005,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)","About 274,000 writes and reads a month at $1.25 per million write units and $0.25 per million read units."
 S3 requests and storage,"Data pipeline, storage and transfer",30,days,0.0333,0.999,Cost Explorer run rate (docs/cost.md section 1),"About $0.033 a day, mostly listings and small files."
 CodePipeline artifacts bucket,"Data pipeline, storage and transfer",1,month,0.01,0.01,S3 pricing; modules/cicd lifecycle,"Source zips and reports, expired after 30 days."
 Step Functions state transitions,Platform and tooling,12000,transitions,2.5e-05,0.3,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)","$0.025 per 1,000; hourly runs plus actions."
 Lambda compute,Platform and tooling,10000,GB-seconds,1.66667e-05,0.166667,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)","Tick, scorer and monitor."
-CloudWatch custom metrics,Platform and tooling,53,metric months,0.3,15.9,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)",63 metrics less 10 free. Trimming to the 15 the alarms read saves about $12 (docs/cost.md).
-CloudWatch alarms (panic-*),Platform and tooling,8,alarm metric months,0.1,0.8,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)",As costed in docs/cost.md: 18 alarm metrics less 10 free.
+CloudWatch custom metrics,Platform and tooling,45,metric months,0.3,13.5,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)","55 metrics less 10 free: data quality 9, scoring 15, monitoring 24, Evidently 6, CI 1. A running shadow model adds 15 (about $4.50). Trimming to the 21 the alarms read saves about $10 (docs/cost.md)."
+CloudWatch alarms (panic-*),Platform and tooling,15,alarm metric months,0.1,1.5,"docs/cost.md section 2 (AWS list prices us-east-1, Dec 2026)",8 alarms reading 25 metrics (infra/monitoring/alarms/) less 10 free.
 CloudWatch alarm panic-ci-build-failure,Platform and tooling,1,alarm months,0.1,0.1,CloudWatch pricing,One standard-resolution alarm (pipeline.yaml).
 Daily Evidently drift report,Platform and tooling,1.5,instance hours,0.05,0.075,"SageMaker Processing ml.t3.medium list price (class Lab 7 rate pull, 2026-11-29)",30 runs at about 3 minutes each; PANIC's run time not yet measured.
 MLflow App panic-mlflow,Platform and tooling,1,app month,0.0,0.0,"AWS News Blog, serverless MLflow",Serverless MLflow is offered at no additional cost; artifacts land in the data bucket.
@@ -19,11 +19,11 @@ Model approvals and weekly review,Human labor,2,staff hours,80,160,Class Lab 7 r
 Compute (training) subtotal,Reconciliation,0,reference USD,0.16,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
 Compute (inference) subtotal,Reconciliation,0,reference USD,0.2,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
 "Data pipeline, storage and transfer subtotal",Reconciliation,0,reference USD,1.943586,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
-Platform and tooling subtotal,Reconciliation,0,reference USD,19.137667,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
-Human labor subtotal,Reconciliation,0,reference USD,160,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
-AWS platform total,Reconciliation,0,reference USD,21.441253,0,docs/cost-model.csv arithmetic,Everything except human labor.
-Total cost of ownership,Reconciliation,0,reference USD,181.441253,0,docs/cost-model.csv arithmetic,Platform plus people; people dominate at demo scale.
-"AWS cost per 1,000 scored snapshots",Reconciliation,0,reference USD,0.078324,0,docs/cost-model.csv arithmetic,"375 snapshots an hour x 730 hours = 273,750 a month."
-CI/CD share of AWS platform,Reconciliation,0,reference USD,0.091692,0,docs/cost-model.csv arithmetic,"CodeBuild, CodePipeline, CI alarm, artifacts bucket and the training runs CI starts."
-Platform after the metric trim,Reconciliation,0,reference USD,7.041253,0,docs/cost-model.csv arithmetic,docs/cost.md: keep the 15 alarm metrics (5 billable after the free 10).
+Platform and tooling subtotal,Reconciliation,0,reference USD,17.437667,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
+Human labor subtotal,Reconciliation,0,reference USD,160.0,0,docs/cost-model.csv arithmetic,Sum of the lines above in this category.
+AWS platform total,Reconciliation,0,reference USD,19.741253,0,docs/cost-model.csv arithmetic,Everything except human labor.
+Total cost of ownership,Reconciliation,0,reference USD,179.741253,0,docs/cost-model.csv arithmetic,Platform plus people; people dominate at demo scale.
+"AWS cost per 1,000 scored snapshots",Reconciliation,0,reference USD,0.072114,0,docs/cost-model.csv arithmetic,"375 snapshots an hour x 730 hours = 273,750 a month."
+CI/CD share of AWS platform,Reconciliation,0,reference USD,0.099588,0,docs/cost-model.csv arithmetic,"CodeBuild, CodePipeline, CI alarm, artifacts bucket and the training runs CI starts."
+Platform after the metric trim,Reconciliation,0,reference USD,9.541253,0,docs/cost-model.csv arithmetic,docs/cost.md: keep the 21 metrics the alarms read (11 billable after the free 10).
 Value of one avoided crash,Reconciliation,0,reference USD,65536,0,docs/cost-model.csv arithmetic,"16,384 GPUs x 1 hour x $4 (docs/cost.md section 4)."
