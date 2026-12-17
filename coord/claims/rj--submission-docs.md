@@ -7,7 +7,7 @@ branch: rj/submission-docs
 stage: docs
 issue: (none)
 started: 2026-12-16
-expires: 2026-12-18
+expires: 2026-12-19
 tests: new-only
 paths:
 - README.md
@@ -17,3 +17,4 @@ paths:
 - docs/value-scorecard.md
 - docs/architecture.md
 - docs/deliverables/**
+- docs/design-document.md
