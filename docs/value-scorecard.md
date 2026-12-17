@@ -1,7 +1,7 @@
 # PANIC value scorecard
 
-**Bottom line.** At demo scale PANIC costs about **$21 a month** on AWS ($0.08 per 1,000 scored snapshots) and about
-**$181** with the two staff hours a month that approvals take. One avoided HBM crash on a Llama-scale job is worth
+**Bottom line.** At demo scale PANIC costs about **$20 a month** on AWS ($0.07 per 1,000 scored snapshots) and about
+**$180** with the two staff hours a month that approvals take. One avoided HBM crash on a Llama-scale job is worth
 about **$65,500**, so it pays for itself if it stops one crash a year. What is proven is the model layer (offline,
 episode-safe); everything above it is designed and instrumented but not yet measured on a real fleet. The class's
 Lab 7 format: a metric pyramid, unit economics from the line-item model in [cost-model.csv](cost-model.csv), an
@@ -34,19 +34,20 @@ crash lost (the 1-hour assumption).
 
 ## 2. Unit economics
 
-From [cost-model.csv](cost-model.csv) (AWS list prices, us-east-1, December 2026; free tiers ignored).
+From [cost-model.csv](cost-model.csv) (AWS list prices, us-east-1, December 2026; free tiers ignored except
+CloudWatch's 10 metrics and 10 alarm metrics).
 
 | Unit | Value | How |
 |---|---|---|
-| AWS cost per month, demo (375 snapshots an hour) | $21.44 | Sum of the platform lines |
-| AWS cost per 1,000 scored snapshots | $0.078 | $21.44 / 273,750 snapshots a month |
-| Total cost of ownership per month | $181.44 | Platform plus 2 staff hours at $80 |
-| CI/CD share of AWS cost | 9% | CodeBuild, CodePipeline, CI alarm, artifacts, the training runs CI starts |
-| Biggest single line | CloudWatch custom metrics, $15.90 | 53 billable metrics; trimming to the alarm metrics brings AWS to about $7 |
+| AWS cost per month, demo (375 snapshots an hour) | $19.74 | Sum of the platform lines, no shadow model running |
+| AWS cost per 1,000 scored snapshots | $0.072 | $19.74 / 273,750 snapshots a month |
+| Total cost of ownership per month | $179.74 | Platform plus 2 staff hours at $80 |
+| CI/CD share of AWS cost | 10% | CodeBuild, CodePipeline, CI alarm, artifacts, the training runs CI starts |
+| Biggest single line | CloudWatch custom metrics, $13.50 | 45 billable metrics; trimming to the alarm metrics brings AWS to about $10 |
 | Cost per training run (all four levels) | about $0.02 training + $0.15 CodeBuild + $0.06 CodePipeline | Spot ml.m5.large; 30 build minutes; 31 action minutes |
 | At fleet scale (240,000 snapshots an hour) | about $125 a month, $0.0007 per 1,000 snapshots | [scaling.md](scaling.md), [cost.md](cost.md) section 3 |
 | Value of one avoided crash | $65,536 | 16,384 GPUs x 1 hour x $4 |
-| Breakeven | One avoided crash every 30 years at demo TCO; precision 10% per alert | $65,536 / $181 a month; (1 - P) / P = 9 |
+| Breakeven | One avoided crash every 30 years at demo TCO; precision 10% per alert | $65,536 / $180 a month; (1 - P) / P = 9 |
 
 The economics are dominated by people at demo scale and by Glue and the online store at fleet scale; the models
 themselves are the cheapest part (serverless endpoints idle between hourly batches).
@@ -59,7 +60,7 @@ themselves are the cheapest part (serverless endpoints idle between hourly batch
 | Is it honest about how well? | **Yes.** Real failure ratio, episode-safe split; the paper's numbers reproduced and explained | [evaluation.md](evaluation.md) sections 1 and 2 |
 | Can a bad model reach production? | **No.** Pipeline gate, CI pytest gates, automatic rejection on a red build, then a person approves | `buildspec.yml`, `tests/gates`, [slo.md](slo.md) promotion gate |
 | Is it reliable? | Four SLOs with error budgets, nine alarms, tiered runbook | [slo.md](slo.md), [runbook.md](runbook.md) |
-| What does it cost? | About $21 a month AWS; about $125 a month at fleet scale | [cost-model.csv](cost-model.csv), [cost.md](cost.md) |
+| What does it cost? | About $20 a month AWS; about $125 a month at fleet scale | [cost-model.csv](cost-model.csv), [cost.md](cost.md) |
 | Is it worth it? | Modeled $1.2M to $2.0M saved per Llama-scale run; not yet measured live | [cost.md](cost.md) section 4 |
 | Biggest risk | Transfer: trained on HBM2 telemetry from one cluster; must be retrained on the target fleet before acting | [evaluation.md](evaluation.md) |
 
