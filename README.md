@@ -7,8 +7,10 @@ Built in Fall 2026 by RJ Gammoh, Tom Esplin, Caden Annison, and Joe Gerard.
 ## Explore the project
 
 - [Abstract](abstract.md)
+- [Design document](docs/design-document.md)
 - [Live demo](https://panic-kappa.vercel.app/) — password protected; ask the team for access.
-- [Project slide deck](https://docs.google.com/presentation/d/1xM-EsMViAZMKFt2WHN2yqwXHJ81HBHoR-Ut1YGrP-xo/edit?slide=id.h69ac0e9aff88bc21_0_3#slide=id.h69ac0e9aff88bc21_0_3)
+- [Project slide deck](docs/deliverables/PANIC_Presentation.pdf) ([Google Slides](https://docs.google.com/presentation/d/1xM-EsMViAZMKFt2WHN2yqwXHJ81HBHoR-Ut1YGrP-xo/edit?slide=id.h69ac0e9aff88bc21_0_3#slide=id.h69ac0e9aff88bc21_0_3))
+- [Demo script](docs/deliverables/demo-script.md)
 - [Demo video](https://drive.google.com/file/d/1GaamJooWJydZ-TbzLihbs_1L_KATh2nP/view?usp=sharing)
 - [Architecture](docs/architecture.md) · [Evaluation](docs/evaluation.md) · [Cost and projected value](docs/cost.md) · [Evidence](docs/evidence/)
 

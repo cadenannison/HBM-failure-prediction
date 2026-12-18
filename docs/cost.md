@@ -1,14 +1,14 @@
 # PANIC cost: what it cost, what it costs to run, and what it is worth
 
-**Bottom line.** Building PANIC has used about **$0.45** of AWS so far (usage before credits). Running the demo costs
-about **$19 a month** at list prices, and 86% of that is CloudWatch custom metrics, which a small change cuts to about
-$4. At fleet scale the at-scale design ([scaling.md](scaling.md)) costs about **$125 a month** for a Calchas-sized
-fleet and about **$640 a month** for a next-generation cluster. One avoided HBM crash on a Llama-scale job is worth
-about $65,000, so the system pays for itself many times over; the honest models still save **$1.2M to $2.0M per
-Llama-scale run**.
+**Bottom line.** Building and running PANIC has used about **$1.00** of AWS so far (usage before credits). At list
+prices the demo costs about **$20 a month**, and about two thirds of that is CloudWatch custom metrics, which a small
+change cuts to about $10 in total. At fleet scale the design in [scaling.md](scaling.md) costs about **$125 a month**
+for a Calchas-sized fleet and about **$640 a month** for a next-generation cluster, or up to about $710 and $4,380 as
+conservative planning budgets (section 3). One avoided HBM crash on a Llama-scale job is worth about $65,000 if it
+saves one hour, so our models would save a modeled **$1.2M to $2.0M per Llama-scale run**.
 
-Prices are AWS us-east-1 on-demand list prices checked in December 2026 (sources at the end). Free-tier allowances
-are ignored, so these are upper bounds. Re-check in the AWS Pricing Calculator before quoting.
+Prices are AWS us-east-1 on-demand list prices checked in December 2026 (sources at the end). Free tiers are ignored,
+except CloudWatch's 10 free metrics and 10 free alarm metrics. Re-check in the AWS Pricing Calculator before quoting.
 
 ## 1. What we actually spent
 
@@ -26,44 +26,48 @@ From Cost Explorer, usage only (credits excluded), by service:
 | | AWS Cost Explorer (our own queries, $0.01 each) | 0.040 |
 | | Amazon S3 | 0.033 |
 | | AWS Glue | 0.004 |
-| | **December so far** | **0.14** |
-| **To date** | | **about 0.45** |
+| | **First account subtotal** | **0.45** |
+| December 13 to 16, host account (AWS Budgets) | All services | 0.55 |
+| **To date** | | **about 1.00** |
 
-Lambda, Step Functions, DynamoDB, API Gateway, SNS and EventBridge Scheduler did not register a cent; they are
-inside their free tiers or under a tenth of a cent.
+In the first account, Lambda, Step Functions, DynamoDB, API Gateway, SNS and EventBridge Scheduler did not register a
+cent; they are inside their free tiers or under a tenth of a cent. The host account's figure is the AWS Budgets reading
+in [20-aws-budget.png](../screenshots/20-aws-budget.png), which also forecasts $0.84 for all of December. Billing data
+lags by up to a day, and first-account usage after December 2 is not included.
 
 ## 2. Running the demo: monthly run rate
 
-375 snapshots an hour, one hourly workflow, 730 hours a month, measured durations from [scaling.md](scaling.md).
+375 snapshots an hour, one hourly workflow, 730 hours a month, measured durations from [scaling.md](scaling.md). This
+is the stack as deployed on December 16, with no shadow model running. Every line item with its rate, source and
+assumption: [cost-model.csv](cost-model.csv); what the numbers mean for the case:
+[value-scorecard.md](value-scorecard.md).
 
 | Service | What drives it | Basis | USD a month |
 |---|---|---|---|
-| CloudWatch custom metrics | 63 metrics (9 data quality, 21 scoring, 33 monitoring) | (63 - 10 free) x $0.30 | **15.90** |
-| CloudWatch alarms | 6 alarms watching 18 metrics | (18 - 10 free) x $0.10 | 0.80 |
-| S3 | Requests, mostly listings and small files | Cost Explorer run rate, about $0.033 a day | 1.00 |
+| CloudWatch custom metrics | 55 metrics (9 data quality, 15 scoring, 24 monitoring, 6 Evidently, 1 CI) | (55 - 10 free) x $0.30 | **13.50** |
+| CloudWatch alarms | 9 alarms reading 26 metrics | (26 - 10 free) x $0.10 | 1.60 |
+| CodeBuild | 8 model-code pushes, 240 build minutes | 240 x $0.005 | 1.20 |
+| S3 | Requests, mostly listings and small files | Cost Explorer run rate, about $0.033 a day | 1.01 |
 | SageMaker Feature Store | About 274,000 online writes and reads a month | $1.25 per million write units, $0.25 per million read units | 0.60 |
+| CodePipeline | 8 runs, 248 action minutes | 248 x $0.002; manual approval is free | 0.50 |
 | AWS Glue | 730 runs, Python shell at 0.0625 DPU, billed 1 minute minimum | 730 x 1/60 h x 0.0625 x $0.44 | 0.33 |
-| Step Functions | About 12,000 state transitions (hourly runs plus actions) | $0.025 per 1,000 | 0.29 |
-| SageMaker serverless inference | 6 endpoints (3 live, 3 shadow), one call an hour each | $0.00004 per second at 2 GB | under 0.20 |
+| Step Functions | About 12,000 state transitions (hourly runs plus actions) | $0.025 per 1,000 | 0.30 |
+| SageMaker serverless inference | 4 endpoints (3 live, 1 demo), one call an hour on each live one | $0.00004 per second at 2 GB | under 0.20 |
 | Lambda | About 10,000 GB-seconds (tick, scorer, monitor) | $0.0000166667 per GB-second | 0.17 |
-| SageMaker training and evaluation | About 4 pipeline runs, spot ml.m5.large and ml.t3.medium | about $0.02 a run | 0.08 |
+| SageMaker training and evaluation | 8 pipeline runs, spot ml.m5.large and ml.t3.medium | about $0.02 a run | 0.16 |
+| Evidently drift report | 30 short processing runs on ml.t3.medium | 1.5 hours x $0.05 | 0.08 |
 | DynamoDB, SQS, API Gateway, SNS, Scheduler, logs | Tiny volumes | | under 0.10 |
-| **Total** | | | **about 19.50** |
+| **Total** | | | **about 20** |
+
+**A shadow rollout adds about $4.50 a month** while it runs: 15 more custom metrics, plus three idle serverless
+endpoints that cost pennies. The serverless MLflow App adds nothing.
 
 **The biggest line item is monitoring, not machine learning.** CloudWatch charges per custom metric per month,
-whatever the traffic. The fix: keep the 15 metrics the alarms read (quarantined and received rows, true positives,
-false negatives, drift, per level) and move the rest to the structured logs the Lambdas already write, charted with
-CloudWatch Logs Insights widgets (charged per GB scanned, pennies here). That brings the demo to about **$4 a month**.
-At fleet scale the metric count stays the same (it is per level, not per component), so it stops mattering.
-
-**CI/CD (added Dec 13).** CodePipeline `panic-cicd` and CodeBuild `panic-ci` add about **$1.80 a month** at eight
-model-code pushes a month (240 build minutes at $0.005, 248 action minutes at $0.002, one alarm; manual approval is
-free), plus about $0.02 of training per run. The serverless MLflow App adds nothing. Every line item with its rate,
-source and assumption, in [cost-model.csv](cost-model.csv); what the numbers mean for the
-case: [value-scorecard.md](value-scorecard.md).
-
-**Short-term run rate:** another 15 days at the current rate is about $10, keeping the total near
-**$10 to $11** of usage. Teardown after December 17 is in the runbook.
+whatever the traffic. The fix: keep the 21 metrics the alarms read (quarantined and received rows, parts scored,
+alerts, true positives, false negatives, drift, per level) and move the rest to the structured logs the Lambdas
+already write, charted with CloudWatch Logs Insights widgets (charged per GB scanned, pennies here). That brings the
+demo to about **$10 a month**. At fleet scale the metric count stays the same (it is per level, not per component), so
+it stops mattering.
 
 ## 3. At fleet scale: monthly cost of the design in scaling.md
 
@@ -84,6 +88,17 @@ case: [value-scorecard.md](value-scorecard.md).
 | S3 storage and requests | | 5 | | 40 |
 | Operator app on App Runner with Cognito | | 30 | | 50 |
 | **Total per month** | | **about 125** | | **about 640** |
+
+**Planning budgets.** The totals above are the expected cost of the design. A conservative budget for the same design,
+the one on the "Scaling price: by component" slide, is higher for three reasons:
+
+| What the budget adds | 240,000 snapshots/h | 2.4 million snapshots/h |
+|---|---|---|
+| Expected cost (table above) | 125 | 640 |
+| Write every snapshot to the online store, not about 10% of components | +197 | +1,971 |
+| Wider allowances for ingest, logs, security, backups, portal and CI | +224 | +758 |
+| 30% contingency | +164 | +1,011 |
+| **Planning budget per month** | **about 710** | **about 4,380** |
 
 The design choice the prices changed: we expected always-on endpoints at scale, but three ml.c5.xlarge instances
 cost about **$450 a month** ($0.204 an hour each) to sit mostly idle between hourly batches, against about **$2 to

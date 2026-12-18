@@ -4,7 +4,7 @@
 it against a data contract and scores it with that level's XGBoost model on a serverless SageMaker endpoint. Then it
 acts on the risky parts: rows and columns are retired automatically, and a bank waits for a person to approve.
 Everything runs serverless in one AWS account (`701145280839`, us-east-1), Terraform builds all of it from an empty
-account, and it costs about **$21 a month** at demo scale.
+account, and it costs about **$20 a month** at demo scale.
 
 ![PANIC architecture, as built](architecture.png)
 
@@ -141,7 +141,7 @@ The full projection, the at-scale design and its diagram are in [scaling.md](sca
 | Model compute an hour | 12 ms per call | About 20 s | About 3 min |
 | What breaks first | Nothing | The Glue job's one `PutRecord` per row: about 3.7 hours of work for every hour of data | The same, plus the 15-minute Lambda limit on online-store reads |
 | What breaks on people | Nothing | About 100 bank approvals an hour | About 1,000 an hour |
-| Cost a month | About $21 | About $125 | About $640 |
+| Cost a month | About $20 | About $125 | About $640 |
 
 The at-scale design changes six things:
 
