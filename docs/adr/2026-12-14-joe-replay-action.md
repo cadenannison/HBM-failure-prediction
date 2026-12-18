@@ -23,7 +23,7 @@ The AWS demo-action route, IAM permissions and email subscribers must be reviewe
 
 ## Addendum 2026-12-14: hosted copy behind a shared password
 
-Status: proposed. This supersedes the local-only limit above for the class demo, at Joe's direction ("password protect the page, the less overhead the better").
+Status: proposed. This supersedes the local-only limit above for the demo, at Joe's direction ("password protect the page, the less overhead the better").
 
 ### Decision
 
@@ -31,7 +31,7 @@ A hosted copy may run the same real bank actions when all of these hold: `DEMO_P
 
 ### Why
 
-The professor needs to try the demo without an AWS login. A shared password keeps the open web out, while the guardrails (demo-only identity, `demo-bank-` prefix, caps, same-origin check) bound what someone who knows it can do.
+Outside reviewers need to try the demo without an AWS login. A shared password keeps the open web out, while the guardrails (demo-only identity, `demo-bank-` prefix, caps, same-origin check) bound what someone who knows it can do.
 
 ### Consequences
 

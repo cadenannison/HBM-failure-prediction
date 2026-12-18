@@ -48,7 +48,7 @@ resource "aws_s3_bucket_public_access_block" "data" {
   restrict_public_buckets = true
 }
 
-# Lab 2: lifecycle rules. Old object versions and abandoned uploads are the only things that grow without bound.
+# Lifecycle rules. Old object versions and abandoned uploads are the only things that grow without bound.
 resource "aws_s3_bucket_lifecycle_configuration" "data" {
   bucket = aws_s3_bucket.data.id
 

@@ -25,9 +25,9 @@ foreach ($l in "row","col","bank") { $u = aws sagemaker describe-model-package -
 foreach ($l in "row","col","bank") { aws sagemaker update-model-package --model-package-arn "$Pkg/panic-$l/$V" --model-approval-status Approved --approval-description "Approved: test F1 above the 0.40 gate; bundle checked before deploy" }
 
 # Deploy (first time: create-endpoint; later versions: update-endpoint switches with no downtime)
-foreach ($l in "row","col","bank") { aws sagemaker create-model --model-name "panic-$l-v$V" --execution-role-arn $Role --primary-container "ModelPackageName=$Pkg/panic-$l/$V" --tags Key=project,Value=panic Key=course,Value=cs401r }
-foreach ($l in "row","col","bank") { aws sagemaker create-endpoint-config --endpoint-config-name "panic-$l-v$V" --production-variants "VariantName=AllTraffic,ModelName=panic-$l-v$V,ServerlessConfig={MemorySizeInMB=2048,MaxConcurrency=5}" --tags Key=project,Value=panic Key=course,Value=cs401r }
-foreach ($l in "row","col","bank") { aws sagemaker create-endpoint --endpoint-name "panic-$l" --endpoint-config-name "panic-$l-v$V" --tags Key=project,Value=panic Key=course,Value=cs401r }
+foreach ($l in "row","col","bank") { aws sagemaker create-model --model-name "panic-$l-v$V" --execution-role-arn $Role --primary-container "ModelPackageName=$Pkg/panic-$l/$V" --tags Key=project,Value=panic }
+foreach ($l in "row","col","bank") { aws sagemaker create-endpoint-config --endpoint-config-name "panic-$l-v$V" --production-variants "VariantName=AllTraffic,ModelName=panic-$l-v$V,ServerlessConfig={MemorySizeInMB=2048,MaxConcurrency=5}" --tags Key=project,Value=panic }
+foreach ($l in "row","col","bank") { aws sagemaker create-endpoint --endpoint-name "panic-$l" --endpoint-config-name "panic-$l-v$V" --tags Key=project,Value=panic }
 # later: aws sagemaker update-endpoint --endpoint-name "panic-$l" --endpoint-config-name "panic-$l-v$V"
 foreach ($l in "row","col","bank") { aws sagemaker wait endpoint-in-service --endpoint-name "panic-$l"; if ($LASTEXITCODE -eq 0) { "panic-$l is InService" } else { "panic-$l FAILED" } }
 

@@ -1,5 +1,5 @@
 <#
-  PANIC local validation (class Labs 1 and 2, make local-validate): apply the storage and IAM modules to LocalStack,
+  PANIC local validation (make local-validate): apply the storage and IAM modules to LocalStack,
   check what they built, save the output as evidence, then throw it all away. No AWS account is touched.
 
   Needs: Docker Desktop running, terraform and the AWS CLI on PATH.

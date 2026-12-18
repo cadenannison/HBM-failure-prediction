@@ -102,7 +102,7 @@ def test_deployed_models_follow_the_registry_versions_in_tfvars():
 def test_the_pipeline_tracks_to_the_mlflow_app_not_a_tracking_server():
     ml = module("ml")
     assert 'replace(file(var.pipeline_definition_file), "__MLFLOW_TRACKING_URI__", aws_sagemaker_mlflow_app.this.arn)' in ml
-    assert "aws_sagemaker_mlflow_tracking_server" not in ALL_TF  # $0.60/hour, the one Lab 3 warns about
+    assert "aws_sagemaker_mlflow_tracking_server" not in ALL_TF  # $0.60/hour
     pipeline = json.loads((ROOT / "ml" / "pipeline.json").read_text())
     assert "__MLFLOW_TRACKING_URI__" in json.dumps(pipeline)
 

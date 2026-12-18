@@ -1,4 +1,4 @@
-# PANIC data layer (Lab 2): the Glue data-contract job and the SageMaker Feature Store groups.
+# PANIC data layer: the Glue data-contract job and the SageMaker Feature Store groups.
 # Definitions come from the same JSON files the hand-built version used (infra/glue, infra/featurestore).
 
 variable "repo_root" {
@@ -26,7 +26,7 @@ locals {
   }
 }
 
-# ---- Data the system starts from (Lab 1: the dataset in S3) ----
+# ---- Data the system starts from (the dataset in S3) ----
 # Training tables for the pipeline (s3://<bucket>/processed/calchas/), straight from the repo's copy of Calchas.
 locals {
   training_dir   = "${var.repo_root}/sources/02-dataset/calchas-data/processed_data"

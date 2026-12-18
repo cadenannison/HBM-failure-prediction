@@ -19,12 +19,12 @@ Compress-Archive -Path "lambdas\sim_tick\app.py" -DestinationPath "build\sim_tic
 aws lambda update-function-code --function-name panic-sim-tick --zip-file fileb://build/sim_tick.zip --query LastModified --output text
 
 # Monitor role and Lambda
-aws iam create-role --role-name panic-lambda-monitor --assume-role-policy-document file://infra/iam/lambda-trust.json --tags Key=project,Value=panic Key=course,Value=cs401r --query Role.Arn --output text
-aws iam create-policy --policy-name panic-lambda-monitor --policy-document file://infra/iam/lambda-monitor-policy.json --tags Key=project,Value=panic Key=course,Value=cs401r --query Policy.Arn --output text
+aws iam create-role --role-name panic-lambda-monitor --assume-role-policy-document file://infra/iam/lambda-trust.json --tags Key=project,Value=panic --query Role.Arn --output text
+aws iam create-policy --policy-name panic-lambda-monitor --policy-document file://infra/iam/lambda-monitor-policy.json --tags Key=project,Value=panic --query Policy.Arn --output text
 aws iam attach-role-policy --role-name panic-lambda-monitor --policy-arn arn:aws:iam::278634873542:policy/panic-lambda-monitor
 Start-Sleep 15
 Compress-Archive -Path "lambdas\monitor\app.py" -DestinationPath "build\monitor.zip" -Force
-aws lambda create-function --function-name panic-monitor --runtime python3.12 --handler app.handler --role arn:aws:iam::278634873542:role/panic-lambda-monitor --zip-file fileb://build/monitor.zip --timeout 300 --memory-size 512 --environment "Variables={BUCKET=panic-dev-data-278634873542}" --tags project=panic,course=cs401r --query FunctionArn --output text
+aws lambda create-function --function-name panic-monitor --runtime python3.12 --handler app.handler --role arn:aws:iam::278634873542:role/panic-lambda-monitor --zip-file fileb://build/monitor.zip --timeout 300 --memory-size 512 --environment "Variables={BUCKET=panic-dev-data-278634873542}" --tags project=panic --query FunctionArn --output text
 
 # First run by hand: grades every hour scored so far
 aws lambda invoke --function-name panic-monitor --cli-read-timeout 400 build\monitor-out.json | Out-Null; Get-Content build\monitor-out.json

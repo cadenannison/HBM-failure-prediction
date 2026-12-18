@@ -8,10 +8,6 @@
     {
       "Key": "project",
       "Value": "panic"
-    },
-    {
-      "Key": "course",
-      "Value": "cs401r"
     }
   ],
   "AlarmDescription": "P1. Over 10% of the parts scored in an hour raised an alert, across row, column and bank (failures run under 1%, so normal is a few percent). A new model or a bad input is flagging healthy parts. This is the rollback trigger after any promotion: roll back or stop actions. Runbook: https://github.com/cadenannison/HBM-failure-prediction/blob/main/docs/runbook.md#panic-alert-storm",

@@ -453,7 +453,7 @@ def cmd_review(args, root: Path) -> int:
         print(f"{who}: {len(fs)} file(s): {', '.join(fs[:8])}{' ...' if len(fs) > 8 else ''}")
     if CONTRACTS in files:
         print(f"{CONTRACTS} changed: tell the lanes that use the contract, and add a line to"
-              " sources/01-final-project/decisions-log.md.")
+              " docs/decisions-log.md.")
     owners = [k for k in touched if not k.startswith("shared")]
     if owners:
         print(f"Ping these owners in the team chat before merging: {', '.join(sorted(owners))}."

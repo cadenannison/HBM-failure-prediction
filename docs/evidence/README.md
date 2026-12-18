@@ -1,6 +1,7 @@
 # Evidence
 
-Outputs saved as proof, the class's pattern (`docs/labN-*-output.txt`). How to produce each one:
+Outputs saved as proof. The apply, plan and verify files were edited after capture to replace local folder paths with `<repo>/`
+and remove old labels and tags. How to produce each one:
 [runbook.md](../runbook.md#capture-evidence-verify-apply-teardown).
 
 | File | From |

@@ -3,8 +3,7 @@
 **Bottom line.** At demo scale PANIC costs about **$20 a month** on AWS ($0.07 per 1,000 scored snapshots) and about
 **$180** with the two staff hours a month that approvals take. One avoided HBM crash on a Llama-scale job is worth
 about **$65,500**, so it pays for itself if it stops one crash a year. What is proven is the model layer (offline,
-episode-safe); everything above it is designed and instrumented but not yet measured on a real fleet. The class's
-Lab 7 format: a metric pyramid, unit economics from the line-item model in [cost-model.csv](cost-model.csv), an
+episode-safe); everything above it is designed and instrumented but not yet measured on a real fleet. It has a metric pyramid, unit economics from the line-item model in [cost-model.csv](cost-model.csv), an
 executive scorecard, and the method behind the value claim.
 
 ## 1. Metric pyramid

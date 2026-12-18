@@ -16,5 +16,5 @@
   "MaxCapacity": 0.0625,
   "Timeout": 15,
   "GlueVersion": "3.0",
-  "Tags": { "project": "panic", "course": "cs401r" }
+  "Tags": { "project": "panic" }
 }

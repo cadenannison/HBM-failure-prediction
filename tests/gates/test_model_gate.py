@@ -1,6 +1,6 @@
 """PANIC model gates: the checks a training run must pass before anything it registered can be promoted.
 
-The class's Lab 4 pattern (tests/test_model.py in the NorthStar repo): CodeBuild runs these in the BUILD phase,
+CodeBuild runs these in the BUILD phase,
 after the SageMaker pipeline has trained and registered, against what that run produced. A failure fails the
 build, and buildspec.yml's post_build then rejects every version the run registered.
 

@@ -2,7 +2,7 @@
 
 **PANIC: Predictive Anomaly Notification for Interposer Components**
 
-BYU CS 401R, Engineering the AI Enterprise, Fall 2026. December 16, 2026.
+Fall 2026. December 16, 2026.
 RJ Gammoh (lead and ML), Tom Esplin (data and platform), Caden Annison (MLOps and reliability), Joe Gerard (app and
 business).
 
@@ -339,7 +339,7 @@ investment is the shadow trial and the work to connect PANIC to real hardware, w
 **Status: Running** for approvals and the audit log. **Draft** for the model cards and readiness review below, which
 the team has not signed off. Evidence: [audit log](../screenshots/05-dynamodb-panic-audit.png),
 [waiting approval](../screenshots/03-approval-waiting.png), [versions](../screenshots/10-registry-panic-row.png),
-[decisions log](../sources/01-final-project/decisions-log.md).
+[decisions log](decisions-log.md).
 
 **Risk level.** Internal, with a person in the loop. PANIC makes decisions about hardware, not people, and its
 telemetry holds no personal data. The main harms are retiring healthy memory, missing a failure, and operators losing

@@ -39,7 +39,7 @@ lags by up to a day, and first-account usage after December 2 is not included.
 
 375 snapshots an hour, one hourly workflow, 730 hours a month, measured durations from [scaling.md](scaling.md). This
 is the stack as deployed on December 16, with no shadow model running. Every line item with its rate, source and
-assumption, in the class's Lab 7 format: [cost-model.csv](cost-model.csv); what the numbers mean for the case:
+assumption: [cost-model.csv](cost-model.csv); what the numbers mean for the case:
 [value-scorecard.md](value-scorecard.md).
 
 | Service | What drives it | Basis | USD a month |

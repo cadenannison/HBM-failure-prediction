@@ -330,7 +330,7 @@ the champion (average precision no more than 0.02 below), and lineage recorded. 
 regression and, when every rule passes, the exact `update-model-package` command with the evidence in
 `--approval-description`. It never changes AWS.
 
-Since Dec 13 new versions arrive through CodePipeline `panic-cicd` (Lab 4): a push to `main` that changes the model
+Since Dec 13 new versions arrive through CodePipeline `panic-cicd`: a push to `main` that changes the model
 code (`ml/train.py`, `ml/tracking.py`, `ml/evaluate.py`, `reliability/approve.py`, `tests/gates/`, `buildspec.yml`)
 runs the tests, trains every level, runs the pytest model gates on what it trained and stops at **ManualApproval**,
 which emails `panic-model-approvals`. Then:
@@ -379,7 +379,7 @@ There is no actions-off switch in the scorer yet (requested from Joe: `ACTIONS_E
 
 ### Capture evidence (verify, apply, teardown)
 
-The class's evidence pattern: every step's output saved next to the docs, one PASS/FAIL line per check with what was
+Every step's output saved next to the docs, one PASS/FAIL line per check with what was
 observed.
 
 ```powershell

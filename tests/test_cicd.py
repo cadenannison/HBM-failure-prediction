@@ -1,7 +1,7 @@
-"""The Lab 4 CI/CD stack: pipeline.yaml (CloudFormation), buildspec.yml (CodeBuild) and the Terraform that deploys it.
+"""The CI/CD stack: pipeline.yaml (CloudFormation), buildspec.yml (CodeBuild) and the Terraform that deploys it.
 
 Text checks, like tests/test_host_account.py: no AWS, no terraform binary. They hold the pieces to each other so a
-rename in one does not silently break another (the class's buildspec failed for months on such a mismatch).
+rename in one does not silently break another (such a mismatch can go unnoticed for months).
 """
 import re
 

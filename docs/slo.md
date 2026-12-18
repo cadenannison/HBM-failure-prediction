@@ -25,7 +25,7 @@ someone looks before the budget goes.
 
 Why these numbers:
 
-- **15 minutes** is the operating promise in our answer to Dr. T ("scores out within 15 minutes of each hour").
+- **15 minutes** is the operating promise we committed to ("scores out within 15 minutes of each hour").
   Measured end to end is about 90 seconds (`docs/scaling.md`), so the deadline leaves 10x headroom for cold starts
   and retries. The deadline matters because the labels mean "fails within the next hour": a score that arrives late
   has used up the warning it was meant to give.
@@ -76,6 +76,6 @@ with the promote commands and, before anything changes, the rollback commands. T
 ## Open decisions
 
 - Decided Dec 8: Caden approves model versions in the registry (RJ owns training and the evaluation report each
-  approval reads). Record it in `sources/02-final-project/decisions-log.md`, and note that the IAM plan on `iam-setup`
+  approval reads). Record it in [decisions-log.md](decisions-log.md), and note that the IAM plan on `iam-setup`
   proposed RJ.
 - Thresholds above are proposals from the measured system; confirm them as a team before the PRR.

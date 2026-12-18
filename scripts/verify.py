@@ -1,6 +1,6 @@
 """PANIC deployment check: is what Terraform built really there, in the state we expect? Read-only.
 
-The class's verify pattern (scripts/verify-lab2.sh, scripts/verify-lab6-teardown.py): one line per check,
+One line per check,
 PASS / WARN / FAIL with the value actually observed, saved as evidence next to the docs.
 
     python scripts/verify.py --expect running --out docs/evidence/final-verify-running.txt
@@ -86,7 +86,7 @@ def run(clients, expect, report=None):
         r.check(not who["Arn"].endswith(":root"), "signed in as an IAM user, not root", who["Arn"], warn_only=True)
     r.guard("account", account)
 
-    r.section("Storage (Lab 2)")
+    r.section("Storage")
 
     def data_bucket():
         s3.head_bucket(Bucket=DATA_BUCKET)
@@ -104,7 +104,7 @@ def run(clients, expect, report=None):
         r.check(status == "ACTIVE", "DynamoDB panic-audit", status)
     r.guard("DynamoDB panic-audit", audit)
 
-    r.section("Data contract and Feature Store (Lab 2)")
+    r.section("Data contract and Feature Store")
     for job in GLUE_JOBS:
         r.guard(f"Glue job {job}", lambda job=job: (clients("glue").get_job(JobName=job),
                                                      r.check(True, f"Glue job {job}", "exists")))
@@ -114,7 +114,7 @@ def run(clients, expect, report=None):
             r.check(status == "Created", f"feature group {group}", status)
         r.guard(f"feature group {group}", feature_group)
 
-    r.section("Training, tracking, registry (Labs 3, 4)")
+    r.section("Training, tracking, registry")
 
     def mlflow():
         apps = [a for a in sm.list_mlflow_apps().get("Summaries", []) if a["Name"] == "panic-mlflow"]
@@ -147,7 +147,7 @@ def run(clients, expect, report=None):
             r.check(counts.get("Approved", 0) > 0 or not needs_approved, f"registry panic-{level}", shown, warn_only=True)
         r.guard(f"registry panic-{level}", group)
 
-    r.section("Serving (Lab 5)")
+    r.section("Serving")
     for level in SERVED:
         def endpoint(level=level):
             name = f"panic-{level}"
@@ -191,7 +191,7 @@ def run(clients, expect, report=None):
         r.check(bool(apis), "HTTP API panic-api", apis[0]["ApiEndpoint"] if apis else "missing")
     r.guard("HTTP API panic-api", api)
 
-    r.section("Monitoring (Lab 6)")
+    r.section("Monitoring")
 
     def topic():
         sns = clients("sns")
@@ -218,7 +218,7 @@ def run(clients, expect, report=None):
     r.guard("dashboard PANIC", lambda: (cw.get_dashboard(DashboardName="PANIC"),
                                         r.check(True, "dashboard PANIC", "exists")))
 
-    r.section("CI/CD (Lab 4)")
+    r.section("CI/CD")
 
     def cicd():
         stack = clients("cloudformation").describe_stacks(StackName="panic-cicd")["Stacks"][0]

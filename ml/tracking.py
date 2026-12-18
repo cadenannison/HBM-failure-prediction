@@ -1,4 +1,4 @@
-"""PANIC experiment tracking with MLflow (the Lab 3 setup: a SageMaker MLflow App).
+"""PANIC experiment tracking with MLflow (a SageMaker MLflow App).
 
 Every training run (in the SageMaker pipeline or on a laptop) and every evaluation-study result can be logged to
 MLflow, so all experiments sit side by side in one UI: parameters, metrics, the split, the XGBoost version.

@@ -1,14 +1,14 @@
 # PANIC, dev environment: the whole system as code.
 #   storage     data bucket + DynamoDB audit log                     (data: never destroyed)
 #   iam         one least-privilege role per component (infra/iam/*.json)
-#   data        Glue data contract + Feature Store                   (Lab 2)
-#   ml          MLflow App, training pipeline, registry, endpoints   (Labs 3, 4, 5)
+#   data        Glue data contract + Feature Store
+#   ml          MLflow App, training pipeline, registry, endpoints
 #   workflows   Lambdas, hourly + action workflows, schedule
 #   api         IAM-signed operator API (and POST /predict for the demo app)
 #   predict     the demo app's on-demand bank, row and column prediction Lambda
-#   monitoring  SNS, alarms, dashboard, Evidently drift, budget      (Labs 1, 6)
+#   monitoring  SNS, alarms, dashboard, Evidently drift, budget
 #   retraining  weekly and drift triggers for the training pipeline
-#   cicd        CodePipeline + CodeBuild + manual approval (pipeline.yaml, buildspec.yml)  (Lab 4)
+#   cicd        CodePipeline + CodeBuild + manual approval (pipeline.yaml, buildspec.yml)
 # Hosted in RJ's account 701145280839. How to deploy it there, pause, promote and roll back: ../../README.md
 
 locals {
@@ -177,7 +177,7 @@ module "api" {
   demo_action_function_arn = module.predict.demo_action_function_arn
 }
 
-# ---- CI/CD (Lab 4): a push that changes the model code tests, trains, gates and asks for approval ----
+# ---- CI/CD: a push that changes the model code tests, trains, gates and asks for approval ----
 module "cicd" {
   source            = "../../modules/cicd"
   account_id        = var.account_id

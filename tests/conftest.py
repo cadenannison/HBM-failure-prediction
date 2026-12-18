@@ -66,7 +66,7 @@ def download_prefix(s3, bucket, prefix, local):
             s3.download_file(bucket, obj["Key"], str(target))
 
 
-# ---- Model gates (tests/gates): the class's Lab 4 pattern, run by CodeBuild after a training run ----
+# ---- Model gates (tests/gates): run by CodeBuild after a training run ----
 # buildspec.yml calls: pytest tests/gates --eval-metrics-dir <dir written by scripts/ci_collect.py>
 # They judge one real training run, so the ordinary suite (pytest -q, CI) does not collect them.
 

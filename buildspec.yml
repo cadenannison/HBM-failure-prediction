@@ -1,6 +1,6 @@
 version: 0.2
 
-# PANIC CodeBuild build specification (CS 401R Lab 4 pattern). Run by the panic-ci project from pipeline.yaml.
+# PANIC CodeBuild build specification. Run by the panic-ci project from pipeline.yaml.
 #
 #   install    Python 3.12 (the Lambda runtime), the test requirements
 #   pre_build  lint, the unit tests, bandit: a failure stops the build here, before anything trains
@@ -8,7 +8,7 @@ version: 0.2
 #              collect what it registered (scripts/ci_collect.py), then the model gates (tests/gates)
 #   post_build reject every version this run registered if the build failed; publish PANIC/CI BuildSucceeded
 #
-# What is the same as the class's buildspec, and why:
+# How the build behaves, and why:
 #   - the gates are pytest, one implementation (tests/gates calls reliability/approve.py check, the same rules the
 #     approver runs), driven from here through a conftest option, never re-implemented inline in this file
 #   - the gates run in BUILD, against the real model and metrics of this run, not in pre_build where nothing

@@ -43,8 +43,6 @@ It holds even if precision halves, because a false alarm costs about a tenth of 
 
 Error volume: Calchas's full fleet logged about 460M events, roughly 630K per day. Our scale test targets that rate.
 
-## AWS cost for the project
+## Keeping AWS cost low
 
-- Syllabus expects $50 to $100 per student; each student pays their own.
-- Keep it cheap: serverless endpoint (scales to zero), spot training, hourly batch scoring, Budgets alert, teardown after every session.
-- Final submission needs two numbers: what the demo actually cost, and a Pricing Calculator estimate for a production fleet.
+- Serverless endpoint (scales to zero), spot training, hourly batch scoring, Budgets alert, teardown after every session.

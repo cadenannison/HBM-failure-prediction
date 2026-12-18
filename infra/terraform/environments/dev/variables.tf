@@ -134,7 +134,7 @@ variable "evidently" {
   default = {
     schedule      = "cron(30 6 * * ? *)" # 06:30 UTC every day, after the night's hours have landed
     image         = "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-scikit-learn:1.4-2-py312-cpu-py3"
-    version       = "0.7.21" # Evidently's API changed at 0.7; pinned as in Lab 6
+    version       = "0.7.21" # Evidently's API changed at 0.7; pinned
     instance_type = "ml.t3.medium"
   }
 }

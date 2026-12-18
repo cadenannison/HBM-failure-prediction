@@ -2,7 +2,7 @@
 
 How far today's deployment goes, where it breaks, and the architecture we would run for a real AI fleet.
 The numbers under "Measured" come from the live system on Dec 2, 2026. Everything under "At scale" is a design, not
-something we built; the course asks us to document it, and the measurements tell us where the changes have to go.
+something we built; the measurements tell us where the changes have to go.
 
 ## Measured: the system today
 

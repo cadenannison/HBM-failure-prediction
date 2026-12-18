@@ -1,4 +1,4 @@
-"""PANIC daily drift report with Evidently (the Lab 6 pattern).
+"""PANIC daily drift report with Evidently.
 
 The hourly panic-monitor Lambda already computes PSI on three features and drives the panic-drift alarm. This job is
 the deeper daily look: every model feature, compared with Evidently, with an HTML report a person can open.
@@ -7,7 +7,7 @@ the deeper daily look: every model feature, compared with Evidently, with an HTM
   Current    every row the data contract accepted in the last --hours hours:
              s3://<bucket>/features/level=<level>/dt=<day>/hour=<hh>/validated.csv
   Test       PSI per feature, drift when PSI > 0.25: the same test and threshold as the hourly alarm. PSI is a
-             statistic that RISES with drift (unlike KS, a p-value that falls with it; see the Lab 6 note), so one
+             statistic that RISES with drift (unlike KS, a p-value that falls with it), so one
              comparison direction is right for every feature here.
   Writes     s3://<bucket>/monitoring/evidently/dt=<day>/<level>-report.html   the Evidently report
              s3://<bucket>/monitoring/evidently/dt=<day>/summary.json          drifted features and worst PSI per level

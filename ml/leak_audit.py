@@ -2,7 +2,7 @@
 
 v3's numbers were inflated because hours of the same failure landed on both sides of a random split
 (docs/evaluation.md, section 2). This checks the v4 split the pipeline trains with, on the same data and seed, and
-prints one line per check in the class's verify style (PASS / WARN / FAIL with the observed value):
+prints one line per check in scripts/verify.py's style (PASS / WARN / FAIL with the observed value):
 
     python ml/leak_audit.py --out docs/evidence/final-leak-audit.txt          # about a minute
     python ml/leak_audit.py --levels row --seeds 3                             # quicker
